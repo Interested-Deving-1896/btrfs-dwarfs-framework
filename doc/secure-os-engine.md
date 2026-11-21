@@ -253,3 +253,77 @@ BDFS remains responsible for portable manifests, integrity, artifact lifecycle a
 - No secrets or production signing material enter source, logs or artifacts.
 - CI is read-only with respect to real hardware and boot state.
 - Source import, mirror propagation, release and device deployment remain explicit, separately authorized actions.
+
+
+## 6B. TPM 2.0, measured boot, secure boot and credential integrations
+
+The following ten additional repositories extend the inventory. The already-listed `optee_ftpm` is intentionally not duplicated: it remains the OP-TEE-hosted fTPM candidate in section 6. These observations combine repository metadata and a limited README sample where available; they are not full source, license, cryptographic, build or hardware audits.
+
+| Candidate | Initial classification / metadata observation | Disposition |
+|---|---|---|
+| [WinDiskWriter](https://github.com/Interested-Deving-1896/WinDiskWriter) | macOS application for creating Windows installer USB media; GPL-3.0. README explicitly offers Windows 11 installer patching to bypass TPM, Secure Boot and other requirements. | Optional installation-media authoring utility only, outside the trusted boot/security path. Keep requirement-bypass functionality disabled/excluded from secure profiles and never present bypassed installation as compliant or secure-boot verified. Review disk-write safeguards, image provenance, signatures and destructive-target confirmation before any execution. |
+| [meta-st-x-linux-aws](https://github.com/Interested-Deving-1896/meta-st-x-linux-aws) | Yocto/OpenEmbedded layer for STM32MP13/STM32MP25 OpenSTLinux, AWS IoT Greengrass, OP-TEE and TPM-backed credential storage; branch `scarthgap`; license metadata unresolved. README documents board/distribution-specific compatibility. | Strong candidate platform integration showing OP-TEE and discrete TPM as complementary options. Keep STM32MP board/release matrices explicit; audit recipes, proprietary AWS/SW components, firmware, dependencies and license notices. No production cloud credentials in builds or logs. |
+| [safeboot](https://github.com/Interested-Deving-1896/safeboot) | Linux UEFI Secure Boot and TPM-assisted boot project; GPL-2.0 metadata. README describes owner-authorized kernel/initrd, TPM-sealed disk keys and optional dm-verity read-only root. | Candidate secure-boot/measured-boot reference integration, not a generic bootloader or a guarantee of secure configuration. Audit key enrollment, PCR policy, recovery, update/rollback and distro-specific boot chain. No key enrollment, firmware changes or boot-state writes in CI. |
+| [Fedora-Setup-Script](https://github.com/Interested-Deving-1896/Fedora-Setup-Script) | Fedora post-install automation; repository description mentions codecs, NVIDIA drivers and TPM decryption; GPL-3.0 metadata; branch `fedora-42`. README content is currently skeletal/template-generated. | Distro-specific provisioning recipe candidate, not a security provider. Inspect every script and package source before use; separate optional proprietary/media/driver installation from security setup. No unattended disk, boot, TPM, Secure Boot or encryption mutations. |
+| [tpm-fido](https://github.com/Interested-Deving-1896/tpm-fido) | Go/Linux TPM-protected WebAuthn/U2F authenticator; MIT metadata. README fetch returned 404 during this sample, so implementation details remain unverified. | Candidate FIDO/WebAuthn authenticator adapter. Audit credential lifecycle, relying-party/origin binding, attestation semantics, TPM object authorization, PIN/biometric assumptions, recovery and phishing resistance. Do not claim TPM-backed attestation without evidence. |
+| [go-tpm](https://github.com/Interested-Deving-1896/go-tpm) | Go TPM 1.2/2.0 client library; Apache-2.0 metadata. README distinguishes legacy TPM 1.2 maintenance-mode code, legacy TPM 2.0 and the newer TPMDirect API; not an official Google product. | Candidate Go TPM protocol/client library. Pin API generation and supported TPM commands; audit command authorization, session handling, error paths and transport implementations. Do not assume full TPM specification coverage. |
+| [archinstall-luks2-lvm2-secureboot-tpm2](https://github.com/Interested-Deving-1896/archinstall-luks2-lvm2-secureboot-tpm2) | Arch Linux installation guide/project combining LUKS2, LVM2, Secure Boot and TPM2 key enrollment; GPL-3.0 metadata. README is currently skeletal/template-generated. | Documentation/profile candidate for an explicitly scoped Arch installation workflow. Review scripts and exact boot chain, PCR policy, key enrollment, initramfs, recovery and rollback. No real disk formatting, key enrollment or boot configuration changes in CI. |
+| [tpm2-tools](https://github.com/Interested-Deving-1896/tpm2-tools) | TPM 2.0 command-line tools based on tpm2-tss; branch `master`; GitHub API did not expose license metadata in this pass. | Candidate TPM administrative/diagnostic CLI integration. Resolve license from repository files and notices. Default to simulator fixtures or read-only commands; dangerous state-changing commands require separate explicit authorization and human confirmation. |
+| [tpm2-abrmd](https://github.com/Interested-Deving-1896/tpm2-abrmd) | TPM2 Access Broker and Resource Manager daemon plus TCTI client library; BSD-2-Clause metadata; branch `master`. | Candidate Linux userspace TPM broker/resource-manager adapter. Model DBus/system-service privileges, resource/session isolation, TCTI selection and kernel resource-manager coexistence; do not assume daemon availability or identical semantics across OSes. |
+| [tpm2-tss](https://github.com/Interested-Deving-1896/tpm2-tss) | TCG TPM 2.0 Software Stack; BSD-2-Clause metadata; branch `master`. README describes FAPI, ESAPI, SAPI, MU and TCTI layers. | Foundational TPM userspace stack candidate. Treat each API/TCTI as a versioned integration surface; audit cryptographic dependencies, transport backends, policy handling, fuzzing and ABI compatibility. Not a TPM firmware implementation or a substitute for hardware validation. |
+
+### TPM provider model and assurance boundaries
+
+- Add `providers/tpm2/` as a first-class provider adapter, distinct from `providers/optee/` and the Knox enterprise adapter. The provider contract describes capabilities and evidence; it does not pretend the TPM is a general-purpose secure OS or TEE.
+- Separate physical discrete TPM, firmware TPM (fTPM), virtual TPM (vTPM), software TPM simulator and remote TPM service. Record implementation, version, trust boundary, physical/virtual backing and lifecycle. Never promote simulator or vTPM evidence to physical hardware assurance.
+- Represent TPM command transport and resource management independently: device/TCTI transport, tpm2-tss API layer, optional tpm2-abrmd userspace broker, in-kernel resource manager, and provider-specific clients such as go-tpm.
+- Model measured boot (PCR measurements and event logs), verified boot (cryptographic authorization of boot components), Secure Boot policy, TPM sealing/unsealing, disk encryption (e.g. LUKS2), dm-verity, FIDO/WebAuthn credentials and OP-TEE secure storage as separate capabilities with explicit dependencies. One must not imply another.
+- TPM sealing policy must bind to a documented PCR selection, event-log interpretation, firmware/boot component update strategy and recovery path. PCR changes can make secrets unavailable; recovery must be designed and tested without weakening policy.
+- TPM-backed disk unlock is not proof that the entire boot chain is secure. Record whether keys are TPM-sealed, externally escrowed, user-authenticated or recovered; never collect secret key material in CI.
+- TPM object authorization, hierarchy authorization, endorsement/storage keys, attestation keys, NV indices, PCR extension, clear, ownership changes and key provisioning are sensitive state-changing operations. CI defaults to swtpm/fixtures and read-only capability discovery. Hardware writes require a separately authorized lab procedure and explicit confirmation.
+- Do not conflate measured boot with Secure Boot, TPM presence with attestation, FIDO credential storage with user verification, or fTPM with discrete TPM resistance to firmware compromise.
+- Keep OS-specific consumers (Fedora, Arch, Debian-family, Windows media authoring, Yocto/OpenSTLinux) as separate adapters/profiles. Their setup scripts must not silently alter host disk layout, bootloader, Secure Boot keys, TPM ownership or encryption state.
+
+### Revised logical subsystem domains
+
+The growing source set supports these logical domains under the first-class BDFS Secure OS Engine; they are boundaries, not a commitment to vendor every repository into one build:
+
+```text
+secure-os-engine/
+  secure-os-core/
+    schemas/ capabilities/ lifecycle/ policy/ evidence/
+  providers/
+    optee/
+    tpm2/
+    knox-enterprise/
+    other-tee/
+  services/
+    secure-storage/
+    ftpm/
+    measured-boot/
+    attestation/
+    fido-webauthn/
+    cryptographic-identity/
+  integrations/
+    android/
+    linux-secure-boot/
+    linux-disk-encryption/
+    debian-family/
+    fedora/
+    arch/
+    yocto-openembedded/
+    windows-install-media/
+  platforms/
+    qemu-armv8/ raspberry-pi/ zynq-zcu104/ stm32mp13/ stm32mp25/
+  clients/
+    teec/ tpm2-tss/ go-tpm/
+  tools/
+    tpm2-tools/ diagnostics/ trace/
+  sources/
+    sources.lock.yaml
+    import-policy.yaml
+  tests/
+    fixtures/ schema/ metadata/ emulator/ hardware-lab/
+```
+
+The core remains OS-agnostic. Provider and integration support is declared per OS/release, architecture, board/SKU, TPM/TEE implementation, firmware and boot chain, transport, API/ABI and tested operation. Do not claim universal support from a repository's existence or a successful build on one target.
