@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "pipeline": {
+    "id": "debian-userspace-plan",
+    "description": "Read-only plan for an isolated Debian-family userspace build",
+    "target": {
+      "os_family": "linux",
+      "distribution": "debian",
+      "release": "stable",
+      "architecture": "amd64",
+      "userspace": {
+        "libc": "glibc",
+        "init_system": "systemd",
+        "package_manager": "apt"
+      }
+    },
+    "host": {
+      "os_family": "linux",
+      "architecture": "amd64"
+    },
+    "stages": {
+      "userspace": true,
+      "kernel": false,
+      "rootfs_assembly": false,
+      "boot_image_assembly": false,
+      "cross_compile": false
+    },
+    "inputs": {
+      "source_revision": "REPLACE_WITH_IMMUTABLE_COMMIT",
+      "toolchain": "debian-build-essential",
+      "package_snapshot": "REPLACE_WITH_IMMUTABLE_SNAPSHOT"
+    },
+    "output": {
+      "format": "rootfs-tar",
+      "directory": "artifacts/linux/debian-amd64"
+    },
+    "safety": {
+      "mode": "plan-only",
+      "allow_host_writes": false,
+      "allow_device_writes": false,
+      "allow_install": false,
+      "allow_deploy": false,
+      "allow_signing": false,
+      "allow_publish": false
+    }
+  }
+}
