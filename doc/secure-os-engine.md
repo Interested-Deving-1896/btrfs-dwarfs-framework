@@ -2,7 +2,7 @@
 
 **Status:** proposed architecture and source-audit plan  
 **Contract:** provider-neutral; OP-TEE is the first TEE adapter, not the core  
-**Initial source inventory:** 21 user-supplied repositories; no source imported by this proposal
+**Candidate inventory:** 48 unique user-supplied repositories across OP-TEE, Samsung Knox and TPM/boot/credential integrations; no source imported by this proposal
 
 ## 1. Purpose and terminology
 
