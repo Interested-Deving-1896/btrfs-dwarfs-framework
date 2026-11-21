@@ -25,6 +25,12 @@ class FeederTests(unittest.TestCase):
             "license":"Apache-2.0"
         }
 
+    def test_upstream_registry_fixture_is_parsed_and_identity_checked(self):
+        fixture = ROOT / "tests/incus-engine-feeder/fixtures/components.yml"
+        registry = FEEDER.load_registry(fixture)
+        self.assertEqual(set(registry), {"linux-toolkit", "waydroid-toolkit", "macos-toolkit", "windows-toolkit", "image-server"})
+        self.assertEqual(registry["linux-toolkit"]["platform"], "linux")
+
     def test_valid_linux_artifact_is_accepted_without_side_effects(self):
         errors, report = FEEDER.verify(self.registry, self.manifest, self.artifact)
         self.assertEqual(errors, [])
