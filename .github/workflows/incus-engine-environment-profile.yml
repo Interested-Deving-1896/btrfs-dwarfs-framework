@@ -33,7 +33,7 @@ jobs:
       - name: Validate profile metadata
         run: python3 environments/incus-engine-subsystem/validate.py
       - name: Run profile contract tests
-        run: python3 -m unittest tests/environment-targets/test_incus_engine_profile.py -v
+        run: python3 -m unittest discover -s tests/environment-targets -p 'test_incus_engine_profile.py' -v
       - name: Validate JSON metadata
         run: |
           python3 -m json.tool environments/incus-engine-subsystem/profile.json >/dev/null
