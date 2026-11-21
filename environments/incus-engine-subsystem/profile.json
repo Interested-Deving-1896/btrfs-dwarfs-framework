@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "id": "incus-engine-subsystem",
+  "name": "Incus Engine Subsystem",
+  "profileType": "project-userspace-environment",
+  "status": "registry-discovery-only",
+  "source": {
+    "repository": "https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem",
+    "ref": "main",
+    "revision": null,
+    "revisionStatus": "unpinned",
+    "componentRegistry": "https://raw.githubusercontent.com/Interested-Deving-1896/Incus-Engine-Subsystem/main/components.yml",
+    "registryFormat": "yaml",
+    "registryAuthority": "upstream"
+  },
+  "hostContext": {
+    "profileId": "kde-neon-editions",
+    "profilePath": "environments/kde-neon-editions/profile.json",
+    "role": "linux-userspace-build-and-development-host-context",
+    "compatibilityMustBeValidated": true
+  },
+  "componentGroups": [
+    {
+      "platform": "linux",
+      "role": "Linux-specific Incus tooling and guest integration",
+      "hostContext": "kde-neon-editions",
+      "buildStatus": "not-yet-validated"
+    },
+    {
+      "platform": "android",
+      "role": "Android and Waydroid guest integration",
+      "hostContext": "separate-android-build-target",
+      "buildStatus": "not-yet-validated"
+    },
+    {
+      "platform": "macos",
+      "role": "macOS-specific Incus tooling and integration",
+      "hostContext": "separate-macos-build-target",
+      "buildStatus": "not-yet-validated"
+    },
+    {
+      "platform": "windows",
+      "role": "Windows-specific Incus tooling and integration",
+      "hostContext": "separate-windows-build-target",
+      "buildStatus": "not-yet-validated"
+    },
+    {
+      "platform": "cross-platform",
+      "role": "Incus image publication and serving infrastructure",
+      "hostContext": "dedicated-image-server-deployment-context",
+      "buildStatus": "not-yet-validated"
+    }
+  ],
+  "capabilities": {
+    "inspectProfile": true,
+    "discoverUpstreamRegistry": true,
+    "prepareWorkspace": false,
+    "build": false,
+    "package": false,
+    "import": false,
+    "export": false,
+    "runtimeValidation": false,
+    "publish": false,
+    "deploy": false
+  },
+  "artifactContract": "doc/schemas/bdfs-artifact-manifest.schema.json",
+  "safety": {
+    "vendorComponentRepositories": false,
+    "executeImportedHooks": false,
+    "includeSecrets": false,
+    "includeMachineIdentity": false,
+    "hostMutation": false,
+    "instanceCreation": false,
+    "imagePublication": false
+  },
+  "notes": [
+    "This is a project/userspace environment profile, not an operating-system target.",
+    "The upstream components.yml remains the sole authority for component IDs and repository ownership.",
+    "KDE Neon Editions is the Linux userspace host/build context; Android, macOS, Windows, and image-server lanes remain separate.",
+    "Profile registration does not assert that any component builds or runs successfully on the declared host."
+  ]
+}

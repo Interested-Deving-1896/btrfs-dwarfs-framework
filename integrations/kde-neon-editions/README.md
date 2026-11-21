@@ -7,6 +7,13 @@ KDE Neon Editions is the **default operating-system target** in the BDFS target 
 - Shared artifact envelope: [BDFS artifact manifest schema](../../doc/schemas/bdfs-artifact-manifest.schema.json)
 - Target resolver: [`environments/resolve_target.py`](../../environments/resolve_target.py)
 - Target project: https://github.com/Interested-Deving-1896/kde-neon-editions
+- Related project/userspace profile: [Incus Engine Subsystem](../../environments/incus-engine-subsystem/)
+
+## Incus Engine Subsystem userspace context
+
+KDE Neon Editions is the candidate Linux userspace development/build-host context for the Incus Engine Subsystem's Linux component lane. It is not the host context for every subsystem component: Android/Waydroid, macOS, Windows, and Incus Image Server retain separate platform/deployment lanes.
+
+The BDFS project profile references the subsystem's upstream [`components.yml`](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/blob/main/components.yml) registry rather than copying component IDs or source repositories. Host compatibility, architecture, base-image release, package/toolchain availability, and Incus API compatibility must be validated before a build is enabled. The current profile is discovery-only; it does not claim a successful build or runtime integration.
 
 ## Directional contract
 

@@ -1,0 +1,40 @@
+name: Incus Engine Subsystem environment profile
+
+on:
+  pull_request:
+    paths:
+      - "environments/incus-engine-subsystem/**"
+      - "environments/kde-neon-editions/profile.json"
+      - "environments/README.md"
+      - "integrations/kde-neon-editions/README.md"
+      - "tests/environment-targets/test_incus_engine_profile.py"
+      - ".github/workflows/incus-engine-environment-profile.yml"
+  push:
+    branches: [main]
+    paths:
+      - "environments/incus-engine-subsystem/**"
+      - "environments/kde-neon-editions/profile.json"
+      - "environments/README.md"
+      - "integrations/kde-neon-editions/README.md"
+      - "tests/environment-targets/test_incus_engine_profile.py"
+      - ".github/workflows/incus-engine-environment-profile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate profile metadata
+        run: python3 environments/incus-engine-subsystem/validate.py
+      - name: Run profile contract tests
+        run: python3 -m unittest discover -s tests/environment-targets -p 'test_incus_engine_profile.py' -v
+      - name: Validate JSON metadata
+        run: |
+          python3 -m json.tool environments/incus-engine-subsystem/profile.json >/dev/null
+          python3 -m json.tool environments/kde-neon-editions/profile.json >/dev/null
