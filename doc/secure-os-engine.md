@@ -1,0 +1,219 @@
+# BDFS Secure OS Engine
+
+**Status:** proposed architecture and source-audit plan  
+**Contract:** provider-neutral; OP-TEE is the first TEE adapter, not the core  
+**Initial source inventory:** 21 user-supplied repositories; no source imported by this proposal
+
+## 1. Purpose and terminology
+
+The BDFS Secure OS Engine provides an OS-agnostic control plane for describing, qualifying, orchestrating and collecting evidence about secure execution environments. It models secure-OS/TEE providers through explicit adapters.
+
+“OS-agnostic” applies to the engine's schemas, policy, lifecycle, orchestration, artifact model and evidence contract. It does not mean a single secure monitor, firmware image, TEE binary or Trusted Application can run on every OS, CPU, board or boot chain.
+
+OP-TEE is the first provider because the supplied source set is OP-TEE-heavy. It is not synonymous with the broader Secure OS Engine. Other providers may be added only when their security model and capabilities are separately represented.
+
+## 2. Separate security models
+
+The engine must not flatten these mechanisms into one generic “secure” checkbox:
+
+| Mechanism | Correct classification | Important distinction |
+|---|---|---|
+| OP-TEE / Arm TrustZone | TEE provider | Secure-world OS and Trusted Applications depend on SoC, secure monitor, firmware and boot chain |
+| KVM OP-TEE mediator | Virtualization / mediation integration | Adds a guest-to-TEE mediation path; not itself a TEE implementation |
+| LiteBox | Library OS / isolation research adapter | Distinct execution/isolation model; not an OP-TEE component |
+| TPM / fTPM | Measured-boot, key and platform-security service | Not a general-purpose secure OS or replacement for a TEE |
+| PKCS#11 / Secure Key Services | Key-management API/service | API and TA lifecycle must be assessed independently |
+| Android / Debian / Buildroot / OpenEmbedded / PetaLinux | Host OS, userspace or build-system integration | These consume or package a TEE stack; they are not secure-world providers |
+
+Capabilities should be reported individually, with explicit unknown and unsupported states. No single boolean may imply confidentiality, integrity, isolation, attestation, secure storage, rollback protection or hardware backing.
+
+## 3. Proposed monorepo layout
+
+The initial layout is a logical target; final paths depend on source ancestry, license review and overlap analysis.
+
+```text
+secure-os-engine/
+  secure-os-core/
+    schemas/
+    capabilities/
+    lifecycle/
+    policy/
+    evidence/
+  providers/
+    optee/
+      adapter/
+      manifests/
+      patches/
+      tests/
+  platforms/
+    qemu-armv8/
+    raspberry-pi/
+    zynq-zcu104/
+  integrations/
+    android/
+    debian-rootfs/
+    buildroot/
+    openembedded/
+    petalinux/
+    kvm-mediator/
+  clients/
+    teec/
+  trusted-apps/
+    secure-storage/
+    ftpm/
+  tools/
+    trace/
+    debug/
+  experiments/
+    litebox/
+  sources/
+    sources.lock.yaml
+    import-policy.yaml
+  licenses/
+  docs/
+  tests/
+    fixtures/
+    schema/
+    metadata/
+```
+
+BDFS may host this as a first-class subsystem under an agreed integration path, while keeping BDFS core independent of OP-TEE build dependencies. A separate standalone repository is not required merely to create a monorepo: first prove the BDFS subsystem boundary and source governance. If later extraction is justified, retain the same versioned contract.
+
+## 4. Engine responsibilities
+
+### Provider-neutral core
+
+- Versioned schemas for target, provider, capability, trust boundary, artifact, source pin, lifecycle operation and evidence.
+- Provider discovery and capability negotiation; no implicit capability defaults.
+- Declarative build/run/inspect/attest/upgrade/rollback planning.
+- Policy evaluation and authorization gates.
+- Immutable source and artifact references with hashes, provenance and license metadata.
+- Evidence aggregation with assurance levels and explicit scope.
+- Safe read-only inventory and validation as the default operation mode.
+- Adapter contract and compatibility/version negotiation.
+
+### OP-TEE adapter
+
+- OP-TEE OS, OP-TEE Client API (TEEC), Trusted Applications, test suites and version compatibility.
+- Secure monitor / TF-A / firmware dependencies and platform-specific boot integration.
+- Secure storage, RPMB dependencies, crypto configuration, TA signing and lifecycle.
+- Host-kernel driver and userspace client integration.
+- Debug/trace controls and production-vs-development profiles.
+
+The adapter must describe dependencies rather than pretending BDFS can supply them generically. Platform qualification remains separate for QEMU, Raspberry Pi variants and Zynq ZCU104.
+
+## 5. Target and evidence model
+
+Every qualification record is scoped at minimum by:
+
+- OS and release; architecture and ABI.
+- Board, SoC and SKU; CPU security extensions and hardware capabilities.
+- Boot ROM, bootloader, secure monitor/TF-A and firmware versions.
+- TEE provider, version, configuration and secure-world image digest.
+- Host kernel, driver, userspace and client ABI.
+- Toolchain, build system, source commit pins and patches.
+- Trusted Application UUID, version, digest and signing identity reference (never private key material).
+- Secure-storage backend, RPMB availability, rollback-counter mechanism and recovery model.
+- Debug state, provisioning state and test environment.
+- Operation, timestamp, evidence source and verifier identity.
+
+Suggested assurance states:
+
+1. `source_audited`
+2. `configured`
+3. `build_verified`
+4. `emulated_runtime_verified`
+5. `hardware_runtime_verified`
+6. `production_qualified`
+7. `unsupported`
+8. `unknown`
+9. `failed`
+
+These are not interchangeable. QEMU success proves neither hardware isolation nor a device's secure boot chain. Build success does not prove provisioning, RPMB, rollback protection, attestation or production key custody.
+
+## 6. Initial repository inventory
+
+All URLs below are user-supplied repository candidates. Metadata observations are a first-pass GitHub inventory, not a source, license, security or upstream-origin audit. The default branch is not a reproducible pin; before any import, record an immutable commit SHA and verify upstream ancestry.
+
+| Candidate | Initial classification / observation | Disposition |
+|---|---|---|
+| [litebox](https://github.com/Interested-Deving-1896/litebox) | Library OS supporting kernel- and user-mode execution; MIT metadata | Separate isolation research adapter; audit independently |
+| [optee_qemu_armv8a_prebuilt_binaries](https://github.com/Interested-Deving-1896/optee_qemu_armv8a_prebuilt_binaries) | OP-TEE 3.15 QEMU ARMv8 prebuilt binaries | Quarantine as untrusted binary input; verify hashes, origin, licenses and provenance |
+| [optee_os_raspberry_pi_4_port](https://github.com/Interested-Deving-1896/optee_os_raspberry_pi_4_port) | GitHub repository API returned 404 during initial inventory | Not available to this audit; verify spelling, visibility or access |
+| [Debian-based_rootfs_with_OPTEE](https://github.com/Interested-Deving-1896/Debian-based_rootfs_with_OPTEE) | Debian-based Linaro rootfs tutorial for OP-TEE | Documentation / host rootfs integration |
+| [petalinux-optee-zynq-zcu104](https://github.com/Interested-Deving-1896/petalinux-optee-zynq-zcu104) | PetaLinux integration for Zynq UltraScale+ ZCU104; MIT metadata | Board-specific build integration |
+| [kvm_optee_mediator](https://github.com/Interested-Deving-1896/kvm_optee_mediator) | Linux kernel addition exposing OP-TEE to KVM guests; GPL-3.0 metadata | Separate virtualization/mediation adapter; deep kernel and security review |
+| [rpi3-optee](https://github.com/Interested-Deving-1896/rpi3-optee) | Buildroot external tree for OP-TEE and verified boot on Raspberry Pi 3 | Board-specific Buildroot profile |
+| [optee_android_manifest](https://github.com/Interested-Deving-1896/optee_android_manifest) | Android manifest for building OP-TEE in AOSP | Android source/build integration |
+| [optee_ftrace_viewer](https://github.com/Interested-Deving-1896/optee_ftrace_viewer) | TUI viewer for OP-TEE ftrace; Apache-2.0 metadata | Optional diagnostics; trace data sensitivity review |
+| [optee_os1](https://github.com/Interested-Deving-1896/optee_os1) | Qualcomm upstream staging OP-TEE OS fork; default branch qcom-next | Compare to upstream and Qualcomm delta; do not merge blindly |
+| [optee-sks1](https://github.com/Interested-Deving-1896/optee-sks1) | Secure Key Services PKCS#11 TA/library | Compare ancestry and changes against optee-sks |
+| [buildroot-rpi-optee](https://github.com/Interested-Deving-1896/buildroot-rpi-optee) | Buildroot Raspberry Pi OP-TEE integration | Build-system/board adapter; compare with rpi3-optee |
+| [rpi-atf-optee](https://github.com/Interested-Deving-1896/rpi-atf-optee) | Raspberry Pi with Arm Trusted Firmware and OP-TEE; GPL-3.0 metadata | Boot-chain/platform integration |
+| [optee_os2](https://github.com/Interested-Deving-1896/optee_os2) | OP-TEE OS fork; default branch 4.0.0/stm/maint | Compare with upstream and other OP-TEE forks |
+| [optee-teec](https://github.com/Interested-Deving-1896/optee-teec) | Rust wrapper for libteec; Apache-2.0 metadata | Host client binding; audit API safety and ABI |
+| [optee_os](https://github.com/Interested-Deving-1896/optee_os) | OP-TEE OS fork; default branch lf-6.6.23_2.0.0 | Identify vendor base, patch delta and supported platforms |
+| [oe-optee](https://github.com/Interested-Deving-1896/oe-optee) | OpenEmbedded layer to build OP-TEE | Build-system adapter |
+| [optee_ftpm](https://github.com/Interested-Deving-1896/optee_ftpm) | OP-TEE integration for Microsoft TPM 2.0 reference implementation | fTPM service/TA; separate threat and licensing review |
+| [optee-sks](https://github.com/Interested-Deving-1896/optee-sks) | Secure Key Services PKCS#11 TA/library | Compare with optee-sks1; establish canonical lineage |
+| [optee-apps](https://github.com/Interested-Deving-1896/optee-apps) | Trusted applications for Arm TrustZone using OP-TEE | Per-TA audit; do not treat all apps as one trust unit |
+| [opteetk](https://github.com/Interested-Deving-1896/opteetk) | OP-TEE debugging tools; GPL-3.0 metadata | Optional development diagnostics; production gating |
+
+GitHub metadata reported the repositories as non-archived where metadata was available. That does not establish active maintenance, security support, upstream status or safe reuse. License metadata marked `NOASSERTION` or absent must be treated as unresolved; inspect every repository's actual license files, notices and vendored dependencies. Repository names ending in digits are not reliable version identifiers.
+
+## 7. Source governance and monorepo import policy
+
+Before import:
+
+1. Capture canonical URL, repository ID, default branch, immutable commit SHA, tags and release refs.
+2. Establish upstream origin and fork ancestry; compare branch divergence and patch series.
+3. Inspect LICENSE, COPYING, NOTICE, SPDX headers, vendored dependencies and generated files.
+4. Enumerate submodules, Git LFS pointers, large binaries, firmware blobs and prebuilt artifacts.
+5. Generate per-source SBOM and provenance; retain original history or a verifiable import mapping.
+6. Record security advisories, supported versions and maintenance state.
+7. Resolve duplicate/overlapping repositories by content and ancestry, not name alone.
+8. Pin toolchains, build containers and external downloads; no floating branches in reproducible builds.
+9. Require an explicit review before applying local patches or changing upstream tracking.
+10. Keep all source import and mirror propagation disabled until this audit is accepted.
+
+Prefer upstream references or git submodules where they preserve clear ownership and reproducible pins. Use history-preserving subtree imports only when cross-repository integration genuinely requires a unified checkout. Do not flatten unrelated licenses or erase original authorship.
+
+## 8. Security invariants
+
+- Never store production TA signing keys, device secrets, HUK/REE keys, provisioning credentials or private attestation material in Git or ordinary CI artifacts.
+- Keep development/test keys separate and clearly marked; no test key may be accepted as a production identity.
+- No bootloader unlock, fuse change, firmware flash, secure-boot/AVB bypass, key injection, provisioning, partition writes or destructive hardware CI.
+- Preserve verified boot, authentication, rollback protection, secure storage, isolation and production debug restrictions.
+- Treat QEMU and emulated credentials as test-only.
+- Treat traces, ftrace output, crash dumps and debug logs as potentially secret-bearing; redact and gate access.
+- Do not enable a debug interface or relax a production profile to make a test pass.
+- Do not publish binaries, push mirrors or deploy to devices from this design work.
+
+## 9. Integration with existing BDFS architecture
+
+Reuse the existing kernel-neutral target profile/capability work, artifact manifest and provenance model, source-recompilation pipeline, Android/AOSP integration and firmware-intake controls. The Secure OS Engine should be an integration domain consuming those contracts, not a competing artifact store, package manager, kernel engine or firmware distributor.
+
+BDFS remains responsible for portable manifests, integrity, artifact lifecycle and evidence. Platform-specific build systems remain adapters. OP-TEE build logic, trusted-world components and vendor firmware remain in their respective provider/platform boundaries.
+
+## 10. Phased implementation
+
+1. **Inventory and governance:** pin all source candidates; audit lineage, licenses, binary assets and maintenance.
+2. **Core contract:** schema, validation, capability vocabulary, assurance states and threat-boundary model.
+3. **OP-TEE reference adapter:** source-pinned metadata and read-only inspection; no hardware writes.
+4. **Emulation:** reproducible QEMU build/run tests using isolated test keys and fixtures; report only emulated assurance.
+5. **Platform adapters:** separately qualify Raspberry Pi and Zynq paths; distinguish board revisions and boot-chain variants.
+6. **Host integrations:** TEEC, Android, Debian rootfs, Buildroot and OpenEmbedded.
+7. **Service adapters:** review Trusted Applications, secure storage, fTPM and PKCS#11 independently.
+8. **Advanced integrations:** KVM mediation and LiteBox only after dedicated threat models and isolation semantics.
+9. **Hardware qualification:** opt-in, explicitly authorized lab procedures with no unattended provisioning or destructive actions.
+10. **Release governance:** signed provenance and controlled release only after independent security and license review.
+
+## 11. Acceptance gates
+
+- Every source candidate has an immutable pin, upstream mapping, license disposition and binary/submodule inventory.
+- Schema validation rejects missing/unknown security capabilities and ambiguous assurance claims.
+- Tests prove that QEMU evidence cannot be promoted to hardware-backed or production-qualified status.
+- Platform profiles are independent and accurately scoped.
+- No secrets or production signing material enter source, logs or artifacts.
+- CI is read-only with respect to real hardware and boot state.
+- Source import, mirror propagation, release and device deployment remain explicit, separately authorized actions.
