@@ -20,6 +20,14 @@
     "selectionSupported": true,
     "materializationImplemented": false
   },
+  "relatedProjectEnvironments": [
+    {
+      "id": "incus-engine-subsystem",
+      "profile": "environments/incus-engine-subsystem/profile.json",
+      "relationship": "linux-userspace-build-and-development-host-context",
+      "buildCompatibilityValidated": false
+    }
+  ],
   "compatibility": {
     "automaticConversion": false,
     "mustValidateArchitectureAndBaseImage": true,
