@@ -26,9 +26,9 @@
       "cross_compile": false
     },
     "inputs": {
-      "source_revision": "REPLACE_WITH_IMMUTABLE_COMMIT",
+      "source_revision": "8b7a168ae813ebf9e76a183446baae29c740d91d",
       "toolchain": "debian-build-essential",
-      "package_snapshot": "REPLACE_WITH_IMMUTABLE_SNAPSHOT"
+      "package_snapshot": "https://snapshot.debian.org/archive/debian/20261101T000000Z/"
     },
     "output": {
       "format": "rootfs-tar",
