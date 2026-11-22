@@ -19,9 +19,6 @@ VALIDATOR = ROOT / "scripts/validate-integration-registry.py"
 
 
 def emit(ok: bool, data=None, error=None, status=200):
-    print("Content-Type: application/json")
-    print(f"Status: {status}")
-    print()
     payload = {"ok": ok}
     if ok:
         payload["data"] = data
