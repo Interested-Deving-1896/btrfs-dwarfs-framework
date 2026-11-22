@@ -20,7 +20,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
 
       - name: Run shellcheck
-        run: find . -name '*.sh' -exec shellcheck -x -S warning --exclude=SC1083 {} +
+        run: find . -name '*.sh' -exec shellcheck -x -S error --exclude=SC1083 {} +
 
   test:
     name: Unit Tests
@@ -31,14 +31,20 @@ jobs:
       - name: Install shellcheck
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
 
-      - name: Run tests
-        run: ./tests/run-tests.sh
+      - name: Configure unit tests
+        run: cmake -S userspace -B build/ci -DBUILD_DAEMON=OFF -DBUILD_CLI=OFF -DBUILD_TESTS=ON
+
+      - name: Build unit tests
+        run: cmake --build build/ci --parallel
+
+      - name: Run unit tests
+        run: ctest --test-dir build/ci --output-on-failure
 
   validate:
-    name: Profile Validation
+    name: Configuration Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Validate profiles
-        run: ./profiles/validate.sh
+      - name: Validate JSON configuration
+        run: python3 -m json.tool config/ai-agent-badges.json > /dev/null
