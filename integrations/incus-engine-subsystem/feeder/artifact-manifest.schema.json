@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Interested-Deving-1896/btrfs-dwarfs-framework/main/integrations/incus-engine-subsystem/feeder/artifact-manifest.schema.json",
+  "title": "Incus Engine Subsystem BDFS feeder manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "componentId",
+    "sourceRepository",
+    "sourceRevision",
+    "buildProfile",
+    "target",
+    "kind",
+    "payload",
+    "provenance",
+    "license"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "componentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRepository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "sourceRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "buildProfile": {
+      "const": "incus-engine-subsystem"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "architecture"
+      ],
+      "properties": {
+        "platform": {
+          "const": "linux"
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "kind": {
+      "enum": [
+        "rootfs",
+        "incus-image",
+        "filesystem-image"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "sizeBytes",
+        "digest"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "dwarfs",
+            "tar",
+            "tar.gz",
+            "oci-archive",
+            "incus-image"
+          ]
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "attestation": {
+          "type": "string"
+        }
+      }
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "incusVersion": {
+          "type": "string"
+        },
+        "architectures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

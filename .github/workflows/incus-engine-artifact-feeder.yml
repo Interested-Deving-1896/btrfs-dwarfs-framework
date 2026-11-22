@@ -1,0 +1,32 @@
+name: Incus Engine Subsystem artifact feeder
+
+on:
+  pull_request:
+    paths:
+      - "integrations/incus-engine-subsystem/feeder/**"
+      - "tests/incus-engine-feeder/**"
+      - ".github/workflows/incus-engine-artifact-feeder.yml"
+  push:
+    branches: [main]
+    paths:
+      - "integrations/incus-engine-subsystem/feeder/**"
+      - "tests/incus-engine-feeder/**"
+      - ".github/workflows/incus-engine-artifact-feeder.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-feeder-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install parser dependency
+        run: python -m pip install -r integrations/incus-engine-subsystem/feeder/requirements-feeder.txt
+      - name: Run offline feeder unit tests
+        run: python -m unittest discover -s tests/incus-engine-feeder -v
+      - name: Validate JSON Schema syntax
+        run: python -m json.tool integrations/incus-engine-subsystem/feeder/artifact-manifest.schema.json >/dev/null
