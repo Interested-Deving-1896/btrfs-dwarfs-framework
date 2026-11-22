@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "fixture-read-only-gentoo-stage",
+  "mode": "plan-only",
+  "source": {
+    "family": "ubuntu",
+    "distribution": "Ubuntu",
+    "release": "24.04",
+    "architecture": "x86_64",
+    "package_manager": "apt"
+  },
+  "target": {
+    "family": "gentoo",
+    "distribution": "Gentoo",
+    "release": "rolling",
+    "architecture": "x86_64",
+    "package_manager": "Portage"
+  },
+  "environment": {
+    "kind": "disposable-image",
+    "architecture": "x86_64",
+    "libc": "glibc",
+    "init": "systemd",
+    "boot_mode": "uefi",
+    "rootfs_id": "fixture-only",
+    "mount_layout": [
+      "/",
+      "/boot"
+    ]
+  },
+  "actions": [
+    {
+      "id": "discover-source",
+      "phase": "discover",
+      "operation": "Read source image metadata",
+      "destructive": false,
+      "status": "proposed",
+      "requires_explicit_approval": false
+    }
+  ],
+  "blockers": [
+    "No executor is implemented; this fixture is for schema validation only."
+  ],
+  "safety": {
+    "host_mutation": false,
+    "automatic_commit": false,
+    "network_default": "disabled",
+    "snapshot_required": true,
+    "recovery_required": true
+  },
+  "created_at": "2026-11-22T00:00:00Z",
+  "provenance": [
+    "synthetic CI fixture; contains no host or user data"
+  ]
+}

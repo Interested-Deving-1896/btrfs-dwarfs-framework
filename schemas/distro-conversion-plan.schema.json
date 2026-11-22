@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/schemas/distro-conversion-plan.schema.json",
+  "title": "BDFS Distro Conversion Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "mode",
+    "source",
+    "target",
+    "environment",
+    "actions",
+    "blockers",
+    "safety",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "plan_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "const": "plan-only"
+    },
+    "source": {
+      "$ref": "#/$defs/os"
+    },
+    "target": {
+      "$ref": "#/$defs/os"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "architecture",
+        "libc",
+        "init",
+        "boot_mode",
+        "rootfs_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "disposable-image",
+            "bdfs-workspace",
+            "vm-disk"
+          ]
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "libc": {
+          "type": "string"
+        },
+        "init": {
+          "type": "string"
+        },
+        "boot_mode": {
+          "type": "string"
+        },
+        "rootfs_id": {
+          "type": "string"
+        },
+        "mount_layout": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phase",
+          "operation",
+          "destructive",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "phase": {
+            "enum": [
+              "discover",
+              "plan",
+              "stage",
+              "validate",
+              "authorize",
+              "switch",
+              "post-boot"
+            ]
+          },
+          "operation": {
+            "type": "string"
+          },
+          "destructive": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "blocked",
+              "not-run"
+            ]
+          },
+          "requires_explicit_approval": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_mutation",
+        "automatic_commit",
+        "network_default",
+        "snapshot_required",
+        "recovery_required"
+      ],
+      "properties": {
+        "host_mutation": {
+          "const": false
+        },
+        "automatic_commit": {
+          "const": false
+        },
+        "network_default": {
+          "const": "disabled"
+        },
+        "snapshot_required": {
+          "const": true
+        },
+        "recovery_required": {
+          "const": true
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "distribution",
+        "release",
+        "architecture",
+        "package_manager"
+      ],
+      "properties": {
+        "family": {
+          "type": "string"
+        },
+        "distribution": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "package_manager": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

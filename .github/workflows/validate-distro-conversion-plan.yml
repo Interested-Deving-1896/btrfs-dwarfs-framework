@@ -1,0 +1,37 @@
+name: Validate distro conversion plan schema
+on:
+  pull_request:
+    paths:
+      - 'schemas/distro-conversion-plan.schema.json'
+      - 'test/fixtures/distro-conversion-plan.valid.json'
+      - '.github/workflows/validate-distro-conversion-plan.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'schemas/distro-conversion-plan.schema.json'
+      - 'test/fixtures/distro-conversion-plan.valid.json'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python -m pip install --disable-pip-version-check jsonschema
+      - name: Validate plan schema and safety invariants
+        run: |
+          python - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator
+          from pathlib import Path
+          schema = json.loads(Path("schemas/distro-conversion-plan.schema.json").read_text())
+          plan = json.loads(Path("test/fixtures/distro-conversion-plan.valid.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(plan)
+          assert plan["mode"] == "plan-only"
+          assert plan["safety"]["host_mutation"] is False
+          assert plan["safety"]["automatic_commit"] is False
+          PY
