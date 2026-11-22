@@ -1,10 +1,12 @@
-import sys
+import importlib.util
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-
-from validate_integration_registry import validate_document
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts/validate-integration-registry.py"
+SPEC = importlib.util.spec_from_file_location("bdfs_integration_registry", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+validate_document = MODULE.validate_document
 
 
 class IntegrationRegistryTests(unittest.TestCase):
