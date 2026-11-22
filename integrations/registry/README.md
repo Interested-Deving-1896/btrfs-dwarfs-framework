@@ -32,3 +32,8 @@ Never force-reset a fork or update a submodule pin in place. Never run FSA Origi
 ## API boundary
 
 A future BDFS-owned UAAPI consumer adapter may expose read-only list, inspect, validate, provenance, compatibility and status operations. FSA-API remains FSA's control plane. No endpoint in this initial contract authorizes imports, publication, activation, workspace mutation, host operations, secrets access, or source synchronization.
+
+
+## BDFS-owned read-only API extension
+
+The companion `integrations/fsa-api/` tree defines a BDFS-owned route manifest and adapters for the FSA Multi-API Engine. Its adapter root is `integrations/fsa-api`; route script paths are relative to that root. The endpoints expose inventory listing, record inspection, pin validation, provenance, compatibility and aggregate status. All operations are read-only. The extension is not enabled by the FSA template by default and must be explicitly opted in by a reviewed BDFS consumer configuration.
