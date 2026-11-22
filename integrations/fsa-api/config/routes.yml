@@ -3,25 +3,25 @@
 # consumer explicitly opts in. No write, import, activation or sync routes.
 routes:
   - path: /api/bdfs/integrations
-    script: integrations/fsa-api/adapters/list.sh
+    script: adapters/list.sh
     method: GET
 
   - path: /api/bdfs/integrations/inspect
-    script: integrations/fsa-api/adapters/inspect.sh
+    script: adapters/inspect.sh
     method: GET
 
   - path: /api/bdfs/integrations/validate
-    script: integrations/fsa-api/adapters/validate.sh
+    script: adapters/validate.sh
     method: GET
 
   - path: /api/bdfs/integrations/provenance
-    script: integrations/fsa-api/adapters/provenance.sh
+    script: adapters/provenance.sh
     method: GET
 
   - path: /api/bdfs/integrations/compatibility
-    script: integrations/fsa-api/adapters/compatibility.sh
+    script: adapters/compatibility.sh
     method: GET
 
   - path: /api/bdfs/integrations/status
-    script: integrations/fsa-api/adapters/status.sh
+    script: adapters/status.sh
     method: GET
