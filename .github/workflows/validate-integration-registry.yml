@@ -6,6 +6,7 @@ on:
       - "integrations/registry/**"
       - "scripts/validate-integration-registry.py"
       - "tests/registry/**"
+      - "integrations/fsa-api/**"
       - ".github/workflows/validate-integration-registry.yml"
   push:
     branches: [main]
