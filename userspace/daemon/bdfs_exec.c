@@ -9,6 +9,9 @@
  */
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <time.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -265,8 +268,15 @@ int bdfs_exec_btrfs_send_incremental(struct bdfs_daemon *d,
 	int    pipefd[2];
 	pid_t  pid;
 
-	if (pipe2(pipefd, O_CLOEXEC) < 0)
+	if (pipe(pipefd) < 0)
 		return -errno;
+	if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 ||
+	    fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
+		int saved_errno = errno;
+		close(pipefd[0]);
+		close(pipefd[1]);
+		return -saved_errno;
+	}
 
 	pid = fork();
 	if (pid < 0) {
@@ -437,3 +447,165 @@ int bdfs_exec_wait_timeout(const char *const argv[], int timeout_s)
 	return -ETIMEDOUT;
 }
 
+
+
+/*
+ * bdfs_exec_capture_output - run argv[] and capture stdout into a bounded
+ * caller-provided buffer. stderr is discarded, matching the other exec
+ * wrappers. The pipe is drained even after the buffer fills so the child
+ * cannot deadlock; truncation is reported as -ENOBUFS.
+ */
+int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
+                             char *buf, size_t buf_size)
+{
+    int pipefd[2];
+    int status = 0;
+    int ret = 0;
+    pid_t pid;
+    size_t used = 0;
+    bool eof = false;
+    bool exited = false;
+    bool overflow = false;
+    struct timespec started;
+
+    if (!argv || !argv[0] || !buf || buf_size < 2 || timeout_s <= 0)
+        return -EINVAL;
+
+    buf[0] = '\0';
+    if (pipe(pipefd) < 0)
+        return -errno;
+    if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 ||
+        fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
+        ret = -errno;
+        close(pipefd[0]);
+        close(pipefd[1]);
+        return ret;
+    }
+
+    pid = fork();
+    if (pid < 0) {
+        ret = -errno;
+        close(pipefd[0]);
+        close(pipefd[1]);
+        return ret;
+    }
+
+    if (pid == 0) {
+        int devnull;
+
+        close(pipefd[0]);
+        if (dup2(pipefd[1], STDOUT_FILENO) < 0)
+            _exit(126);
+        close(pipefd[1]);
+
+        devnull = open("/dev/null", O_WRONLY);
+        if (devnull >= 0) {
+            (void)dup2(devnull, STDERR_FILENO);
+            close(devnull);
+        }
+        execvp(argv[0], (char *const *)argv);
+        _exit(127);
+    }
+
+    close(pipefd[1]);
+    if (fcntl(pipefd[0], F_SETFL, fcntl(pipefd[0], F_GETFL) | O_NONBLOCK) < 0) {
+        ret = -errno;
+        (void)kill(pid, SIGKILL);
+        (void)waitpid(pid, &status, 0);
+        close(pipefd[0]);
+        return ret;
+    }
+
+    (void)clock_gettime(CLOCK_MONOTONIC, &started);
+    while (!eof || !exited) {
+        struct pollfd pfd = { .fd = pipefd[0], .events = POLLIN | POLLHUP };
+        struct timespec now;
+        long long elapsed_ms;
+        int poll_ret = poll(&pfd, 1, 100);
+
+        if (poll_ret < 0 && errno != EINTR) {
+            ret = -errno;
+            break;
+        }
+
+        if (poll_ret > 0 && (pfd.revents & (POLLIN | POLLHUP))) {
+            for (;;) {
+                char chunk[256];
+                ssize_t n = read(pipefd[0], chunk, sizeof(chunk));
+
+                if (n > 0) {
+                    size_t available = buf_size - 1 - used;
+                    size_t copy = (size_t)n < available ? (size_t)n : available;
+                    if (copy) {
+                        memcpy(buf + used, chunk, copy);
+                        used += copy;
+                        buf[used] = '\0';
+                    }
+                    if (copy < (size_t)n)
+                        overflow = true;
+                    continue;
+                }
+                if (n == 0) {
+                    eof = true;
+                    break;
+                }
+                if (errno == EINTR)
+                    continue;
+                if (errno == EAGAIN || errno == EWOULDBLOCK)
+                    break;
+                ret = -errno;
+                break;
+            }
+            if (ret)
+                break;
+        }
+
+        if (!exited) {
+            pid_t waited = waitpid(pid, &status, WNOHANG);
+            if (waited == pid)
+                exited = true;
+            else if (waited < 0 && errno != EINTR) {
+                ret = -errno;
+                break;
+            }
+        }
+
+        (void)clock_gettime(CLOCK_MONOTONIC, &now);
+        elapsed_ms = (long long)(now.tv_sec - started.tv_sec) * 1000LL +
+                     (long long)(now.tv_nsec - started.tv_nsec) / 1000000LL;
+        if (elapsed_ms >= (long long)timeout_s * 1000LL) {
+            (void)kill(pid, SIGTERM);
+            for (int grace = 0; grace < 5000; grace += 100) {
+                struct timespec pause = { .tv_sec = 0, .tv_nsec = 100000000L };
+                pid_t waited;
+                (void)nanosleep(&pause, NULL);
+                waited = waitpid(pid, &status, WNOHANG);
+                if (waited == pid) {
+                    exited = true;
+                    break;
+                }
+            }
+            if (!exited) {
+                (void)kill(pid, SIGKILL);
+                (void)waitpid(pid, &status, 0);
+            }
+            ret = -ETIMEDOUT;
+            break;
+        }
+    }
+
+    close(pipefd[0]);
+    buf[used] = '\0';
+    if (ret) {
+        if (!exited) {
+            (void)kill(pid, SIGKILL);
+            (void)waitpid(pid, &status, 0);
+        }
+        return ret;
+    }
+    if (overflow)
+        return -ENOBUFS;
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+        return -EIO;
+    return 0;
+}

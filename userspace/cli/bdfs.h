@@ -6,6 +6,7 @@
 #ifndef _BDFS_CLI_H
 #define _BDFS_CLI_H
 
+#include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "../../include/uapi/bdfs_ioctl.h"
@@ -51,6 +52,7 @@ int cmd_umount(struct bdfs_cli *cli, int argc, char *argv[]);
 
 /* snapshot */
 int cmd_snapshot(struct bdfs_cli *cli, int argc, char *argv[]);
+int cmd_snapshot_prune(struct bdfs_cli *cli, int argc, char *argv[]);
 
 /* promote / demote (blend layer) */
 int cmd_promote(struct bdfs_cli *cli, int argc, char *argv[]);
@@ -79,6 +81,8 @@ int cmd_policy_scan(struct bdfs_cli *cli, int argc, char *argv[]);
 
 int  bdfs_cli_open_ctl(struct bdfs_cli *cli);
 void bdfs_cli_close(struct bdfs_cli *cli);
+int bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
+                       char *response, size_t response_size);
 
 /* Output helpers */
 void bdfs_print_partition(const struct bdfs_partition *p, bool json);
