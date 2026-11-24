@@ -43,7 +43,7 @@ void bdfs_cli_close(struct bdfs_cli *cli)
 
 void bdfs_cli_cleanup(struct bdfs_cli *cli)
 {
-	close_socket(cli);
+	bdfs_cli_close(cli);
 }
 
 int bdfs_cli_open_ctl(struct bdfs_cli *cli)
