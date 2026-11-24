@@ -2,6 +2,7 @@
 """Read-only BDFS integrations API adapter; no network or mutation operations."""
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import subprocess
@@ -28,6 +29,21 @@ def emit(ok: bool, data=None, error=None, code=200):
     print(json.dumps(payload, sort_keys=True))
 
 
+def authorize() -> tuple[bool, int, str | None]:
+    """Require a configured shared or BDFS-specific token; fail closed by default."""
+    expected = os.environ.get("BDFS_INTEGRATIONS_AUTH") or os.environ.get("UAA_AUTH")
+    if not expected:
+        return False, 503, "authorization is not configured"
+    authorization = os.environ.get("HTTP_AUTHORIZATION", "")
+    if authorization.lower().startswith("bearer "):
+        provided = authorization[7:].strip()
+    else:
+        provided = os.environ.get("HTTP_X_API_KEY", "").strip()
+    if not provided or not hmac.compare_digest(provided, expected):
+        return False, 401, "unauthorized"
+    return True, 200, None
+
+
 def load_registry():
     try:
         doc = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -47,6 +63,11 @@ def query():
 
 
 def main():
+    authorized, auth_code, auth_error = authorize()
+    if not authorized:
+        emit(False, error=auth_error, code=auth_code)
+        return 0
+
     operation = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
         doc = load_registry()
