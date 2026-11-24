@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "../../include/uapi/bdfs_ioctl.h"
+#include "../bdfs_protocol.h"
 
 #define BDFS_CLI_VERSION  "1.0.0"
 
