@@ -16,6 +16,8 @@ ALLOWED_KINDS = {"upstream-source", "bdfs-adapter", "interface", "build-tool", "
 ALLOWED_LICENSE = {"verified", "unverified", "not-applicable"}
 ALLOWED_PROVENANCE = {"verified", "unverified", "incomplete"}
 ALLOWED_LIFECYCLE = {"active", "candidate", "deprecated", "quarantined", "inventory-only"}
+ALLOWED_ADAPTER_OWNERS = {"bdfs", "upstream", "shared", "not-applicable"}
+ALLOWED_SOURCE_HOSTS = {"github.com", "gitlab.com"}
 
 
 def gitlinks_from_tree(root: Path = ROOT) -> dict[str, str]:
@@ -41,6 +43,8 @@ def validate_document(document: dict, gitlinks: dict[str, str] | None = None) ->
     authority = document.get("authority")
     if not isinstance(authority, dict) or authority.get("repository") != "Interested-Deving-1896/btrfs-dwarfs-framework" or authority.get("mode") != "read-only-inventory":
         errors.append("authority must identify the BDFS repository and read-only-inventory mode")
+    elif not isinstance(authority.get("branch"), str) or not authority["branch"].strip():
+        errors.append("authority.branch must be a non-empty string")
     entries = document.get("entries")
     if not isinstance(entries, list):
         return errors + ["entries must be an array"]
@@ -66,6 +70,8 @@ def validate_document(document: dict, gitlinks: dict[str, str] | None = None) ->
         ownership = entry.get("ownership")
         if not isinstance(ownership, dict) or ownership.get("registry") != "bdfs":
             errors.append(f"{prefix}.ownership must identify BDFS as registry owner")
+        elif ownership.get("adapter") not in ALLOWED_ADAPTER_OWNERS:
+            errors.append(f"{prefix}.ownership.adapter is invalid")
 
         source = entry.get("source")
         if not isinstance(source, dict):
@@ -73,8 +79,11 @@ def validate_document(document: dict, gitlinks: dict[str, str] | None = None) ->
             source = {}
         url = source.get("canonical_url")
         parsed = urlparse(url) if isinstance(url, str) else None
-        if not parsed or parsed.scheme != "https" or parsed.netloc not in {"github.com", "gitlab.com"}:
+        if not parsed or parsed.scheme != "https" or parsed.netloc not in ALLOWED_SOURCE_HOSTS:
             errors.append(f"{prefix}.source.canonical_url must be an HTTPS GitHub or GitLab URL")
+        host = source.get("host")
+        if host not in ALLOWED_SOURCE_HOSTS or (parsed and parsed.netloc in ALLOWED_SOURCE_HOSTS and host != parsed.netloc):
+            errors.append(f"{prefix}.source.host must match the canonical URL host")
         revision = source.get("revision")
         if not isinstance(revision, str) or not SHA_RE.fullmatch(revision):
             errors.append(f"{prefix}.source.revision must be a full 40-character commit SHA")
