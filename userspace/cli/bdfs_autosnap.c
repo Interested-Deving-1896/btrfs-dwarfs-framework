@@ -388,9 +388,6 @@ static int cmd_autosnap_rollback(struct bdfs_cli *cli, int argc, char *argv[])
 		 "\"snapshot_name\":\"%s\"}\n",
 		 btrfs_mount, snap_name);
 
-	if (bdfs_cli_open_ctl(cli))
-		return 1;
-
 	char resp[4096] = "";
 	int ret = bdfs_cli_send_recv(cli, req, resp, sizeof(resp));
 	if (ret) {
