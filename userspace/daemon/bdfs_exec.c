@@ -465,8 +465,15 @@ int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
         return -EINVAL;
 
     buf[0] = '\0';
-    if (pipe2(pipefd, O_CLOEXEC) < 0)
+    if (pipe(pipefd) < 0)
         return -errno;
+    if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 ||
+        fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
+        ret = -errno;
+        close(pipefd[0]);
+        close(pipefd[1]);
+        return ret;
+    }
 
     pid = fork();
     if (pid < 0) {
