@@ -119,7 +119,7 @@ jobs:
           # BDFS is not an FSA template-managed consumer by default.
           # Explicitly set the repository variable FSA_MANAGED=true only if
           # this repository is intentionally enrolled in the FSA control plane.
-          FSA_MANAGED: ${{ vars.FSA_MANAGED || 'false' }}
+          FSA_MANAGED: 'false'
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           source scripts/includes/fsa-mode.sh
