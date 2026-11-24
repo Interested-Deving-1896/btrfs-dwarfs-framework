@@ -17,13 +17,18 @@ class IntegrationRegistryTests(unittest.TestCase):
             "registry_id": "bdfs-integrations",
             "authority": {
                 "repository": "Interested-Deving-1896/btrfs-dwarfs-framework",
+                "branch": "main",
                 "mode": "read-only-inventory",
             },
             "entries": [{
                 "id": "sample-upstream",
                 "kind": "upstream-source",
                 "ownership": {"registry": "bdfs", "adapter": "not-applicable"},
-                "source": {"canonical_url": "https://github.com/example/project.git", "revision": sha},
+                "source": {
+                    "canonical_url": "https://github.com/example/project.git",
+                    "host": "github.com",
+                    "revision": sha,
+                },
                 "checkout": {"path": "integrations/sample-upstream", "gitlink_sha": sha},
                 "adapter_path": None,
                 "license": {"status": "unverified", "spdx": None},
@@ -59,6 +64,18 @@ class IntegrationRegistryTests(unittest.TestCase):
         document["entries"].append(duplicate)
         errors = validate_document(document)
         self.assertTrue(any("duplicate integration id" in error for error in errors))
+
+    def test_rejects_source_host_mismatch(self):
+        document = self.fixture()
+        document["entries"][0]["source"]["host"] = "gitlab.com"
+        errors = validate_document(document)
+        self.assertTrue(any("source.host must match" in error for error in errors))
+
+    def test_rejects_missing_registry_branch(self):
+        document = self.fixture()
+        del document["authority"]["branch"]
+        errors = validate_document(document)
+        self.assertTrue(any("authority.branch" in error for error in errors))
 
 
 if __name__ == "__main__":
