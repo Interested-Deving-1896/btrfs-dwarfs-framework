@@ -1,0 +1,19 @@
+# yamllint configuration for BDFS configuration files.
+# Keep structural errors enabled; long repo lists and GitHub "on" keys
+# are warnings rather than hard failures.
+extends: default
+
+rules:
+  document-start: disable
+  line-length:
+    max: 200
+    level: warning
+  truthy:
+    allowed-values: ["true", "false", "on", "off"]
+    level: warning
+  comments:
+    min-spaces-from-content: 1
+  braces:
+    max-spaces-inside: 1
+  brackets:
+    max-spaces-inside: 1
