@@ -172,24 +172,22 @@ int cmd_snapshot_prune(struct bdfs_cli *cli, int argc, char *argv[])
 		return 1;
 	}
 
-	int ret = bdfs_cli_open_ctl(cli);
-	if (ret) return 1;
-
-	/*
+ 	/*
 	 * Send the prune job to the daemon via the Unix socket protocol.
 	 * The daemon dispatches BDFS_JOB_PRUNE to the worker pool.
 	 */
 	char req[1024];
 	snprintf(req, sizeof(req),
 		 "{\"cmd\":\"prune\","
-		 "\"args\":{"
-		 "\"btrfs_mount\":\"%s\","
+		 "\"subvol\":\"%s\","
 		 "\"pattern\":\"%s\","
 		 "\"keep\":%u,"
-		 "\"flags\":%u,"
-		 "\"compression\":%u"
-		 "}}\n",
-		 btrfs_mount, pattern, keep, flags, compression);
+		 "\"demote_first\":%s,"
+		 "\"dry_run\":%s,"
+		 "\"compression\":%u}\n",
+		 btrfs_mount, pattern, keep,
+		 (flags & BDFS_PRUNE_DEMOTE_FIRST) ? "true" : "false",
+		 (flags & BDFS_PRUNE_DRY_RUN) ? "true" : "false", compression);
 
 	char resp[4096] = "";
 	ret = bdfs_cli_send_recv(cli, req, resp, sizeof(resp));
