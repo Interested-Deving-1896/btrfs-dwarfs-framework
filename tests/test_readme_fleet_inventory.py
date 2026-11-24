@@ -1,11 +1,18 @@
 """Tests for the read-only README fleet inventory."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 from pathlib import Path
 
-from scripts.readme_fleet_inventory import build_inventory, main
+MODULE_PATH = Path(__file__).parents[1] / "scripts" / "readme-fleet-inventory.py"
+SPEC = importlib.util.spec_from_file_location("readme_fleet_inventory", MODULE_PATH)
+assert SPEC is not None and SPEC.loader is not None
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+build_inventory = MODULE.build_inventory
+main = MODULE.main
 
 
 def git(root: Path, *args: str) -> None:
