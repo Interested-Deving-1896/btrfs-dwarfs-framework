@@ -43,7 +43,7 @@ void bdfs_cli_close(struct bdfs_cli *cli)
 
 void bdfs_cli_cleanup(struct bdfs_cli *cli)
 {
-	bdfs_cli_close(cli);
+	close_socket(cli);
 }
 
 int bdfs_cli_open_ctl(struct bdfs_cli *cli)
@@ -59,6 +59,14 @@ int bdfs_cli_open_ctl(struct bdfs_cli *cli)
 	if (cli->ctl_fd < 0)
 		return -errno;
 	return 0;
+}
+
+static void close_socket(struct bdfs_cli *cli)
+{
+	if (cli && cli->sock_fd >= 0) {
+		close(cli->sock_fd);
+		cli->sock_fd = -1;
+	}
 }
 
 int bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
@@ -84,7 +92,7 @@ int bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
 	memcpy(addr.sun_path, path, strlen(path) + 1);
 	if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
 		int err = errno;
-		bdfs_cli_close(cli);
+		close_socket(cli);
 		return -err;
 	}
 
@@ -97,11 +105,11 @@ int bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
 			if (errno == EINTR)
 				continue;
 			int err = errno;
-			bdfs_cli_close(cli);
+			close_socket(cli);
 			return -err;
 		}
 		if (n == 0) {
-			bdfs_cli_close(cli);
+			close_socket(cli);
 			return -EPIPE;
 		}
 		sent += (size_t)n;
@@ -115,7 +123,7 @@ int bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
 			if (errno == EINTR)
 				continue;
 			int err = errno;
-			bdfs_cli_close(cli);
+			close_socket(cli);
 			return -err;
 		}
 		if (n == 0)
@@ -126,14 +134,14 @@ int bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
 			break;
 	}
 	if (used == 0) {
-		bdfs_cli_close(cli);
+		close_socket(cli);
 		return -ECONNRESET;
 	}
 	if (!memchr(response, '\n', used) && used + 1 == response_size) {
-		bdfs_cli_close(cli);
+		close_socket(cli);
 		return -ENOBUFS;
 	}
 
-	bdfs_cli_close(cli);
+	close_socket(cli);
 	return 0;
 }
