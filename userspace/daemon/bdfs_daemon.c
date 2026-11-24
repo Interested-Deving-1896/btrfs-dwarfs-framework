@@ -146,6 +146,9 @@ int bdfs_daemon_init(struct bdfs_daemon *d, struct bdfs_daemon_config *cfg)
 	if (!d->cfg.state_dir[0])
 		strncpy(d->cfg.state_dir, BDFS_DEFAULT_STATE_DIR,
 			sizeof(d->cfg.state_dir) - 1);
+	if (!d->cfg.archive_dir[0])
+		strncpy(d->cfg.archive_dir, "/var/lib/bdfs/archives",
+			sizeof(d->cfg.archive_dir) - 1);
 	if (!d->cfg.worker_threads)
 		d->cfg.worker_threads = BDFS_DEFAULT_WORKERS;
 	if (!d->cfg.netlink_proto)
@@ -468,6 +471,9 @@ int main(int argc, char *argv[])
 		if (!cfg.state_dir[0] && file_cfg.state_dir[0])
 			strncpy(cfg.state_dir, file_cfg.state_dir,
 				sizeof(cfg.state_dir) - 1);
+		if (!cfg.archive_dir[0] && file_cfg.archive_dir[0])
+			strncpy(cfg.archive_dir, file_cfg.archive_dir,
+				sizeof(cfg.archive_dir) - 1);
 		if (!cfg.worker_threads && file_cfg.worker_threads)
 			cfg.worker_threads = file_cfg.worker_threads;
 		if (!cfg.mkdwarfs_timeout_s && file_cfg.mkdwarfs_timeout_s)
