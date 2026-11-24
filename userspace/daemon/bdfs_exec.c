@@ -9,6 +9,9 @@
  */
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <time.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -302,6 +305,155 @@ int bdfs_exec_btrfs_send_incremental(struct bdfs_daemon *d,
 
 	return (int)pid;
 }
+
+
+/*
+ * Capture a bounded stdout stream while enforcing a wall-clock timeout.
+ * Excess output is drained to avoid blocking the child, then reported.
+ */
+int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
+			     char *buf, size_t bufsz)
+{
+	int pipefd[2];
+	pid_t pid;
+	int status = 0;
+	bool child_done = false;
+	bool eof = false;
+	bool truncated = false;
+	size_t used = 0;
+	struct timespec start;
+
+	if (!argv || !argv[0] || !buf || bufsz == 0)
+		return -EINVAL;
+	buf[0] = '\0';
+	if (pipe2(pipefd, O_CLOEXEC) < 0)
+		return -errno;
+
+	pid = fork();
+	if (pid < 0) {
+		int err = errno;
+		close(pipefd[0]);
+		close(pipefd[1]);
+		return -err;
+	}
+	if (pid == 0) {
+		int devnull;
+		close(pipefd[0]);
+		if (dup2(pipefd[1], STDOUT_FILENO) < 0)
+			_exit(126);
+		close(pipefd[1]);
+		devnull = open("/dev/null", O_WRONLY);
+		if (devnull >= 0) {
+			dup2(devnull, STDERR_FILENO);
+			close(devnull);
+		}
+		execvp(argv[0], (char *const *)argv);
+		_exit(127);
+	}
+
+	close(pipefd[1]);
+	if (clock_gettime(CLOCK_MONOTONIC, &start) < 0) {
+		int err = errno;
+		kill(pid, SIGKILL);
+		waitpid(pid, NULL, 0);
+		close(pipefd[0]);
+		return -err;
+	}
+
+	while (!eof || !child_done) {
+		struct pollfd pfd = {
+			.fd = pipefd[0],
+			.events = POLLIN | POLLHUP
+		};
+		int poll_ret = poll(&pfd, 1, 100);
+		if (poll_ret < 0 && errno != EINTR) {
+			int err = errno;
+			kill(pid, SIGKILL);
+			waitpid(pid, NULL, 0);
+			close(pipefd[0]);
+			return -err;
+		}
+
+		if (poll_ret > 0 && (pfd.revents & (POLLIN | POLLHUP))) {
+			for (;;) {
+				char chunk[512];
+				ssize_t n = read(pipefd[0], chunk, sizeof(chunk));
+				if (n > 0) {
+					size_t available = bufsz - used - 1;
+					size_t copy = (size_t)n < available
+						      ? (size_t)n : available;
+					if (copy) {
+						memcpy(buf + used, chunk, copy);
+						used += copy;
+						buf[used] = '\0';
+					}
+					if (copy < (size_t)n)
+						truncated = true;
+					continue;
+				}
+				if (n == 0) {
+					eof = true;
+					break;
+				}
+				if (errno == EINTR)
+					continue;
+				if (errno == EAGAIN || errno == EWOULDBLOCK)
+					break;
+				{
+					int err = errno;
+					kill(pid, SIGKILL);
+					waitpid(pid, NULL, 0);
+					close(pipefd[0]);
+					return -err;
+				}
+			}
+		}
+
+		if (!child_done) {
+			pid_t waited = waitpid(pid, &status, WNOHANG);
+			if (waited < 0 && errno != EINTR) {
+				int err = errno;
+				kill(pid, SIGKILL);
+				waitpid(pid, NULL, 0);
+				close(pipefd[0]);
+				return -err;
+			}
+			if (waited == pid)
+				child_done = true;
+		}
+
+		if (timeout_s > 0 && !child_done) {
+			struct timespec now;
+			clock_gettime(CLOCK_MONOTONIC, &now);
+			long long elapsed = (long long)(now.tv_sec - start.tv_sec);
+			if (elapsed >= timeout_s) {
+				kill(pid, SIGTERM);
+				for (int i = 0; i < 10; i++) {
+					struct timespec pause = { .tv_sec = 0,
+								  .tv_nsec = 500000000L };
+					nanosleep(&pause, NULL);
+					pid_t waited = waitpid(pid, &status, WNOHANG);
+					if (waited == pid) {
+						child_done = true;
+						break;
+					}
+				}
+				if (!child_done) {
+					kill(pid, SIGKILL);
+					waitpid(pid, &status, 0);
+				}
+				close(pipefd[0]);
+				return -ETIMEDOUT;
+			}
+		}
+	}
+
+	close(pipefd[0]);
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+		return -EIO;
+	return truncated ? -ENOBUFS : 0;
+}
+
 
 /* ── btrfs receive ──────────────────────────────────────────────────────── */
 
