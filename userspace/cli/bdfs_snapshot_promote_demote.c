@@ -172,8 +172,7 @@ int cmd_snapshot_prune(struct bdfs_cli *cli, int argc, char *argv[])
 		return 1;
 	}
 
-	int ret = bdfs_cli_open_ctl(cli);
-	if (ret) return 1;
+	int ret;
 
 	/*
 	 * Send the prune job to the daemon via the Unix socket protocol.
