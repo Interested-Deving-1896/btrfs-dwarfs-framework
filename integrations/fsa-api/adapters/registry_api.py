@@ -18,8 +18,9 @@ REGISTRY = Path(os.environ.get(
 VALIDATOR = ROOT / "scripts/validate-integration-registry.py"
 
 
-def emit(ok: bool, data=None, error=None, status=200):
-    payload = {"ok": ok}
+def emit(ok: bool, data=None, error=None, code=200):
+    """Emit the stable JSON envelope; code is an application code, not HTTP status."""
+    payload = {"ok": ok, "code": code}
     if ok:
         payload["data"] = data
     else:
@@ -63,14 +64,14 @@ def main():
             entry_id = params.get("id", "")
             matches = [entry for entry in entries if entry.get("id") == entry_id]
             if not matches:
-                emit(False, error=f"integration not found: {entry_id}", status=404)
+                emit(False, error=f"integration not found: {entry_id}", code=404)
                 return 0
             result = matches[0]
         elif operation in {"provenance", "compatibility"}:
             entry_id = params.get("id", "")
             matches = [entry for entry in entries if entry.get("id") == entry_id]
             if not matches:
-                emit(False, error=f"integration not found: {entry_id}", status=404)
+                emit(False, error=f"integration not found: {entry_id}", code=404)
                 return 0
             field = "provenance" if operation == "provenance" else "compatibility"
             result = {"id": entry_id, field: matches[0].get(field, {})}
@@ -90,14 +91,14 @@ def main():
             )
             emit(result.returncode == 0, data={"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr} if result.returncode == 0 else None,
                  error=None if result.returncode == 0 else {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr},
-                 status=200 if result.returncode == 0 else 409)
+                 code=200 if result.returncode == 0 else 409)
             return 0
         else:
-            emit(False, error="unsupported read-only operation", status=400)
+            emit(False, error="unsupported read-only operation", code=400)
             return 0
         emit(True, data=result)
     except RuntimeError as exc:
-        emit(False, error=str(exc), status=500)
+        emit(False, error=str(exc), code=500)
     return 0
 
 
