@@ -177,7 +177,7 @@ int main(int argc, char *argv[])
 			print_usage();
 			return 0;
 		case 'V':
-			printf("bdfs %s\n", BDFS_VERSION);
+			printf("bdfs %s\n", BDFS_CLI_VERSION);
 			return 0;
 		default:
 			print_usage();
@@ -200,7 +200,7 @@ int main(int argc, char *argv[])
 
 	/* Look up in the command table */
 	for (size_t i = 0; i < sizeof(COMMANDS) / sizeof(COMMANDS[0]); i++) {
-		const struct bdfs_command *c = &COMMANDS[i];
+		const struct bdfs_command_entry *c = &COMMANDS[i];
 		if (strcmp(cmd_name, c->name) == 0 ||
 		    (c->alias && strcmp(cmd_name, c->alias) == 0)) {
 			int ret = c->fn(&cli, cmd_argc, cmd_argv);
@@ -211,6 +211,6 @@ int main(int argc, char *argv[])
 
 	bdfs_err("unknown command: %s", cmd_name);
 	fprintf(stderr, "Run 'bdfs --help' for available commands.\n");
-	bdfs_cli_cleanup(&cli);
+	bdfs_cli_close(&cli);
 	return 1;
 }
