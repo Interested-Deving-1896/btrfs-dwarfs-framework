@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.16)
+project(bdfs_unit_tests LANGUAGES C)
 
 # Unit tests for userspace components.
 # These do not require root or real block devices.
@@ -7,10 +8,10 @@ cmake_minimum_required(VERSION 3.16)
 enable_testing()
 
 include_directories(
-    ${CMAKE_SOURCE_DIR}/../../include
-    ${CMAKE_SOURCE_DIR}/../../include/uapi
-    ${CMAKE_SOURCE_DIR}/../../userspace/cli
-    ${CMAKE_SOURCE_DIR}/../../userspace/daemon
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include/uapi
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../userspace/cli
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../userspace/daemon
 )
 
 # ── test_uuid ────────────────────────────────────────────────────────────────
@@ -26,13 +27,12 @@ target_link_options(test_compression PRIVATE -Wl,--unresolved-symbols=ignore-in-
 add_test(NAME compression COMMAND test_compression)
 
 # ── test_job_alloc ───────────────────────────────────────────────────────────
+# The test exercises allocation/free/enqueue helpers implemented in
+# bdfs_daemon.c. Keep unrelated job handlers, socket and policy modules out
+# of this focused unit target; they require kernel/userspace integration
+# dependencies and are covered by their own build/integration checks.
 add_executable(test_job_alloc test_job_alloc.c
-    ../../userspace/daemon/bdfs_daemon.c
-    ../../userspace/daemon/bdfs_jobs.c
-    ../../userspace/daemon/bdfs_exec.c
-    ../../userspace/daemon/bdfs_netlink.c
-    ../../userspace/daemon/bdfs_socket.c
-    ../../userspace/daemon/bdfs_policy.c)
+    ../../userspace/daemon/bdfs_daemon.c)
 target_compile_definitions(test_job_alloc PRIVATE BDFS_UNIT_TEST BDFS_CMAKE_BUILD)
 target_link_libraries(test_job_alloc PRIVATE pthread)
 add_test(NAME job_alloc COMMAND test_job_alloc)
