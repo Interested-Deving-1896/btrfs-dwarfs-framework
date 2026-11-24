@@ -57,9 +57,10 @@ def test_untracked_and_symlink_readmes_are_not_followed(tmp_path: Path) -> None:
     outside = tmp_path / "outside.md"
     outside.write_text("# outside", encoding="utf-8")
     (root / "README.md").write_text("# tracked", encoding="utf-8")
-    (root / "linked").symlink_to(outside)
-    (root / "linked").rename(root / "README-link.md")
-    git(root, "add", "README.md", "README-link.md")
+    nested = root / "linked"
+    nested.mkdir()
+    (nested / "README.md").symlink_to(outside)
+    git(root, "add", "README.md", "linked/README.md")
     git(root, "commit", "-m", "fixture")
     (root / "untracked").mkdir()
     (root / "untracked" / "README.md").write_text("# untracked", encoding="utf-8")
