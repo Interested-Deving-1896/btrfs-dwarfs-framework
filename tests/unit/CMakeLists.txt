@@ -55,6 +55,13 @@ add_executable(test_exec_wrappers test_exec_wrappers.c)
 target_compile_definitions(test_exec_wrappers PRIVATE BDFS_UNIT_TEST)
 add_test(NAME exec_wrappers COMMAND test_exec_wrappers)
 
+# Exercise the real bounded stdout-capture implementation without privileged
+# filesystem or kernel operations.
+add_executable(test_exec_capture_output test_exec_capture_output.c
+    ../../userspace/daemon/bdfs_exec.c)
+target_compile_definitions(test_exec_capture_output PRIVATE BDFS_UNIT_TEST)
+add_test(NAME exec_capture_output COMMAND test_exec_capture_output)
+
 # ── test_copyup_job ──────────────────────────────────────────────────────────
 # Tests copy-up file copy logic and ioctl argument construction.
 add_executable(test_copyup_job test_copyup_job.c)
