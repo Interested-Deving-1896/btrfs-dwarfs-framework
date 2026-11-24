@@ -166,9 +166,16 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		 * Return .dwarfs files found under the configured archive
 		 * directory (cfg.archive_dir, default /var/lib/bdfs/archives).
 		 */
-		const char *archive_dir = d->cfg.archive_dir[0]
-					  ? d->cfg.archive_dir
-					  : "/var/lib/bdfs/archives";
+		char archive_dir[sizeof(d->cfg.state_dir) + sizeof("/archives")];
+		int archive_dir_len = snprintf(archive_dir, sizeof(archive_dir),
+					       "%s/archives", d->cfg.state_dir);
+		if (archive_dir_len < 0 ||
+		    (size_t)archive_dir_len >= sizeof(archive_dir)) {
+			snprintf(resp, sizeof(resp),
+				 "{\"status\":%d,\"error\":\"archive directory path too long\"}\n",
+				 -ENAMETOOLONG);
+			goto send;
+		}
 		char *pos = resp;
 		size_t rem = sizeof(resp);
 		int written = snprintf(pos, rem,
