@@ -166,6 +166,7 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		 * Return .dwarfs files found under the configured archive
 		 * directory (cfg.archive_dir, default /var/lib/bdfs/archives).
 		 */
+		/* Keep image storage under the configured daemon state root. */
 		char archive_dir[sizeof(d->cfg.state_dir) + sizeof("/archives")];
 		int archive_dir_len = snprintf(archive_dir, sizeof(archive_dir),
 					       "%s/archives", d->cfg.state_dir);
