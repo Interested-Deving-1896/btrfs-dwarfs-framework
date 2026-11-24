@@ -11,6 +11,8 @@ This is a BDFS-owned API extension. It is not an FSA-owned copy of BDFS logic.
 
 The routes expose read-only list, inspect, validate, provenance, compatibility and status operations. They do not mutate registry entries or Git submodule pins and do not perform imports, exports, publication, activation, host operations, secret access or source synchronization.
 
+Every response uses a stable JSON envelope with `ok`, `code`, and either `data` or `error`. The `code` field is an application-level result code (for example, 404 for a missing registry entry or 409 for failed validation); it is **not** a claim about the HTTP transport status. Actual HTTP status mapping must be defined and tested by the selected FSA/UAAPI backend before runtime activation.
+
 ## Query parameters
 
 - `GET /api/bdfs/integrations` — list inventory.
