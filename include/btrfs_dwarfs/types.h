@@ -50,6 +50,10 @@ enum bdfs_partition_type {
 };
 
 /* DwarFS compression algorithm identifiers (mirrors dwarfs internal enum) */
+/* Flags used by the daemon's JSON prune request contract. */
+#define BDFS_PRUNE_DEMOTE_FIRST (1U << 0)
+#define BDFS_PRUNE_DRY_RUN      (1U << 1)
+
 enum bdfs_dwarfs_compression {
 	BDFS_COMPRESS_NONE   = 0,
 	BDFS_COMPRESS_LZMA   = 1,
