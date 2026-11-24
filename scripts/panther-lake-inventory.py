@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import gzip
 import json
 import os
 import platform
@@ -53,10 +54,10 @@ def kernel_config() -> dict[str, Any]:
         if not path.exists():
             continue
         if path.suffix == ".gz":
-            result = run_command(["gzip", "-cd", str(path)])
-            if result.get("returncode") == 0:
-                text = result["stdout"]
-            else:
+            try:
+                with gzip.open(path, "rt", errors="replace") as stream:
+                    text = stream.read()
+            except OSError:
                 continue
         else:
             text = path.read_text(errors="replace")
