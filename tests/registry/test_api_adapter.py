@@ -47,6 +47,7 @@ class RegistryApiTests(unittest.TestCase):
     def test_list_returns_inventory(self):
         response = self.invoke("list")
         self.assertTrue(response["ok"])
+        self.assertEqual(response["code"], 200)
         self.assertEqual(response["data"]["count"], 1)
 
     def test_inspect_returns_selected_record(self):
@@ -57,6 +58,7 @@ class RegistryApiTests(unittest.TestCase):
     def test_missing_record_is_not_found(self):
         response = self.invoke("inspect", "id=missing")
         self.assertFalse(response["ok"])
+        self.assertEqual(response["code"], 404)
 
     def test_status_preserves_unverified_states(self):
         response = self.invoke("status")
@@ -65,7 +67,15 @@ class RegistryApiTests(unittest.TestCase):
         self.assertEqual(response["data"]["validation"], {"not-run": 1})
 
     def test_unknown_operation_is_rejected(self):
-        self.assertFalse(self.invoke("mutate")["ok"])
+        response = self.invoke("mutate")
+        self.assertFalse(response["ok"])
+        self.assertEqual(response["code"], 400)
+
+    def test_invalid_registry_returns_server_error_envelope(self):
+        self.registry.write_text(json.dumps({"registry_id": "wrong"}), encoding="utf-8")
+        response = self.invoke("list")
+        self.assertFalse(response["ok"])
+        self.assertEqual(response["code"], 500)
 
     def test_route_manifest_is_get_only_and_namespace_scoped(self):
         route_file = MODULE_PATH.parents[1] / "config" / "routes.yml"
