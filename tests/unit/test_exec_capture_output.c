@@ -52,6 +52,10 @@ int main(void)
 
     CHECK("rejects an undersized output buffer",
           bdfs_exec_capture_output(ok_argv, 3, output, 1) == -EINVAL);
+    CHECK("rejects a null argument vector",
+          bdfs_exec_capture_output(NULL, 3, output, sizeof(output)) == -EINVAL);
+    CHECK("rejects a non-positive timeout",
+          bdfs_exec_capture_output(ok_argv, 0, output, sizeof(output)) == -EINVAL);
 
     printf("\n%d test(s) failed\n", failures);
     return failures ? 1 : 0;
