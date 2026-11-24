@@ -434,8 +434,9 @@ jobs:
     name: AgentShield — scan AI agent configs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Opt-in: only runs when the secret is set. Fails on critical findings.
-    if: always()
+    # Opt in explicitly for repositories that contain AI-agent configuration.
+    # BDFS has no agent configuration paths by default; enable with AGENTSHIELD_ENABLED=true.
+    if: ${{ vars.AGENTSHIELD_ENABLED == 'true' }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
