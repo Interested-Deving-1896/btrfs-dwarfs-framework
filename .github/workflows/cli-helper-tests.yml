@@ -1,0 +1,41 @@
+name: CLI Helper Unit Tests
+
+on:
+  pull_request:
+    paths:
+      - "userspace/cli/bdfs.h"
+      - "userspace/cli/bdfs_helpers.c"
+      - "userspace/cli/bdfs_main.c"
+      - "userspace/CMakeLists.txt"
+      - "tests/unit/CMakeLists.txt"
+      - "tests/unit/test_uuid.c"
+      - "tests/unit/test_compression.c"
+      - ".github/workflows/cli-helper-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "userspace/cli/bdfs.h"
+      - "userspace/cli/bdfs_helpers.c"
+      - "userspace/cli/bdfs_main.c"
+      - "userspace/CMakeLists.txt"
+      - "tests/unit/CMakeLists.txt"
+      - "tests/unit/test_uuid.c"
+      - "tests/unit/test_compression.c"
+      - ".github/workflows/cli-helper-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cli-helper-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install build dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential
+      - name: Configure isolated unit-test build
+        run: cmake -S userspace -B build/cli-helper-tests -DBUILD_TESTS=ON -DBUILD_DAEMON=OFF -DBUILD_CLI=OFF
+      - name: Build UUID and compression tests
+        run: cmake --build build/cli-helper-tests --parallel --target test_uuid test_compression
+      - name: Run UUID and compression tests
+        run: ctest --test-dir build/cli-helper-tests --output-on-failure -R "^(uuid|compression)$"
