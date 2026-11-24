@@ -352,6 +352,14 @@ int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
 	}
 
 	close(pipefd[1]);
+	int read_flags = fcntl(pipefd[0], F_GETFL, 0);
+	if (read_flags < 0 || fcntl(pipefd[0], F_SETFL, read_flags | O_NONBLOCK) < 0) {
+		int err = errno;
+		kill(pid, SIGKILL);
+		waitpid(pid, NULL, 0);
+		close(pipefd[0]);
+		return -err;
+	}
 	if (clock_gettime(CLOCK_MONOTONIC, &start) < 0) {
 		int err = errno;
 		kill(pid, SIGKILL);
