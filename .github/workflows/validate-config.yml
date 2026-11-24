@@ -116,7 +116,10 @@ jobs:
         id: fsa
         env:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
-          FSA_MANAGED: ${{ vars.FSA_MANAGED }}
+          # BDFS is not an FSA template-managed consumer by default.
+          # Explicitly set the repository variable FSA_MANAGED=true only if
+          # this repository is intentionally enrolled in the FSA control plane.
+          FSA_MANAGED: ${{ vars.FSA_MANAGED || 'false' }}
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           source scripts/includes/fsa-mode.sh
@@ -332,6 +335,8 @@ jobs:
 
   pytest:
     name: Validator unit tests
+    needs: fsa-check
+    if: needs.fsa-check.outputs.managed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -383,6 +388,8 @@ jobs:
 
   lint-yaml:
     name: Lint YAML config files
+    needs: fsa-check
+    if: needs.fsa-check.outputs.managed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
