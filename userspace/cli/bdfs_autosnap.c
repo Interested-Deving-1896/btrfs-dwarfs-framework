@@ -10,7 +10,7 @@
  *   bdfs autosnap list   [--partition <uuid>] [--btrfs-mount <path>]
  *     List all autosnap snapshots on a partition.
  *
- *   bdfs autosnap delete --partition <uuid> --btrfs-mount <path> <name>
+ *   bdfs autosnap delete [--btrfs-mount <path>] <name>
  *     Delete a single autosnap snapshot by name.
  *
  *   bdfs autosnap rollback --partition <uuid> --btrfs-mount <path> <name>
@@ -33,12 +33,14 @@
  */
 
 #define _GNU_SOURCE
+#include <ctype.h>
 #include <errno.h>
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include "bdfs.h"
@@ -216,26 +218,26 @@ static int cmd_autosnap_list(struct bdfs_cli *cli, int argc, char *argv[])
 
 static int cmd_autosnap_delete(struct bdfs_cli *cli, int argc, char *argv[])
 {
-	char uuid_arg[37] = "";
 	char btrfs_mount[512] = "/";
 	int opt;
 
 	static const struct option opts[] = {
-		{ "partition",   required_argument, NULL, 'p' },
 		{ "btrfs-mount", required_argument, NULL, 'm' },
 		{ "help",        no_argument,       NULL, 'h' },
 		{ NULL, 0, NULL, 0 }
 	};
 
-	while ((opt = getopt_long(argc, argv, "p:m:h", opts, NULL)) != -1) {
+	while ((opt = getopt_long(argc, argv, "m:h", opts, NULL)) != -1) {
 		switch (opt) {
-		case 'p': strncpy(uuid_arg,    optarg, sizeof(uuid_arg) - 1);    break;
-		case 'm': strncpy(btrfs_mount, optarg, sizeof(btrfs_mount) - 1); break;
+		case 'm':
+			strncpy(btrfs_mount, optarg, sizeof(btrfs_mount) - 1);
+			break;
 		case 'h':
 			printf("Usage: bdfs autosnap delete "
-			       "[--partition <uuid>] [--btrfs-mount <path>] <name>\n");
+			       "[--btrfs-mount <path>] <name>\n");
 			return 0;
-		default: return 1;
+		default:
+			return 1;
 		}
 	}
 
@@ -245,7 +247,7 @@ static int cmd_autosnap_delete(struct bdfs_cli *cli, int argc, char *argv[])
 	}
 	const char *snap_name = argv[optind];
 
-	/* Reject names that don't look like autosnap snapshots */
+	/* Accept only a single autosnap path component; never shell-expand it. */
 	if (strncmp(snap_name, AUTOSNAP_PREFIX,
 		    strlen(AUTOSNAP_PREFIX)) != 0) {
 		bdfs_err("'%s' does not look like an autosnap snapshot "
@@ -253,40 +255,50 @@ static int cmd_autosnap_delete(struct bdfs_cli *cli, int argc, char *argv[])
 			 snap_name);
 		return 1;
 	}
-
-	uint8_t uuid[16];
-	if (resolve_partition(cli, uuid_arg, uuid) < 0)
-		return 1;
-
-	/* Build the full subvolume path and delete it */
-	char snap_path[1024];
-	snprintf(snap_path, sizeof(snap_path), "%s/%s",
-		 btrfs_mount, snap_name);
-
-	if (bdfs_cli_open_ctl(cli))
-		return 1;
-
-	struct bdfs_ioctl_snapshot_dwarfs_container del_arg;
-	memset(&del_arg, 0, sizeof(del_arg));
-	memcpy(del_arg.partition_uuid, uuid, 16);
-	strncpy(del_arg.snapshot_name, snap_name,
-		sizeof(del_arg.snapshot_name) - 1);
-	del_arg.flags |= BDFS_SNAP_DELETE;
-
-	if (ioctl(cli->ctl_fd, BDFS_IOC_SNAPSHOT_DWARFS_CONTAINER,
-		  &del_arg) < 0) {
-		/*
-		 * Fall back to direct btrfs subvolume delete if the ioctl
-		 * doesn't support BDFS_SNAP_DELETE yet.
-		 */
-		char cmd[1024];
-		snprintf(cmd, sizeof(cmd),
-			 "btrfs subvolume delete '%s' 2>&1", snap_path);
-		int rc = system(cmd);
-		if (rc != 0) {
-			bdfs_err("failed to delete snapshot: %s", snap_path);
+	for (const unsigned char *p = (const unsigned char *)snap_name; *p; p++) {
+		if (!(isalnum(*p) || *p == '-' || *p == '_' || *p == '.')) {
+			bdfs_err("invalid character in snapshot name");
 			return 1;
 		}
+	}
+
+	/* Build the full subvolume path without truncation. */
+	char snap_path[1024];
+	int path_len = snprintf(snap_path, sizeof(snap_path), "%s/%s",
+				btrfs_mount, snap_name);
+	if (path_len < 0 || (size_t)path_len >= sizeof(snap_path)) {
+		bdfs_err("snapshot path is too long");
+		return 1;
+	}
+
+	/*
+	 * BDFS_IOC_SNAPSHOT_DWARFS_CONTAINER creates a snapshot of a DwarFS
+	 * image container; it has no delete operation. Invoke btrfs directly
+	 * with an argv vector so paths are never interpreted by a shell.
+	 */
+	pid_t child = fork();
+	if (child < 0) {
+		bdfs_err("fork: %s", strerror(errno));
+		return 1;
+	}
+	if (child == 0) {
+		execlp("btrfs", "btrfs", "subvolume", "delete",
+		       snap_path, (char *)NULL);
+		_exit(errno == ENOENT ? 127 : 126);
+	}
+
+	int status;
+	pid_t waited;
+	do {
+		waited = waitpid(child, &status, 0);
+	} while (waited < 0 && errno == EINTR);
+	if (waited < 0) {
+		bdfs_err("waitpid: %s", strerror(errno));
+		return 1;
+	}
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		bdfs_err("failed to delete snapshot: %s", snap_path);
+		return 1;
 	}
 
 	if (!cli->json_output)
