@@ -268,8 +268,15 @@ int bdfs_exec_btrfs_send_incremental(struct bdfs_daemon *d,
 	int    pipefd[2];
 	pid_t  pid;
 
-	if (pipe2(pipefd, O_CLOEXEC) < 0)
+	if (pipe(pipefd) < 0)
 		return -errno;
+	if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 ||
+	    fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
+		int saved_errno = errno;
+		close(pipefd[0]);
+		close(pipefd[1]);
+		return -saved_errno;
+	}
 
 	pid = fork();
 	if (pid < 0) {
