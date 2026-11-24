@@ -13,6 +13,15 @@ The routes expose read-only list, inspect, validate, provenance, compatibility a
 
 Every response uses a stable JSON envelope with `ok`, `code`, and either `data` or `error`. The `code` field is an application-level result code (for example, 404 for a missing registry entry or 409 for failed validation); it is **not** a claim about the HTTP transport status. Actual HTTP status mapping must be defined and tested by the selected FSA/UAAPI backend before runtime activation.
 
+## Authentication
+
+Every route is marked `auth: true`, and the adapter independently enforces authentication before reading the registry or running validation. Configure either:
+
+- `BDFS_INTEGRATIONS_AUTH` — dedicated BDFS integration API token (takes precedence); or
+- `UAA_AUTH` — shared UAAPI bearer token.
+
+Clients must send either `Authorization: Bearer <token>` or `X-API-Key: <token>`. If neither server token is configured, the adapter fails closed with application code 503. Missing or invalid client credentials return application code 401. Do not put token values in manifests, route files, logs or build artifacts.
+
 ## Query parameters
 
 - `GET /api/bdfs/integrations` — list inventory.
