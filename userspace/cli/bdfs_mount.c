@@ -224,7 +224,7 @@ int cmd_blend_mount(struct bdfs_cli *cli, int argc, char *argv[])
 				sizeof(uarg.mount_point) - 1);
 			break;
 		case 'b':
-			strncpy(uarg.btrfs_upper, optarg,
+			strncpy(uarg.btrfs_mount, optarg,
 				sizeof(uarg.btrfs_upper) - 1);
 			break;
 		case 'd':
