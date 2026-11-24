@@ -120,11 +120,15 @@ jobs:
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           source scripts/includes/fsa-mode.sh
-          if fsa_is_managed; then
+          # This workflow is shared by downstream repositories, but its
+          # FSA-specific config validators belong only to the canonical
+          # fork-sync-all control plane. Same-owner repo discovery alone must
+          # not activate those validators in unrelated repositories.
+          if [[ "$GITHUB_REPOSITORY" == "${REPO_OWNER}/fork-sync-all" ]] && fsa_is_managed; then
             echo "managed=true" >> "$GITHUB_OUTPUT"
           else
             echo "managed=false" >> "$GITHUB_OUTPUT"
-            echo "Autonomous mode — fork-sync-all-specific validators will be skipped."
+            echo "Not the canonical fork-sync-all control plane — FSA-specific validators will be skipped."
           fi
 
   validate-gitlab-subgroups:
@@ -383,6 +387,8 @@ jobs:
 
   lint-yaml:
     name: Lint YAML config files
+    needs: fsa-check
+    if: needs.fsa-check.outputs.managed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
