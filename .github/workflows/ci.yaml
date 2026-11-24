@@ -28,17 +28,24 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install shellcheck
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-
-      - name: Run tests
-        run: ./tests/run-tests.sh
+      - name: Run unprivileged C unit tests
+        run: bash ./tests/run-tests.sh
 
   validate:
-    name: Profile Validation
+    name: Validate Incus CI profile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Validate profiles
-        run: ./profiles/validate.sh
+      - name: Validate profile structure and YAML
+        run: |
+          ruby -ryaml -e '
+            profile = YAML.safe_load_file("ci/incus-profile-bdfs.yaml", aliases: true)
+            abort "profile must be a mapping" unless profile.is_a?(Hash)
+            abort "profile name must be bdfs-privileged" unless profile["name"] == "bdfs-privileged"
+            abort "profile config must be a mapping" unless profile["config"].is_a?(Hash)
+            abort "profile devices must be a mapping" unless profile["devices"].is_a?(Hash)
+            %w[root eth0 dev fuse].each do |device|
+              abort "missing required device: #{device}" unless profile["devices"].key?(device)
+            end
+          '

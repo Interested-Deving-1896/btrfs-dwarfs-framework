@@ -72,7 +72,13 @@ for entry in "${REPOS[@]}"; do
     continue
   fi
 
-  cd "$work_dir/mirror"
+  cd "$work_dir/mirror" || {
+    warn "Cannot enter mirror worktree for ${gh_path}"
+    FAILED=$((FAILED + 1))
+    rm -rf "$work_dir"
+    trap - RETURN
+    continue
+  }
 
   # Push all refs (branches + tags) to GitLab
   # --prune would delete our local-only branches, so we push selectively:
@@ -100,10 +106,14 @@ for entry in "${REPOS[@]}"; do
   existing_tags=$(echo "$gl_releases" | python3 -c \
     "import sys,json; [print(r['tag_name']) for r in json.load(sys.stdin)]" 2>/dev/null || true)
 
-  echo "$gh_releases" | python3 - << 'PYEOF'
-import sys, json, os, urllib.request, urllib.error
+  releases_file=$(mktemp)
+  printf '%s' "$gh_releases" > "$releases_file"
+  GL_API="$GL_API" GL_PID="$gl_pid" GH_PATH="$gh_path" \
+    EXISTING_TAGS="$existing_tags" RELEASES_FILE="$releases_file" python3 - << 'PYEOF'
+import json, os, urllib.request, urllib.error
 
-releases = json.load(sys.stdin)
+with open(os.environ["RELEASES_FILE"], encoding="utf-8") as stream:
+    releases = json.load(stream)
 token = os.environ.get("GITLAB_TOKEN", "")
 api = os.environ.get("GL_API", "")
 pid = os.environ.get("GL_PID", "")
@@ -143,6 +153,7 @@ for r in releases:
         else:
             print(f"  ⚠️  release {tag}: HTTP {e.code} {body_err[:100]}")
 PYEOF
+  rm -f "$releases_file"
 
   cd /
   rm -rf "$work_dir"
