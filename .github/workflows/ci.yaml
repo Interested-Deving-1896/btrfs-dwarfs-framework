@@ -32,12 +32,21 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build gcc clang pkg-config libglib2.0-dev python3-pytest
+            cmake ninja-build gcc clang pkg-config libglib2.0-dev
 
       - name: Run C unit tests
         run: make check
 
-      - name: Run Panther Lake inventory tests
+  panther-lake-inventory:
+    name: Panther Lake Inventory Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install pytest
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-pytest
+
+      - name: Run inventory tests
         run: python3 -m pytest -q tests/test_panther_lake_inventory.py
 
   validate:
