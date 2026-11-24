@@ -172,7 +172,8 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		if (archive_dir_len < 0 ||
 		    (size_t)archive_dir_len >= sizeof(archive_dir)) {
 			snprintf(resp, sizeof(resp),
-				 "{\"status\":-36,\"error\":\"archive directory path too long\"}\\n");
+				 "{\"status\":%d,\"error\":\"archive directory path too long\"}\n",
+				 -ENAMETOOLONG);
 			goto send;
 		}
 		char *pos = resp;
