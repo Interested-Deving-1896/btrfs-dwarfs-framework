@@ -34,6 +34,8 @@ add_test(NAME compression COMMAND test_compression)
 add_executable(test_job_alloc test_job_alloc.c
     ../../userspace/daemon/bdfs_daemon.c)
 target_compile_definitions(test_job_alloc PRIVATE BDFS_UNIT_TEST BDFS_CMAKE_BUILD)
+target_compile_options(test_job_alloc PRIVATE -ffunction-sections -fdata-sections)
+target_link_options(test_job_alloc PRIVATE -Wl,--gc-sections)
 target_link_libraries(test_job_alloc PRIVATE pthread)
 add_test(NAME job_alloc COMMAND test_job_alloc)
 
