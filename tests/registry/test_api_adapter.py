@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -65,6 +66,16 @@ class RegistryApiTests(unittest.TestCase):
 
     def test_unknown_operation_is_rejected(self):
         self.assertFalse(self.invoke("mutate")["ok"])
+
+    def test_route_manifest_is_get_only_and_namespace_scoped(self):
+        route_file = MODULE_PATH.parents[1] / "config" / "routes.yml"
+        route_text = route_file.read_text(encoding="utf-8")
+        route_paths = re.findall(r"^\s*- path:\s*(\S+)\s*$", route_text, re.MULTILINE)
+        route_methods = re.findall(r"^\s*method:\s*(\S+)\s*$", route_text, re.MULTILINE)
+        self.assertEqual(len(route_paths), 6)
+        self.assertEqual(len(route_methods), 6)
+        self.assertTrue(all(path.startswith("/integrations") for path in route_paths))
+        self.assertTrue(all(method == "GET" for method in route_methods))
 
 
 if __name__ == "__main__":
