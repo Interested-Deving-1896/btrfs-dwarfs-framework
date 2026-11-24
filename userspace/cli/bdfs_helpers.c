@@ -4,9 +4,15 @@
  */
 
 #include <ctype.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
 #include <string.h>
 
 #include "bdfs.h"
@@ -104,4 +110,176 @@ uint32_t bdfs_compression_from_name(const char *name)
     if (strcmp(name, "none") == 0)
         return BDFS_COMPRESS_NONE;
     return BDFS_COMPRESS_ZSTD;
+}
+
+int bdfs_cli_open_ctl(struct bdfs_cli *cli)
+{
+    const char *device;
+
+    if (!cli)
+        return -EINVAL;
+    if (cli->ctl_fd >= 0)
+        return 0;
+
+    device = cli->ctl_device[0] ? cli->ctl_device : getenv("BDFS_CTL_DEVICE");
+    if (!device || !device[0])
+        device = "/dev/bdfs_ctl";
+    (void)snprintf(cli->ctl_device, sizeof(cli->ctl_device), "%s", device);
+
+    cli->ctl_fd = open(cli->ctl_device, O_RDWR | O_CLOEXEC);
+    if (cli->ctl_fd < 0) {
+        bdfs_err("cannot open %s: %s", cli->ctl_device, strerror(errno));
+        return -errno;
+    }
+    return 0;
+}
+
+void bdfs_cli_close(struct bdfs_cli *cli)
+{
+    if (!cli)
+        return;
+    if (cli->ctl_fd >= 0) {
+        close(cli->ctl_fd);
+        cli->ctl_fd = -1;
+    }
+    if (cli->sock_fd >= 0) {
+        close(cli->sock_fd);
+        cli->sock_fd = -1;
+    }
+}
+
+int bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
+                       char *response, size_t response_size)
+{
+    struct sockaddr_un address;
+    const char *socket_path;
+    size_t sent = 0;
+    size_t used = 0;
+    size_t request_size;
+    ssize_t count;
+
+    if (!cli || !request || !response || response_size < 2)
+        return -EINVAL;
+
+    socket_path = cli->socket_path[0] ? cli->socket_path : "/run/bdfs/daemon.sock";
+    if (strlen(socket_path) >= sizeof(address.sun_path))
+        return -ENAMETOOLONG;
+
+    cli->sock_fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (cli->sock_fd < 0)
+        return -errno;
+
+    memset(&address, 0, sizeof(address));
+    address.sun_family = AF_UNIX;
+    (void)snprintf(address.sun_path, sizeof(address.sun_path), "%s", socket_path);
+    if (connect(cli->sock_fd, (struct sockaddr *)&address, sizeof(address)) < 0) {
+        int saved_errno = errno;
+        bdfs_err("cannot connect to daemon socket %s: %s",
+                 socket_path, strerror(saved_errno));
+        close(cli->sock_fd);
+        cli->sock_fd = -1;
+        return -saved_errno;
+    }
+
+    request_size = strlen(request);
+    while (sent < request_size) {
+        count = send(cli->sock_fd, request + sent, request_size - sent, MSG_NOSIGNAL);
+        if (count < 0) {
+            int saved_errno = errno;
+            close(cli->sock_fd);
+            cli->sock_fd = -1;
+            return -saved_errno;
+        }
+        if (count == 0) {
+            close(cli->sock_fd);
+            cli->sock_fd = -1;
+            return -EPIPE;
+        }
+        sent += (size_t)count;
+    }
+
+    while (used < response_size - 1) {
+        count = recv(cli->sock_fd, response + used, response_size - 1 - used, 0);
+        if (count < 0) {
+            int saved_errno = errno;
+            close(cli->sock_fd);
+            cli->sock_fd = -1;
+            return -saved_errno;
+        }
+        if (count == 0)
+            break;
+        used += (size_t)count;
+        if (memchr(response, '\n', used))
+            break;
+    }
+    response[used] = '\0';
+    if (used == 0)
+        return -EIO;
+    if (used == response_size - 1 && response[used - 1] != '\n')
+        return -ENOBUFS;
+    return 0;
+}
+
+void bdfs_err(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    fputs("bdfs: ", stderr);
+    vfprintf(stderr, format, args);
+    fputc('\n', stderr);
+    va_end(args);
+}
+
+void bdfs_info(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    fputs("bdfs: ", stdout);
+    vfprintf(stdout, format, args);
+    fputc('\n', stdout);
+    va_end(args);
+}
+
+void bdfs_print_partition(const struct bdfs_partition *part, bool json)
+{
+    if (!part)
+        return;
+    if (json) {
+        printf("\"label\":\"%s\",\"type\":%u,\"device\":\"%s\",\"mountpoint\":\"%s\"",
+               part->label, part->type, part->device_path, part->mount_point);
+    } else {
+        printf("  Label:      %s\n  Type:       %u\n  Device:     %s\n  Mountpoint: %s\n",
+               part->label, part->type, part->device_path, part->mount_point);
+    }
+}
+
+void bdfs_print_image(const struct bdfs_dwarfs_image *image, bool json)
+{
+    if (!image)
+        return;
+    if (json) {
+        printf("\"image_id\":%llu,\"name\":\"%s\",\"size_bytes\":%llu",
+               (unsigned long long)image->image_id, image->name,
+               (unsigned long long)image->size_bytes);
+    } else {
+        printf("  Image %llu: %s (%llu bytes, %s)%s\n",
+               (unsigned long long)image->image_id, image->name,
+               (unsigned long long)image->size_bytes,
+               bdfs_compression_name(image->compression),
+               image->mounted ? " [mounted]" : "");
+    }
+}
+
+void bdfs_print_subvol(const struct bdfs_btrfs_subvol *subvol, bool json)
+{
+    if (!subvol)
+        return;
+    if (json) {
+        printf("\"subvol_id\":%llu,\"name\":\"%s\",\"path\":\"%s\"",
+               (unsigned long long)subvol->subvol_id, subvol->name, subvol->path);
+    } else {
+        printf("  Subvolume %llu: %s%s\n    Path: %s\n",
+               (unsigned long long)subvol->subvol_id, subvol->name,
+               subvol->is_snapshot ? " [snapshot]" : "", subvol->path);
+    }
 }
