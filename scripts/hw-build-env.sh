@@ -130,6 +130,17 @@ SUMMARY
 [hw-build-env] Neon cmake args: ${KPORT_NEON_CMAKE_ARGS:-?}
 NEON_SUMMARY
     fi
+    # When executed in --export mode, emit only the documented build variables
+    # so callers can safely eval the output without leaking unrelated env vars.
+    if [[ "$_OUTPUT_MODE" == "export" && "${BASH_SOURCE[0]}" == "$0" ]]; then
+      while IFS= read -r _var; do
+        case "$_var" in
+          CPU_*|GPU_*|NPU_*|USE_*|KPORT_*|NEON_*|CC|CXX|AR|STRIP|RANLIB|CMAKE_TOOLCHAIN_FILE|CARGO_BUILD_TARGET)
+            printf 'export %s=%q\\n' "$_var" "${!_var}"
+            ;;
+        esac
+      done < <(compgen -v)
+    fi
     ;;
   json)
     # Merge hw flags JSON with neon flags JSON if applicable
