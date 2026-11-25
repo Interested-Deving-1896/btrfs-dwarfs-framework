@@ -1,12 +1,16 @@
 """Unit tests for the vendor agnosticism scanner."""
 
-import sys
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import check_vendor_agnostic as scanner
+scanner_path = Path(__file__).resolve().parents[1] / "scripts" / "check-vendor-agnostic.py"
+spec = importlib.util.spec_from_file_location("check_vendor_agnostic", scanner_path)
+if spec is None or spec.loader is None:
+    raise RuntimeError(f"cannot load scanner module: {scanner_path}")
+scanner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scanner)
 
 
 class ScanTextTests(unittest.TestCase):
