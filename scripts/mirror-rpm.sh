@@ -98,7 +98,7 @@ gpgcheck=0
 REPOEOF
 
 # 7. Commit and push
-cd "${tmpdir}/pages"
+cd "${tmpdir}/pages" || exit 1
 git config user.email "ci@github.com"
 git config user.name "CI"
 git add -A
