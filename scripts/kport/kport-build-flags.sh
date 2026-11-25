@@ -383,4 +383,5 @@ case "$OUTPUT_MODE" in
     echo "  \"GPU_TIER\": $(_json_string "$GPU_TIER"),"
     echo "  \"NPU_TIER\": $(_json_string "$NPU_TIER")"
     echo "}"
-    ;;esac
+    ;;
+esac
