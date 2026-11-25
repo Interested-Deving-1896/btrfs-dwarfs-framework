@@ -29,6 +29,7 @@ install() {
     done
 
     # The boot script
+    # shellcheck disable=SC2154  # dracut sets moddir before calling install().
     inst_hook pre-mount 50 "$moddir/bdfs-root.sh"
 
     # Configuration
