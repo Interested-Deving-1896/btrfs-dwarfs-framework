@@ -69,7 +69,7 @@ git clone --branch "$PAGES_BRANCH" --depth 1 \
   git add .nojekyll
   git commit -m "init: create gh-pages for RPM repo"
   git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${TARGET_ORG}/${RPM_REPO_NAME}.git"
-  cd -
+  cd - || exit 1
 }
 
 PACKAGES_DIR="${tmpdir}/pages/packages"
