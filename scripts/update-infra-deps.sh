@@ -802,7 +802,6 @@ _process_repo_list() {
   while IFS= read -r repo; do
     [[ -z "$repo" ]] && continue
     if [[ "$repo" == "---secondary---" ]]; then
-      in_secondary=true
       echo "  [secondary pass — remaining budget only]"
       continue
     fi
