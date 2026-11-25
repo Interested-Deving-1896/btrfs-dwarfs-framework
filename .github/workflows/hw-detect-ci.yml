@@ -187,7 +187,7 @@ jobs:
                   echo "MISSING or empty: ${key}" >&2
                   exit 1
                 fi
-                printf '%s=%q\\n' "$key" "${!key}"
+                printf '%s=%q\n' "$key" "${!key}"
               done
               echo "All KPORT_* variables present."
             '
