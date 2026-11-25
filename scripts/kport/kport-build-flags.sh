@@ -373,6 +373,7 @@ print(json.dumps({
   "KPORT_CROSS_TRIPLE":  "${KPORT_CROSS_TRIPLE}",
   "KPORT_GPU_BACKEND":   "${KPORT_GPU_BACKEND}",
   "KPORT_NPU_BACKEND":   "${KPORT_NPU_BACKEND}",
+  "CPU_ARCH":            "${CPU_ARCH:-unknown}",
   "CPU_TIER":            "${CPU_TIER}",
   "GPU_TIER":            "${GPU_TIER}",
   "NPU_TIER":            "${NPU_TIER}"
