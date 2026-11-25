@@ -177,8 +177,6 @@ info "E. Auditing CI compute efficiency..."
 WF_COUNT=$(find "${REPO_ROOT}/.github/workflows/" -name "*.yml" | wc -l)
 GRAPHQL_COUNT=$(grep -rl "graphql\|api/graphql\|gh_api_graphql" \
     "${REPO_ROOT}/scripts/" "${REPO_ROOT}/.github/workflows/" 2>/dev/null | wc -l | tr -d ' ')
-REST_LOOP_COUNT=$(grep -rn "for.*in.*repos\|while.*repos\|gh api.*repos" \
-    "${REPO_ROOT}/scripts/" 2>/dev/null | grep -v "graphql\|#" | wc -l | tr -d ' ' || echo "0")
 
 # Check for concurrency groups (prevents queue pile-ups)
 CONCURRENCY_COUNT=$(grep -l "^concurrency:" "${REPO_ROOT}/.github/workflows/"*.yml 2>/dev/null | wc -l | tr -d ' ')
