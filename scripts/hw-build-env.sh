@@ -94,7 +94,10 @@ eval "$(bash "$_HW_DETECT" --export 2>/dev/null)"
 _bf_args=("--${_OUTPUT_MODE}")
 [[ -n "$_CROSS_TARGET" ]] && _bf_args+=("--cross" "$_CROSS_TARGET")
 
-eval "$(bash "$_BUILD_FLAGS" "${_bf_args[@]}" 2>/dev/null)"
+# The JSON mode emits structured data, not shell code; never eval it.
+if [[ "$_OUTPUT_MODE" == "source" || "$_OUTPUT_MODE" == "export" ]]; then
+  eval "$(bash "$_BUILD_FLAGS" "${_bf_args[@]}" 2>/dev/null)"
+fi
 
 # ── Step 3: cross toolchain (if requested) ────────────────────────────────────
 
