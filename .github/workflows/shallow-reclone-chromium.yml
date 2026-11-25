@@ -34,19 +34,22 @@ jobs:
             "openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FFyde%2520Innovations%2Fchromium-raspberry_pi"; do
             RESULT=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
               "${GL_API}/projects/${ENCODED}?statistics=true" || echo '{}')
-            echo "${RESULT}" | python3 -c "
+            echo "${RESULT}" | python3 -c '
           import sys, json
           d = json.load(sys.stdin)
-          if 'id' not in d:
-              print('  NOT FOUND')
-              exit(0)
-          s = d.get('statistics', {})
+          if "id" not in d:
+              print("  NOT FOUND")
+              raise SystemExit(0)
+          s = d.get("statistics", {})
           def fmt(b):
-              if b >= 1073741824: return f'{b/1073741824:.1f}G'
-              if b >= 1048576:    return f'{b/1048576:.1f}M'
-              return f'{b}B'
-          print(f\"{d['path_with_namespace']} — ID:{d['id']} repo:{fmt(s.get('repository_size',0))} total:{fmt(s.get('storage_size',0))}\")
-"
+              if b >= 1073741824: return f"{b/1073741824:.1f}G"
+              if b >= 1048576: return f"{b/1048576:.1f}M"
+              return f"{b}B"
+          print("{} — ID:{} repo:{} total:{}".format(
+              d["path_with_namespace"], d["id"],
+              fmt(s.get("repository_size", 0)),
+              fmt(s.get("storage_size", 0))))
+          '
           done
 
       - name: Shallow-reclone chromium
@@ -59,25 +62,25 @@ jobs:
           ENCODED="openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FOpenFyde%2Fchromium"
           PID=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "${GL_API}/projects/${ENCODED}" \
             | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
-                    export GITLAB_PROJECT_ID="${PID}"
-                    bash scripts/shallow-reclone-gl.sh
-          
-                - name: Shallow-reclone chromium-raspberry_pi
-                  if: ${{ inputs.dry_run != true }}
-                  env:
-                    UPSTREAM_URL: https://x-access-token:${{ secrets.SYNC_TOKEN }}@github.com/FydeOS-OpenFyde/chromium-raspberry_pi.git
-                    GITLAB_URL: https://oauth2:${{ secrets.GITLAB_SYNC_TOKEN }}@gitlab.com/openos-project/Chromium_Browser_OS_Deving/FydeOS-OpenFyde/Fyde%20Innovations/chromium-raspberry_pi.git
-                  run: |
-                    set -euo pipefail
-                    ENCODED="openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FFyde%2520Innovations%2Fchromium-raspberry_pi"
-                    PID=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "${GL_API}/projects/${ENCODED}" \
+          export GITLAB_PROJECT_ID="${PID}"
+          bash scripts/shallow-reclone-gl.sh
+
+      - name: Shallow-reclone chromium-raspberry_pi
+        if: ${{ inputs.dry_run != true }}
+        env:
+          UPSTREAM_URL: https://x-access-token:${{ secrets.SYNC_TOKEN }}@github.com/FydeOS-OpenFyde/chromium-raspberry_pi.git
+          GITLAB_URL: https://oauth2:${{ secrets.GITLAB_SYNC_TOKEN }}@gitlab.com/openos-project/Chromium_Browser_OS_Deving/FydeOS-OpenFyde/Fyde%20Innovations/chromium-raspberry_pi.git
+        run: |
+          set -euo pipefail
+          ENCODED="openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FFyde%2520Innovations%2Fchromium-raspberry_pi"
+          PID=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "${GL_API}/projects/${ENCODED}" \
             | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
-                    export GITLAB_PROJECT_ID="${PID}"
-                    bash scripts/shallow-reclone-gl.sh
-          
-                - name: Write summary
-                  if: always()
-                  env:
-                    JOB_STATUS: ${{ job.status }}
-                    INPUTS_JSON: ${{ toJSON(inputs) }}
-                  run: bash scripts/write-summary.sh
+          export GITLAB_PROJECT_ID="${PID}"
+          bash scripts/shallow-reclone-gl.sh
+
+      - name: Write summary
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          INPUTS_JSON: ${{ toJSON(inputs) }}
+        run: bash scripts/write-summary.sh
