@@ -38,6 +38,7 @@ permissions:
 
 jobs:
   propose:
+    if: ${{ vars.UPSTREAM_WORKFLOW_PROPOSALS_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -48,12 +49,12 @@ jobs:
       - name: Derive OSP-bound repo list from config
         run: |
           repos=$(python3 -c "
-import yaml
-data = yaml.safe_load(open('config/gitlab-subgroups.yml'))
-repos = []
-for sg in data.get('subgroups', {}).values():
-    repos.extend(sg.get('repos', []))
-print(' '.join(sorted(set(repos))))
+          import yaml
+          data = yaml.safe_load(open('config/gitlab-subgroups.yml'))
+          repos = []
+          for sg in data.get('subgroups', {}).values():
+              repos.extend(sg.get('repos', []))
+          print(' '.join(sorted(set(repos))))
 " 2>/dev/null || echo "")
           echo "OSP_REPOS=${repos}" >> "$GITHUB_ENV"
 
