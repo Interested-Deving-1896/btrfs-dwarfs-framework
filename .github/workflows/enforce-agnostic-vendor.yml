@@ -17,11 +17,15 @@ on:
     paths:
       - 'vendor/**'
       - 'scripts/check-vendor-agnostic.sh'
+      - 'scripts/check-vendor-agnostic.py'
+      - 'tests/test_check_vendor_agnostic.py'
       - '.github/workflows/enforce-agnostic-vendor.yml'
   pull_request:
     paths:
       - 'vendor/**'
       - 'scripts/check-vendor-agnostic.sh'
+      - 'scripts/check-vendor-agnostic.py'
+      - 'tests/test_check_vendor_agnostic.py'
       - '.github/workflows/enforce-agnostic-vendor.yml'
   workflow_dispatch:
     inputs:
@@ -54,6 +58,9 @@ jobs:
           else
             echo "dir=vendor" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Test agnostic checker
+        run: python3 -m unittest discover -s tests -p 'test_check_vendor_agnostic.py'
 
       - name: Run agnostic check
         run: bash scripts/check-vendor-agnostic.sh "${{ steps.target.outputs.dir }}"
