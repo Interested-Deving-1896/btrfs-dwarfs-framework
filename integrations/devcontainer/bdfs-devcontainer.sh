@@ -62,7 +62,8 @@ container_rootfs() {
 # ── snapshot ──────────────────────────────────────────────────────────────────
 
 cmd_snapshot() {
-    local container="" name="devcontainer-snapshot-$(date +%Y%m%d-%H%M%S)"
+    local container="" name=""
+    name="devcontainer-snapshot-$(date +%Y%m%d-%H%M%S)"
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --container) container="$2"; shift 2 ;;
