@@ -224,7 +224,8 @@ cmd_up() {
 
     if $snapshot; then
         require_bdfs
-        local snap_name="pre-up-$(basename "$workspace")-$(date +%Y%m%d-%H%M%S)"
+        local snap_name
+        snap_name="pre-up-$(basename "$workspace")-$(date +%Y%m%d-%H%M%S)"
         info "Pre-snapshot of workspace root → bdfs workspace '$snap_name'"
         $BDFS_CMD dev create "$snap_name" --source "$workspace"
         info "Snapshot saved. Continuing with devcontainer up..."
