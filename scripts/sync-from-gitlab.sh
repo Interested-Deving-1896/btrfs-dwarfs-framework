@@ -199,7 +199,7 @@ sync_repo() {
     return 1
   }
 
-  cd "$work_dir"
+  cd "$work_dir" || return 1
 
   local push_ok=true
   local gh_remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_OWNER}/${gh_name}.git"
