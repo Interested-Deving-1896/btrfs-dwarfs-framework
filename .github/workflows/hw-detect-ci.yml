@@ -70,13 +70,16 @@ jobs:
           bash scripts/hw-detect.sh --json | python3 -c "
           import sys, json
           d = json.load(sys.stdin)
-          print('CPU_ARCH:', d.get('CPU_ARCH','?'))
-          print('CPU_TIER:', d.get('CPU_TIER','?'))
-          print('GPU_TIER:', d.get('GPU_TIER','?'))
-          print('NPU_TIER:', d.get('NPU_TIER','?'))
+          cpu = d.get('cpu', {})
+          gpu = d.get('gpu', {})
+          npu = d.get('npu', {})
+          print('CPU_ARCH:', cpu.get('cpu_arch', '?'))
+          print('CPU_TIER:', cpu.get('cpu_tier', '?'))
+          print('GPU_TIER:', gpu.get('gpu_tier', '?'))
+          print('NPU_TIER:', npu.get('npu_tier', '?'))
           # Validate required fields are present and non-empty
-          for key in ['CPU_ARCH','CPU_TIER','GPU_TIER','NPU_TIER']:
-              assert d.get(key), f'Missing or empty: {key}'
+          for section, key in [(cpu, 'cpu_arch'), (cpu, 'cpu_tier'), (gpu, 'gpu_tier'), (npu, 'npu_tier')]:
+              assert section.get(key), f'Missing or empty: {key}'
           print('All required fields present.')
           "
 
@@ -90,12 +93,15 @@ jobs:
           | python3 -c "
           import sys, json
           d = json.load(sys.stdin)
-          print('CPU_ARCH:', d.get('CPU_ARCH','?'))
-          print('CPU_TIER:', d.get('CPU_TIER','?'))
-          print('GPU_TIER:', d.get('GPU_TIER','?'))
-          print('NPU_TIER:', d.get('NPU_TIER','?'))
-          for key in ['CPU_ARCH','CPU_TIER','GPU_TIER','NPU_TIER']:
-              assert d.get(key), f'Missing or empty: {key}'
+          cpu = d.get('cpu', {})
+          gpu = d.get('gpu', {})
+          npu = d.get('npu', {})
+          print('CPU_ARCH:', cpu.get('cpu_arch', '?'))
+          print('CPU_TIER:', cpu.get('cpu_tier', '?'))
+          print('GPU_TIER:', gpu.get('gpu_tier', '?'))
+          print('NPU_TIER:', npu.get('npu_tier', '?'))
+          for section, key in [(cpu, 'cpu_arch'), (cpu, 'cpu_tier'), (gpu, 'gpu_tier'), (npu, 'npu_tier')]:
+              assert section.get(key), f'Missing or empty: {key}'
           print('All required fields present.')
           "
 
