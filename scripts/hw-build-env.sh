@@ -136,7 +136,7 @@ NEON_SUMMARY
       while IFS= read -r _var; do
         case "$_var" in
           CPU_*|GPU_*|NPU_*|USE_*|KPORT_*|NEON_*|CC|CXX|AR|STRIP|RANLIB|CMAKE_TOOLCHAIN_FILE|CARGO_BUILD_TARGET)
-            printf 'export %s=%q\\n' "$_var" "${!_var}"
+            printf 'export %s=%q\n' "$_var" "${!_var}"
             ;;
         esac
       done < <(compgen -v)
