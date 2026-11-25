@@ -347,8 +347,8 @@ fi
 
 # ── Test 10: Concurrent pin of A and B completes without error ───────────────
 
-CID_A3=$(kubo_pin "$IMG_A" &) || true
-CID_B2=$(kubo_pin "$IMG_B" &) || true
+kubo_pin "$IMG_A" >/dev/null &
+kubo_pin "$IMG_B" >/dev/null &
 wait
 
 # Both should still be pinned
