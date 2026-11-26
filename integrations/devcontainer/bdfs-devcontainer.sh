@@ -197,7 +197,7 @@ cmd_build() {
         require_cmd mkdwarfs "dwarfs (mkdwarfs)"
         local tmpdir
         tmpdir="$(mktemp -d /tmp/bdfs-devcontainer-build.XXXXXX)"
-        trap "rm -rf '$tmpdir'" EXIT
+        trap 'rm -rf "$tmpdir"' RETURN
         info "Exporting built image to DwarFS: $out"
         # Save image as tar, extract, pack with mkdwarfs
         $DOCKER_CMD save "${image_id:-devcontainer}" | tar -x -C "$tmpdir" 2>/dev/null || true
