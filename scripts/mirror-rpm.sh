@@ -54,7 +54,7 @@ fi
 
 # 3. Clone gh-pages
 tmpdir=$(mktemp -d)
-trap "rm -rf '$tmpdir'" EXIT
+trap 'rm -rf "$tmpdir"' EXIT
 
 git clone --branch "$PAGES_BRANCH" --depth 1 \
   "https://x-access-token:${GH_TOKEN}@github.com/${TARGET_ORG}/${RPM_REPO_NAME}.git" \
