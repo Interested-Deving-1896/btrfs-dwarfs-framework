@@ -142,7 +142,7 @@ cmd_export() {
 
     local tmpdir
     tmpdir="$(mktemp -d /tmp/bdfs-ostree-export.XXXXXX)"
-    trap "rm -rf '$tmpdir'" EXIT
+    trap 'rm -rf "$tmpdir"' RETURN
 
     info "Checking out OSTree ref '$ref' to $tmpdir"
     $OSTREE_CMD checkout --repo="$repo" "$ref" "$tmpdir/checkout"
@@ -178,7 +178,7 @@ cmd_import() {
     tmpdir="$(mktemp -d /tmp/bdfs-ostree-import.XXXXXX)"
     mp="$tmpdir/mount"
     mkdir -p "$mp"
-    trap "fusermount -u '$mp' 2>/dev/null; rm -rf '$tmpdir'" EXIT
+    trap 'fusermount -u "$mp" 2>/dev/null; rm -rf "$tmpdir"' RETURN
 
     info "Mounting DwarFS image: $image"
     dwarfs "$image" "$mp"
