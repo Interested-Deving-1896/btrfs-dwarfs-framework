@@ -15,6 +15,7 @@ on:
 
 jobs:
   reclone:
+    if: ${{ vars.MIRROR_OPERATIONS_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -33,19 +34,22 @@ jobs:
             "openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FFyde%2520Innovations%2Fchromium-raspberry_pi"; do
             RESULT=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
               "${GL_API}/projects/${ENCODED}?statistics=true" || echo '{}')
-            echo "${RESULT}" | python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-if 'id' not in d:
-    print('  NOT FOUND')
-    exit(0)
-s = d.get('statistics', {})
-def fmt(b):
-    if b >= 1073741824: return f'{b/1073741824:.1f}G'
-    if b >= 1048576:    return f'{b/1048576:.1f}M'
-    return f'{b}B'
-print(f\"{d['path_with_namespace']} — ID:{d['id']} repo:{fmt(s.get('repository_size',0))} total:{fmt(s.get('storage_size',0))}\")
-"
+            echo "${RESULT}" | python3 -c '
+          import sys, json
+          d = json.load(sys.stdin)
+          if "id" not in d:
+              print("  NOT FOUND")
+              raise SystemExit(0)
+          s = d.get("statistics", {})
+          def fmt(b):
+              if b >= 1073741824: return f"{b/1073741824:.1f}G"
+              if b >= 1048576: return f"{b/1048576:.1f}M"
+              return f"{b}B"
+          print("{} — ID:{} repo:{} total:{}".format(
+              d["path_with_namespace"], d["id"],
+              fmt(s.get("repository_size", 0)),
+              fmt(s.get("storage_size", 0))))
+          '
           done
 
       - name: Shallow-reclone chromium

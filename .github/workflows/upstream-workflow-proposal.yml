@@ -4,16 +4,10 @@ name: Upstream Workflow Proposal
 # strips project-specific data (hardcoded org names, repo names, secrets, cron
 # schedules), and opens a PR to fork-sync-all proposing the sanitised workflow
 # as a reusable template skeleton.
-#
-# Triggered manually or on a schedule. Only workflows that do not already exist
-# in fork-sync-all are proposed. Existing workflows are skipped silently.
-#
-# Requires:
-#   SYNC_TOKEN — PAT with repo scope (read source repos, write fork-sync-all PRs)
 
 on:
   schedule:
-    - cron: "0 6 * * 1"  # Weekly on Monday at 06:00 UTC
+    - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:
       repo_filter:
@@ -30,31 +24,28 @@ permissions:
   contents: write
   pull-requests: write
 
-# ── Rate limits ──────────────────────────────────────────────────────────────
-# GitHub REST API (SYNC_TOKEN): 5 000 req/hr primary limit.
-# One API call per repo to list workflow files; one per new workflow to fetch
-# content; one PR creation per new workflow. Well within hourly quota for the
-# typical OSP-bound repo count (~50 repos).
-
 jobs:
   propose:
+    if: ${{ vars.UPSTREAM_WORKFLOW_PROPOSALS_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Derive OSP-bound repo list from config
         run: |
-          repos=$(python3 -c "
-import yaml
-data = yaml.safe_load(open('config/gitlab-subgroups.yml'))
-repos = []
-for sg in data.get('subgroups', {}).values():
-    repos.extend(sg.get('repos', []))
-print(' '.join(sorted(set(repos))))
-" 2>/dev/null || echo "")
+          set -euo pipefail
+          repos=$(python3 - <<'PY'
+          import yaml
+          with open("config/gitlab-subgroups.yml", encoding="utf-8") as stream:
+              data = yaml.safe_load(stream)
+          repos = []
+          for subgroup in data.get("subgroups", {}).values():
+              repos.extend(subgroup.get("repos", []))
+          print(" ".join(sorted(set(repos))))
+          PY
+          )
           echo "OSP_REPOS=${repos}" >> "$GITHUB_ENV"
 
       - name: Propose new upstream workflows

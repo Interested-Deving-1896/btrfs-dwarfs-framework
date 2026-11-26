@@ -57,30 +57,33 @@ export FSA_PORT FSA_HOST FSA_LOG FSA_ORG FSA_REPO FSA_API_ROOT UAA_ROOT
 # Wire shared.sh toggle system for UAA adapters served by FSA
 export UAA_TOGGLES_FILE="$FSA_API_ROOT/config/fsa-toggles.yml"
 
-# Consumer brand/prefix — read from fsa-consumer.yml if enabled
-if [[ -f "$FSA_CONSUMER_CFG" ]] 2>/dev/null; then
-  _consumer_enabled=$(python3 -c "
-import yaml
-with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
-    c = yaml.safe_load(f) or {}
-print(str(c.get('consumer',{}).get('enabled', False)).lower())
-" 2>/dev/null || echo "false")
+# Consumer brand/prefix — read from fsa-consumer.yml if enabled.
+# Resolve the path before testing it; set -u makes an unset variable fatal.
+FSA_CONSUMER_CFG="${FSA_CONSUMER_CFG:-$FSA_API_ROOT/config/fsa-consumer.yml}"
+if [[ -f "$FSA_CONSUMER_CFG" ]]; then
+  _consumer_enabled=$(python3 -c '
+import sys, yaml
+with open(sys.argv[1], encoding="utf-8") as stream:
+    config = yaml.safe_load(stream) or {}
+print(str((config.get("consumer", {}) or {}).get("enabled", False)).lower())
+' "$FSA_CONSUMER_CFG" 2>/dev/null || echo "false")
   if [[ "$_consumer_enabled" == "true" ]]; then
-    export CONSUMER_BRAND=$(python3 -c "
-import yaml
-with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
-    c = yaml.safe_load(f) or {}
-print(c.get('consumer',{}).get('brand',''))
-" 2>/dev/null)
-    export CONSUMER_PREFIX=$(python3 -c "
-import yaml
-with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
-    c = yaml.safe_load(f) or {}
-print(c.get('consumer',{}).get('api_prefix',''))
-" 2>/dev/null)
+    CONSUMER_BRAND=$(python3 -c '
+import sys, yaml
+with open(sys.argv[1], encoding="utf-8") as stream:
+    config = yaml.safe_load(stream) or {}
+print((config.get("consumer", {}) or {}).get("brand", ""))
+' "$FSA_CONSUMER_CFG" 2>/dev/null)
+    export CONSUMER_BRAND
+    CONSUMER_PREFIX=$(python3 -c '
+import sys, yaml
+with open(sys.argv[1], encoding="utf-8") as stream:
+    config = yaml.safe_load(stream) or {}
+print((config.get("consumer", {}) or {}).get("api_prefix", ""))
+' "$FSA_CONSUMER_CFG" 2>/dev/null)
+    export CONSUMER_PREFIX
   fi
 fi
-FSA_CONSUMER_CFG="${FSA_CONSUMER_CFG:-$FSA_API_ROOT/config/fsa-consumer.yml}"
 # UAA libs use REPO_ROOT; point it at the FSA API root so relative script
 # paths in fsa-routes.yml resolve correctly.
 export REPO_ROOT="$FSA_API_ROOT"
@@ -95,7 +98,6 @@ fi
 UAA_ROUTES="$UAA_ROOT/config/routes.yml"
 FSA_ROUTES="$FSA_API_ROOT/config/fsa-routes.yml"
 FSA_TOGGLES="$FSA_API_ROOT/config/fsa-toggles.yml"
-FSA_CONSUMER_CFG="$FSA_API_ROOT/config/fsa-consumer.yml"
 MERGED_ROUTES="/tmp/fsa-merged-routes-$$.yml"
 
 [[ -f "$UAA_ROUTES" ]] || { error "UAA routes not found: $UAA_ROUTES"; exit 1; }

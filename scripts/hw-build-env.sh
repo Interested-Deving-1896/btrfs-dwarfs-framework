@@ -94,7 +94,10 @@ eval "$(bash "$_HW_DETECT" --export 2>/dev/null)"
 _bf_args=("--${_OUTPUT_MODE}")
 [[ -n "$_CROSS_TARGET" ]] && _bf_args+=("--cross" "$_CROSS_TARGET")
 
-eval "$(bash "$_BUILD_FLAGS" "${_bf_args[@]}" 2>/dev/null)"
+# The JSON mode emits structured data, not shell code; never eval it.
+if [[ "$_OUTPUT_MODE" == "source" || "$_OUTPUT_MODE" == "export" ]]; then
+  eval "$(bash "$_BUILD_FLAGS" "${_bf_args[@]}" 2>/dev/null)"
+fi
 
 # ── Step 3: cross toolchain (if requested) ────────────────────────────────────
 
@@ -129,6 +132,18 @@ SUMMARY
 [hw-build-env] Neon channel: ${NEON_CHANNEL:-?}  Qt: ${NEON_QT_VERSION:-?}  KF: ${NEON_KF_VERSION:-?}
 [hw-build-env] Neon cmake args: ${KPORT_NEON_CMAKE_ARGS:-?}
 NEON_SUMMARY
+    fi
+    # When executed in --export mode, emit only the documented build variables
+    # so callers can safely eval the output without leaking unrelated env vars.
+    if [[ "$_OUTPUT_MODE" == "export" && "${BASH_SOURCE[0]}" == "$0" ]]; then
+      while IFS= read -r _var; do
+        case "$_var" in
+          CPU_*|GPU_*|NPU_*|USE_*|KPORT_*|NEON_*|CC|CXX|AR|STRIP|RANLIB|CMAKE_TOOLCHAIN_FILE|CARGO_BUILD_TARGET)
+            printf -v _quoted '%q' "${!_var}"
+            echo "export ${_var}=${_quoted}"
+            ;;
+        esac
+      done < <(compgen -v)
     fi
     ;;
   json)

@@ -360,23 +360,28 @@ case "$OUTPUT_MODE" in
     echo "${KPORT_MAKE_ARGS}"
     ;;
   json)
-    python3 - << PYEOF
-import json
-print(json.dumps({
-  "KPORT_CFLAGS":        "${KPORT_CFLAGS}",
-  "KPORT_CXXFLAGS":      "${KPORT_CXXFLAGS}",
-  "KPORT_RUSTFLAGS":     "${KPORT_RUSTFLAGS}",
-  "KPORT_LDFLAGS":       "${KPORT_LDFLAGS}",
-  "KPORT_CMAKE_ARGS":    "${KPORT_CMAKE_ARGS}",
-  "KPORT_ARCH":          "${KPORT_ARCH}",
-  "KPORT_CROSS":         "${KPORT_CROSS}",
-  "KPORT_CROSS_TRIPLE":  "${KPORT_CROSS_TRIPLE}",
-  "KPORT_GPU_BACKEND":   "${KPORT_GPU_BACKEND}",
-  "KPORT_NPU_BACKEND":   "${KPORT_NPU_BACKEND}",
-  "CPU_TIER":            "${CPU_TIER}",
-  "GPU_TIER":            "${GPU_TIER}",
-  "NPU_TIER":            "${NPU_TIER}"
-}, indent=2))
-PYEOF
+    _json_string() {
+      local value
+      value=$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')
+      printf '"%s"' "$value"
+    }
+    declare -p CPU_ARCH >/dev/null 2>&1 || CPU_ARCH=unknown
+    echo "{"
+    echo "  \"KPORT_CFLAGS\": $(_json_string "$KPORT_CFLAGS"),"
+    echo "  \"KPORT_CXXFLAGS\": $(_json_string "$KPORT_CXXFLAGS"),"
+    echo "  \"KPORT_RUSTFLAGS\": $(_json_string "$KPORT_RUSTFLAGS"),"
+    echo "  \"KPORT_LDFLAGS\": $(_json_string "$KPORT_LDFLAGS"),"
+    echo "  \"KPORT_CMAKE_ARGS\": $(_json_string "$KPORT_CMAKE_ARGS"),"
+    echo "  \"KPORT_MAKE_ARGS\": $(_json_string "$KPORT_MAKE_ARGS"),"
+    echo "  \"KPORT_ARCH\": $(_json_string "$KPORT_ARCH"),"
+    echo "  \"KPORT_CROSS\": $(_json_string "$KPORT_CROSS"),"
+    echo "  \"KPORT_CROSS_TRIPLE\": $(_json_string "$KPORT_CROSS_TRIPLE"),"
+    echo "  \"KPORT_GPU_BACKEND\": $(_json_string "$KPORT_GPU_BACKEND"),"
+    echo "  \"KPORT_NPU_BACKEND\": $(_json_string "$KPORT_NPU_BACKEND"),"
+    echo "  \"CPU_ARCH\": $(_json_string "$CPU_ARCH"),"
+    echo "  \"CPU_TIER\": $(_json_string "$CPU_TIER"),"
+    echo "  \"GPU_TIER\": $(_json_string "$GPU_TIER"),"
+    echo "  \"NPU_TIER\": $(_json_string "$NPU_TIER")"
+    echo "}"
     ;;
 esac

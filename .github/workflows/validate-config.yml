@@ -120,11 +120,15 @@ jobs:
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           source scripts/includes/fsa-mode.sh
-          if fsa_is_managed; then
+          # This workflow is shared by downstream repositories, but its
+          # FSA-specific config validators belong only to the canonical
+          # fork-sync-all control plane. Same-owner repo discovery alone must
+          # not activate those validators in unrelated repositories.
+          if [[ "$GITHUB_REPOSITORY" == "${REPO_OWNER}/fork-sync-all" ]] && fsa_is_managed; then
             echo "managed=true" >> "$GITHUB_OUTPUT"
           else
             echo "managed=false" >> "$GITHUB_OUTPUT"
-            echo "Autonomous mode — fork-sync-all-specific validators will be skipped."
+            echo "Not the canonical fork-sync-all control plane — FSA-specific validators will be skipped."
           fi
 
   validate-gitlab-subgroups:
@@ -383,6 +387,8 @@ jobs:
 
   lint-yaml:
     name: Lint YAML config files
+    needs: fsa-check
+    if: needs.fsa-check.outputs.managed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -428,8 +434,9 @@ jobs:
     name: AgentShield — scan AI agent configs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Opt-in: only runs when the secret is set. Fails on critical findings.
-    if: always()
+    # Opt in explicitly for repositories that contain AI-agent configuration.
+    # BDFS has no agent configuration paths by default; enable with AGENTSHIELD_ENABLED=true.
+    if: ${{ vars.AGENTSHIELD_ENABLED == 'true' }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2

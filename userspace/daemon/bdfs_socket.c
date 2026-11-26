@@ -166,9 +166,17 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		 * Return .dwarfs files found under the configured archive
 		 * directory (cfg.archive_dir, default /var/lib/bdfs/archives).
 		 */
-		const char *archive_dir = d->cfg.archive_dir[0]
-					  ? d->cfg.archive_dir
-					  : "/var/lib/bdfs/archives";
+		/* Keep image storage under the configured daemon state root. */
+		char archive_dir[sizeof(d->cfg.state_dir) + sizeof("/archives")];
+		int archive_dir_len = snprintf(archive_dir, sizeof(archive_dir),
+					       "%s/archives", d->cfg.state_dir);
+		if (archive_dir_len < 0 ||
+		    (size_t)archive_dir_len >= sizeof(archive_dir)) {
+			snprintf(resp, sizeof(resp),
+				 "{\"status\":%d,\"error\":\"archive directory path too long\"}\n",
+				 -ENAMETOOLONG);
+			goto send;
+		}
 		char *pos = resp;
 		size_t rem = sizeof(resp);
 		int written = snprintf(pos, rem,
@@ -399,6 +407,7 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		char subvol[BDFS_PATH_MAX]   = {0};
 		char pattern[256]            = {0};
 		int  keep        = int_field(req, "keep");
+		int  compression = int_field(req, "compression");
 		bool demote_first = bool_field(req, "demote_first");
 		bool dry_run      = bool_field(req, "dry_run");
 
@@ -420,6 +429,8 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		strncpy(job->prune.btrfs_mount,   subvol,  BDFS_PATH_MAX - 1);
 		strncpy(job->prune.name_pattern,  pattern, sizeof(job->prune.name_pattern) - 1);
 		job->prune.keep_count = (uint32_t)keep;
+		job->prune.demote_compression = compression > 0
+			? (uint32_t)compression : BDFS_COMPRESS_ZSTD;
 		if (demote_first) job->prune.flags |= BDFS_PRUNE_DEMOTE_FIRST;
 		if (dry_run)      job->prune.flags |= BDFS_PRUNE_DRY_RUN;
 

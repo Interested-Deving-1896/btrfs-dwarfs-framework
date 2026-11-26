@@ -27,7 +27,7 @@
 # Environment:
 #   FSA_API_URL  — base URL of the FSA API server
 #   FSA_AUTH     — bearer token for auth-gated endpoints
-#   GH_TOKEN     — used when --direct is set (bypasses the API server)
+#   GH_TOKEN     — reserved for future direct GitHub transport
 
 set -euo pipefail
 
@@ -98,6 +98,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 set -- "${POSITIONAL[@]:-}"
+
+if [[ "$DIRECT" == "true" ]]; then
+  _die "--direct is not implemented yet; use --api to connect to an FSA API server"
+fi
 
 RESOURCE="${1:-}"
 SUBCOMMAND="${2:-}"
