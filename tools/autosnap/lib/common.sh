@@ -5,6 +5,7 @@
 # All other backends (snapper, timeshift, LVM, ZFS, rsync) are not included
 # in this build; autosnap here is scoped to the btrfs+DwarFS stack.
 
+# shellcheck disable=SC2034 # read by the autosnap entrypoint after sourcing this file
 AUTOSNAP_VERSION="0.1.0"
 CONF_FILE="${AUTOSNAP_CONF:-/etc/autosnap.conf}"
 STATE_DIR="${AUTOSNAP_STATE_DIR:-/var/lib/autosnap}"
@@ -25,15 +26,20 @@ log_debug() { [ "${AUTOSNAP_DEBUG:-0}" = "1" ] && echo "$LOG_TAG: DEBUG: $*" >&2
 
 # Defaults
 BACKEND=""
-MAX_SNAPSHOTS=5 # shellcheck disable=SC2034 # consumed by the dynamically sourced backend
-RECORD_PACKAGES=true # shellcheck disable=SC2034 # consumed by the dynamically sourced backend
+# shellcheck disable=SC2034 # consumed by the dynamically sourced backend
+MAX_SNAPSHOTS=5
+# shellcheck disable=SC2034 # consumed by the dynamically sourced backend
+RECORD_PACKAGES=true
 SKIP_ENV_VAR=SKIP_AUTOSNAP
 DESCRIPTION_TEMPLATE="autosnap: pre {action} on {date}"
 BDFS_BIN=bdfs
 BDFS_SOCKET=/run/bdfs/bdfs.sock
-BDFS_PARTITION_UUID="" # shellcheck disable=SC2034 # consumed by the dynamically sourced bdfs backend
-BDFS_DEMOTE_ON_PRUNE=false # shellcheck disable=SC2034 # consumed by the dynamically sourced bdfs backend
-BDFS_DEMOTE_COMPRESSION=zstd # shellcheck disable=SC2034 # consumed by the dynamically sourced bdfs backend
+# shellcheck disable=SC2034 # consumed by the dynamically sourced bdfs backend
+BDFS_PARTITION_UUID=""
+# shellcheck disable=SC2034 # consumed by the dynamically sourced bdfs backend
+BDFS_DEMOTE_ON_PRUNE=false
+# shellcheck disable=SC2034 # consumed by the dynamically sourced bdfs backend
+BDFS_DEMOTE_COMPRESSION=zstd
 
 load_config() {
     if [ -f "$CONF_FILE" ]; then
