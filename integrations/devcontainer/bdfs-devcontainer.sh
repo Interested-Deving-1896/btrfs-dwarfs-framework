@@ -112,7 +112,7 @@ cmd_export() {
 
     local tmpdir
     tmpdir="$(mktemp -d /tmp/bdfs-devcontainer-export.XXXXXX)"
-    trap "rm -rf '$tmpdir'" EXIT
+    trap 'rm -rf "$tmpdir"' RETURN
 
     if [[ -n "$container" ]]; then
         # Export from a running container's rootfs
@@ -156,7 +156,7 @@ cmd_import() {
     tmpdir="$(mktemp -d /tmp/bdfs-devcontainer-import.XXXXXX)"
     mp="$tmpdir/mount"
     mkdir -p "$mp"
-    trap "fusermount -u '$mp' 2>/dev/null; rm -rf '$tmpdir'" EXIT
+    trap 'fusermount -u "$mp" 2>/dev/null; rm -rf "$tmpdir"' RETURN
 
     info "Mounting DwarFS image: $image"
     dwarfs "$image" "$mp"
