@@ -345,6 +345,9 @@ print(f"JSON written: {out_path}")
 PYEOF
 
 info "JSON written: ${ECO_JSON_OUT}"
+if [[ "${OUTPUT_JSON}" == "true" ]]; then
+    cat "${ECO_JSON_OUT}"
+fi
 
 # ── Write Markdown report ─────────────────────────────────────────────────────
 mkdir -p "$(dirname "${ECO_OUTPUT_MD}")"
