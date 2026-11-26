@@ -130,7 +130,7 @@ cmd_import() {
     tmpdir="$(mktemp -d /tmp/bdfs-incusos-import.XXXXXX)"
     mp="$tmpdir/mount"
     mkdir -p "$mp"
-    trap "fusermount -u '$mp' 2>/dev/null; rm -rf '$tmpdir'" EXIT
+    trap 'fusermount -u "$mp" 2>/dev/null; rm -rf "$tmpdir"' RETURN
 
     info "Mounting DwarFS image: $image"
     dwarfs "$image" "$mp"
