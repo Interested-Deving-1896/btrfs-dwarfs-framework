@@ -261,6 +261,10 @@ The repository uses GitHub Actions for continuous integration. Below are the wor
 Secrets must be configured in the repository settings for workflows requiring them.
 <!-- AI:end:ci -->
 
+## TUXEDO hardware support
+
+Optional TUXEDO driver and vendor-kernel integration is documented in [TUXEDO hardware support](doc/integrations/tuxedo-hardware-support.md). The GitHub source repositories are read-only mirrors; see that document for upstream contribution destinations and compatibility safeguards.
+
 ## Mirror chain
 
 <!-- AI:start:mirror-chain -->
