@@ -100,10 +100,11 @@ for entry in "${REPOS[@]}"; do
   existing_tags=$(echo "$gl_releases" | python3 -c \
     "import sys,json; [print(r['tag_name']) for r in json.load(sys.stdin)]" 2>/dev/null || true)
 
-  echo "$gh_releases" | python3 - << 'PYEOF'
+  python3 - <(printf '%s' "$gh_releases") << 'PYEOF'
 import sys, json, os, urllib.request, urllib.error
 
-releases = json.load(sys.stdin)
+with open(sys.argv[1], encoding="utf-8") as release_file:
+    releases = json.load(release_file)
 token = os.environ.get("GITLAB_TOKEN", "")
 api = os.environ.get("GL_API", "")
 pid = os.environ.get("GL_PID", "")
