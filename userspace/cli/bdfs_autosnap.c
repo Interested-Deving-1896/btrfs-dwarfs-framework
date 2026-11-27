@@ -563,7 +563,7 @@ static int cmd_autosnap_prune(struct bdfs_cli *cli, int argc, char *argv[])
 		 "\"keep\":%u,"
 		 "\"demote_first\":%s,"
 		 "\"dry_run\":%s,"
-		 "\"compression\":%u}\\n",
+		 "\"compression\":%u}\n",
 		 btrfs_mount, keep,
 		 (flags & BDFS_PRUNE_DEMOTE_FIRST) ? "true" : "false",
 		 (flags & BDFS_PRUNE_DRY_RUN)      ? "true" : "false",
