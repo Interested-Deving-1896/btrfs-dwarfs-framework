@@ -399,6 +399,7 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		char subvol[BDFS_PATH_MAX]   = {0};
 		char pattern[256]            = {0};
 		int  keep        = int_field(req, "keep");
+		int  compression = int_field(req, "compression");
 		bool demote_first = bool_field(req, "demote_first");
 		bool dry_run      = bool_field(req, "dry_run");
 
@@ -420,6 +421,8 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 		strncpy(job->prune.btrfs_mount,   subvol,  BDFS_PATH_MAX - 1);
 		strncpy(job->prune.name_pattern,  pattern, sizeof(job->prune.name_pattern) - 1);
 		job->prune.keep_count = (uint32_t)keep;
+		job->prune.demote_compression = compression >= 0
+			? (uint32_t)compression : BDFS_COMPRESS_ZSTD;
 		if (demote_first) job->prune.flags |= BDFS_PRUNE_DEMOTE_FIRST;
 		if (dry_run)      job->prune.flags |= BDFS_PRUNE_DRY_RUN;
 
