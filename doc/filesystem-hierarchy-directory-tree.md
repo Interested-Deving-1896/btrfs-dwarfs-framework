@@ -117,3 +117,49 @@ No engine or CI job may write to the running host's /, /usr, /etc, /boot, EFI/NV
 - Kernel stack boundaries, PR #157: https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/pull/157
 - FHE/DTE implementation and repository audit, issue #160: https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/issues/160
 - FHS overview: https://en.wikipedia.org/wiki/Filesystem_Hierarchy_Standard
+
+
+## Specialized Linux Kernel hierarchy and tree engines
+
+The shared FHE/DTE contracts should expose a **Linux Kernel FHE** and **Linux Kernel DTE** specialization. These are not substitutes for the generic filesystem engines and must not assume that a kernel source tree is an installed RootFS.
+
+### Linux Kernel FHE
+
+Define and validate versioned kernel-layout profiles for upstream and downstream kernel families, architectures, configurations and build systems. Model source roots and expected areas (for example arch/, block/, certs/, crypto/, drivers/, fs/, include/, init/, ipc/, kernel/, lib/, mm/, net/, rust/, scripts/, security/, sound/, tools/ and virt/), while treating optional/renamed/generated paths as profile-dependent rather than universal. Also model external module build/install destinations, headers, debug symbols, firmware dependencies, config fragments, patch series, generated metadata and artifact provenance.
+
+Kernel FHE validates layout conventions and build/install contracts; it does not build kernels or install modules itself. It delegates compilation to the kernel build subsystem/LKF and lifecycle orchestration to LKM. It must keep source-tree paths, build output (including out-of-tree O= directories), staged package contents, module install roots and boot artifacts distinct.
+
+### Linux Kernel DTE
+
+Provide read-only kernel-tree inventory, source/config/patch diff, architecture and Kbuild metadata inspection, generated-versus-source classification, external-module compatibility checks, build-artifact inventory, provenance and deterministic staging. Support upstream/downstream overlays and reproducible comparison of provider inputs. Require pinned source revisions and explicit profile/toolchain/architecture context for validation.
+
+Acceptance includes fixtures for representative kernel layouts and architectures, validation of Kbuild external-module trees, detection of missing or unexpected required paths, safe symlink/path handling, and proof that inspection does not mutate source trees or the host. Kernel build execution remains delegated; installation, depmod, initramfs updates and boot activation are separate gated operations.
+
+## Specialized Linux Distribution hierarchy and tree engines
+
+The shared contracts should also expose a **Linux Distribution FHE** and **Linux Distribution DTE** specialization. These model distribution build systems and package/rootfs composition, not merely the final FHS directory tree.
+
+### Linux Distribution FHE
+
+Define distro/release/architecture/deployment profiles and validate distribution-specific source, package, repository, build, image and installed-root conventions. Include Debian, Devuan and Ubuntu first, with explicit release and architecture dimensions; support apt/dpkg package ownership and maintainer scripts, repository metadata, package staging, initramfs/boot integration, systemd or alternative init systems, usr-merge, multiarch, alternatives, diversions and distro-specific policy. Add adapter contracts for other distro families only when their package/build semantics are explicitly modeled.
+
+Linux Distribution FHE must distinguish a distro's package/build hierarchy from the target RootFS hierarchy that generic FHE validates. It must not assume that Debian-family conventions apply to RPM, Arch, Gentoo, Alpine, immutable or Android-based systems.
+
+### Linux Distribution DTE
+
+Inventory and compare distro source/build trees, package manifests, repository metadata, image composition manifests, staged RootFS trees and package ownership records. Validate package file lists against FHE profiles; detect path collisions, unowned files, conflicting package ownership, missing maintainer metadata, broken symlinks, inconsistent multiarch paths and unexpected generated artifacts. Support deterministic package/image staging and reproducible tree manifests in disposable roots.
+
+Acceptance includes Debian/Devuan/Ubuntu fixture profiles across selected releases and architectures, package manifest-to-staged-tree verification, multiarch and usr-merge cases, and negative tests for collisions and unsafe paths. Other distro families require dedicated adapters and test fixtures before being declared supported.
+
+## Cross-domain contracts and orchestration
+
+The four specializations share a small versioned contract: profile discovery, schema validation, inventory, expected-tree description, diff, plan, staged apply, rollback metadata and provenance. Specialized engines own domain semantics; the shared DTE owns safe tree operations; shared FHE owns generic filesystem policy. A coordinator may compose them in this order:
+
+1. Select distro/deployment profile and validate distribution policy.
+2. Select kernel source/build profile independently and validate kernel tree/build inputs.
+3. Resolve package and RootFS path ownership through generic FHE.
+4. Produce read-only inventories and expected-vs-actual diffs through the appropriate DTE adapters.
+5. Generate package/image/RootFS trees only under an explicit disposable staging root.
+6. Verify package ownership, kernel/module ABI/build provenance and final tree manifests before artifact publication.
+
+No specialization may silently rewrite another domain's source tree or infer that a kernel artifact belongs in a RootFS merely because its filename/path resembles a conventional location. The kernel build system, package builder, RootFS composer and BTRFS storage lifecycle remain separately callable and auditable.
