@@ -54,7 +54,7 @@ type Config struct {
 	// BdfsArchiveDir, when non-empty, causes evicted artifacts to be
 	// compressed into DwarFS images in this directory before deletion,
 	// rather than being permanently removed. Requires bdfs to be installed;
-	// falls back to plain deletion when bdfs is absent or demote fails.
+	// retains the original artifact when BDFS archival is unavailable or fails.
 	BdfsArchiveDir string
 
 	// DwarfsPin* fields configure IPFS pinning of DwarFS archives produced
@@ -468,7 +468,7 @@ func (s *Service) runRetentionEnforcer(ctx context.Context) {
 // evictArtifacts removes artifacts that violate retention policies.
 // When BdfsArchiveDir is configured and bdfs is installed, each artifact is
 // compressed to a DwarFS image before removal so it remains recoverable.
-// Falls back to plain deletion when bdfs is absent or demote fails.
+// Retains the original artifact when BDFS is absent or demotion fails.
 func (s *Service) evictArtifacts() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
