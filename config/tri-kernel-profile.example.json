@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "profile_id": "bdfs-liqxanmod-tri-kernel",
+  "status": "draft",
+  "description": "Liqxanmod primary; Liquorix first fallback; XanMod second fallback.",
+  "roles": [
+    {
+      "role": "primary",
+      "provider_id": "liqxanmod",
+      "source_repo": "https://github.com/Interested-Deving-1896/liqxanmod",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "package_names": []
+    },
+    {
+      "role": "fallback_1",
+      "provider_id": "liquorix",
+      "source_repo": "https://github.com/Interested-Deving-1896/liquorix-unified-kernel",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "package_names": []
+    },
+    {
+      "role": "fallback_2",
+      "provider_id": "xanmod",
+      "source_repo": "https://github.com/Interested-Deving-1896/xanmod-unified-kernel",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "package_names": []
+    }
+  ],
+  "recovery": {
+    "preserve_distro_kernel": true,
+    "bootloader_adapter": null,
+    "automatic_rollback": false
+  }
+}
