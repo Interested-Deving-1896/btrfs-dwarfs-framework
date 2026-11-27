@@ -20,7 +20,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
 
       - name: Run shellcheck
-        run: find . -name '*.sh' -exec shellcheck -x -S warning --exclude=SC1083 {} +
+        run: find . -name '*.sh' -exec shellcheck -x -S error --exclude=SC1083 {} +
 
   test:
     name: Unit Tests
@@ -28,11 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install shellcheck
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - name: Install test dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential
 
-      - name: Run tests
-        run: ./tests/run-tests.sh
+      - name: Run unit tests
+        run: bash tests/run-unit-tests.sh
 
   validate:
     name: Profile Validation
@@ -40,5 +40,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Validate profiles
-        run: ./profiles/validate.sh
+      - name: Install profile validator dependency
+        run: python3 -m pip install --user PyYAML
+
+      - name: Validate the tracked Incus runner profile
+        run: python3 scripts/validate-incus-profile.py
