@@ -126,7 +126,15 @@ class KernelManager:
 
     def _protected_provider_ids(self) -> frozenset[str]:
         try:
-            return protected_provider_ids()
+            protected = protected_provider_ids()
+            available = {provider.id for provider in self._providers}
+            missing = protected - available
+            if missing:
+                raise TriKernelProfileError(
+                    "Active profile references unavailable LKM providers: "
+                    + ", ".join(sorted(missing))
+                )
+            return protected
         except TriKernelProfileError as exc:
             raise RuntimeError(
                 f"Tri-kernel profile is invalid; refusing kernel removal: {exc}"
