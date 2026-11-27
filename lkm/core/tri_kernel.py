@@ -19,6 +19,11 @@ EXPECTED_PROVIDERS = {
     "fallback_1": "liquorix",
     "fallback_2": "xanmod",
 }
+EXPECTED_REPOSITORIES = {
+    "primary": "https://github.com/Interested-Deving-1896/liqxanmod",
+    "fallback_1": "https://github.com/Interested-Deving-1896/liquorix-unified-kernel",
+    "fallback_2": "https://github.com/Interested-Deving-1896/xanmod-unified-kernel",
+}
 _SHA1 = re.compile(r"^[0-9a-f]{40}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -50,8 +55,10 @@ def validate_profile(profile: dict[str, Any]) -> dict[str, Any]:
             raise TriKernelProfileError(
                 f"{role} must use provider_id={EXPECTED_PROVIDERS[role]!r}."
             )
-        if not isinstance(item.get("source_repo"), str) or not item["source_repo"].startswith("https://github.com/"):
-            raise TriKernelProfileError(f"{role} requires a canonical GitHub source_repo.")
+        if item.get("source_repo") != EXPECTED_REPOSITORIES[role]:
+            raise TriKernelProfileError(
+                f"{role} must use canonical source_repo={EXPECTED_REPOSITORIES[role]!r}."
+            )
 
         commit = item.get("source_commit")
         digest = item.get("artifact_sha256")
@@ -76,12 +83,16 @@ def validate_profile(profile: dict[str, Any]) -> dict[str, Any]:
 def load_profile(path: Path | None = None) -> dict[str, Any] | None:
     """Load configured profile; missing means disabled, malformed means unsafe."""
     target = path or profile_path()
-    if not target.exists():
-        return None
     try:
-        data = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        raw = target.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
         raise TriKernelProfileError(f"Cannot read tri-kernel profile {target}: {exc}") from exc
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise TriKernelProfileError(f"Cannot parse tri-kernel profile {target}: {exc}") from exc
     if not isinstance(data, dict):
         raise TriKernelProfileError("Tri-kernel profile root must be a JSON object.")
     return validate_profile(data)
