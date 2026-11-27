@@ -1,0 +1,36 @@
+name: Tri-kernel policy validation
+
+on:
+  pull_request:
+    paths:
+      - "lkm/core/tri_kernel.py"
+      - "lkm/core/manager.py"
+      - "lkm/tests/**"
+      - "config/tri-kernel-profile.example.json"
+      - ".github/workflows/tri-kernel-policy.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lkm/core/tri_kernel.py"
+      - "lkm/core/manager.py"
+      - "lkm/tests/**"
+      - "config/tri-kernel-profile.example.json"
+      - ".github/workflows/tri-kernel-policy.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Compile policy modules
+        run: python -m py_compile lkm/core/tri_kernel.py lkm/core/manager.py
+      - name: Validate example profile JSON
+        run: python -m json.tool config/tri-kernel-profile.example.json >/dev/null
+      - name: Run tri-kernel policy unit tests
+        run: python -m unittest discover -s lkm/tests -v
