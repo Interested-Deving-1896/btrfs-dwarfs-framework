@@ -23,22 +23,41 @@ jobs:
         run: find . -name '*.sh' -exec shellcheck -x -S warning --exclude=SC1083 {} +
 
   test:
-    name: Unit Tests
+    name: Userspace Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install shellcheck
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - name: Install build dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake
 
-      - name: Run tests
-        run: ./tests/run-tests.sh
+      - name: Configure, build, and run unit tests
+        run: make check
 
   validate:
-    name: Profile Validation
+    name: Incus Profile Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Validate profiles
-        run: ./profiles/validate.sh
+      - name: Install YAML validator
+        run: python3 -m pip install --user PyYAML
+
+      - name: Validate BDFS Incus profile structure
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import yaml
+
+          path = pathlib.Path("ci/incus-profile-bdfs.yaml")
+          profile = yaml.safe_load(path.read_text(encoding="utf-8"))
+          assert isinstance(profile, dict), "profile must be a YAML mapping"
+          assert profile.get("name") == "bdfs-privileged", "unexpected profile name"
+          assert isinstance(profile.get("config"), dict), "profile config must be a mapping"
+          assert isinstance(profile.get("devices"), dict), "profile devices must be a mapping"
+          for required in ("root", "eth0", "dev", "fuse"):
+              assert required in profile["devices"], f"missing required device: {required}"
+          assert profile["config"].get("security.privileged") == "true"
+          assert profile["config"].get("security.nesting") == "true"
+          print(f"Validated {path}")
+          PY
