@@ -54,6 +54,12 @@ class TriKernelProfileTests(unittest.TestCase):
         with self.assertRaises(TriKernelProfileError):
             validate_profile(candidate)
 
+    def test_source_repository_is_pinned_per_role(self):
+        candidate = profile()
+        candidate["roles"][0]["source_repo"] = "https://github.com/other/project"
+        with self.assertRaises(TriKernelProfileError):
+            validate_profile(candidate)
+
     def test_only_active_profile_protects_providers(self):
         import json
         import tempfile
