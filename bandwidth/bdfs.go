@@ -16,7 +16,9 @@ import (
 
 func bdfsAvailable() string {
 	p, err := exec.LookPath("bdfs")
-	if err != nil { return "" }
+	if err != nil {
+		return ""
+	}
 	return p
 }
 
@@ -26,8 +28,12 @@ func demoteArtifact(bdfs, artifactPath, archiveDir string) (string, error) {
 	if err := os.MkdirAll(archiveDir, 0755); err != nil {
 		return "", fmt.Errorf("bdfs: create archive dir %s: %w", archiveDir, err)
 	}
+
 	base := filepath.Base(artifactPath)
-	archivePath := filepath.Join(archiveDir, base+".dwarfs")
+	stem := strings.TrimSuffix(base, filepath.Ext(base))
+	archiveName := fmt.Sprintf("%s-%s.dwarfs", stem, time.Now().UTC().Format("20060102T150405.000000000Z"))
+	archivePath := filepath.Join(archiveDir, archiveName)
+
 	cmd := exec.Command(bdfs, "demote", "--blend-path", artifactPath,
 		"--image-name", archivePath, "--compression", "zstd")
 	out, err := cmd.CombinedOutput()
@@ -36,18 +42,41 @@ func demoteArtifact(bdfs, artifactPath, archiveDir string) (string, error) {
 	}
 
 	// Exit status alone is insufficient: require a regular, non-empty archive
-	// and flush it before treating the hand-off as complete.
+	// and flush both the file and its directory entry before source deletion.
 	info, err := os.Lstat(archivePath)
-	if err != nil { return "", fmt.Errorf("bdfs archive missing after demote: %w", err) }
+	if err != nil {
+		return "", fmt.Errorf("bdfs archive missing after demote: %w", err)
+	}
 	if !info.Mode().IsRegular() || info.Size() == 0 {
 		return "", fmt.Errorf("bdfs archive is not a non-empty regular file: %s", archivePath)
 	}
+
 	f, err := os.OpenFile(archivePath, os.O_RDONLY, 0)
-	if err != nil { return "", fmt.Errorf("open archive for verification: %w", err) }
+	if err != nil {
+		return "", fmt.Errorf("open archive for verification: %w", err)
+	}
 	syncErr := f.Sync()
 	closeErr := f.Close()
-	if syncErr != nil { return "", fmt.Errorf("sync archive: %w", syncErr) }
-	if closeErr != nil { return "", fmt.Errorf("close archive: %w", closeErr) }
+	if syncErr != nil {
+		return "", fmt.Errorf("sync archive: %w", syncErr)
+	}
+	if closeErr != nil {
+		return "", fmt.Errorf("close archive: %w", closeErr)
+	}
+
+	dir, err := os.Open(archiveDir)
+	if err != nil {
+		return "", fmt.Errorf("open archive directory: %w", err)
+	}
+	dirSyncErr := dir.Sync()
+	dirCloseErr := dir.Close()
+	if dirSyncErr != nil {
+		return "", fmt.Errorf("sync archive directory: %w", dirSyncErr)
+	}
+	if dirCloseErr != nil {
+		return "", fmt.Errorf("close archive directory: %w", dirCloseErr)
+	}
+
 	return archivePath, nil
 }
 
@@ -69,6 +98,7 @@ func evictArtifactFile(artifactPath, archiveDir string, pinners ...*dwarfspin.Pi
 		log.Printf("[bandwidth] bdfs unavailable; retaining artifact %s", artifactPath)
 		return false
 	}
+
 	archive, err := demoteArtifact(bdfs, artifactPath, archiveDir)
 	if err != nil {
 		log.Printf("[bandwidth] bdfs archive failed; retaining artifact %s: %v", artifactPath, err)
@@ -76,7 +106,9 @@ func evictArtifactFile(artifactPath, archiveDir string, pinners ...*dwarfspin.Pi
 	}
 
 	var pinner *dwarfspin.Pinner
-	if len(pinners) > 0 { pinner = pinners[0] }
+	if len(pinners) > 0 {
+		pinner = pinners[0]
+	}
 	if pinner != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		result, pinErr := pinner.Pin(ctx, archive)
