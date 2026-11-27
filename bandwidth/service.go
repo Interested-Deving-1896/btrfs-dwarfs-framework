@@ -142,14 +142,17 @@ func New(cfg Config) (*Service, error) {
 		return nil, fmt.Errorf("bandwidth: open store: %w", err)
 	}
 
-	pinner, err := dwarfspin.New(dwarfspin.Config{
-		Enabled:     cfg.DwarfsPinEnabled,
-		KuboAPI:     cfg.DwarfsPinKuboAPI,
-		ChunkSizeKB: cfg.DwarfsPinChunkSizeKB,
-		IndexPath:   cfg.DwarfsPinIndexPath,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("bandwidth: init dwarfs-pin: %w", err)
+	var pinner *dwarfspin.Pinner
+	if cfg.DwarfsPinEnabled {
+		pinner, err = dwarfspin.New(dwarfspin.Config{
+			Enabled:     true,
+			KuboAPI:     cfg.DwarfsPinKuboAPI,
+			ChunkSizeKB: cfg.DwarfsPinChunkSizeKB,
+			IndexPath:   cfg.DwarfsPinIndexPath,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("bandwidth: init dwarfs-pin: %w", err)
+		}
 	}
 
 	return &Service{cfg: cfg, db: db, pinner: pinner}, nil
