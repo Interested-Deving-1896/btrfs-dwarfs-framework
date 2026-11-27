@@ -19,8 +19,11 @@ malformed, destructive removal is blocked rather than guessing. The profile
 does not itself select a boot entry, install packages, or modify GRUB,
 systemd-boot, EFI/NVRAM, Secure Boot, or firmware.
 
-The current Liqxanmod repository builds a hybrid kernel from XanMod source plus
-Liquorix/Zen patches. Its current Debian installer installs packages and
+The current LKM provider registry has Liquorix and XanMod providers but does not
+yet have a Liqxanmod provider. An active profile is rejected until all three
+provider IDs are registered and available; the primary is never silently mapped
+to the unrelated LKF build provider. The current Liqxanmod repository builds a
+hybrid kernel from XanMod source plus Liquorix/Zen patches. Its current Debian installer installs packages and
 updates initramfs/GRUB, while its CI currently uploads a `bzImage` artifact;
 there is not yet a verified, side-by-side distributable package contract for
 the three-way profile. Therefore the example remains `draft`, and the active
