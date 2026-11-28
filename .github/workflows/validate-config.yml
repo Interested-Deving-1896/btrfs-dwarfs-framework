@@ -332,6 +332,8 @@ jobs:
 
   pytest:
     name: Validator unit tests
+    # These Python validator tests belong to the canonical FSA control plane.
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
