@@ -15,7 +15,7 @@ on:
       - 'Makefile'
       - '.github/workflows/build.yml'
   pull_request:
-    branches: [main]
+    branches: [main, "fix/userspace-cli-daemon-uapi-reconciliation"]
     paths:
       - 'userspace/**'
       - 'kernel/**'
