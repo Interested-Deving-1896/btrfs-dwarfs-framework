@@ -1,0 +1,71 @@
+# BDFS Package and Environment Contract
+
+**Contract version:** 1.0.0  
+**Status:** Initial schema contract; implementation and runtime support are not implied.
+
+This contract is the BDFS-owned interface for package recipes, immutable build manifests, and environment dependency declarations. It is intended to be consumed by Fork-Sync-All (FSA) and other orchestrators without giving them ownership of BDFS package semantics.
+
+## Ownership boundary
+
+| Concern | Owner |
+|---|---|
+| Forge discovery, source acquisition, immutable commit pinning, orchestration and CI evidence | FSA |
+| Recipe schema, package identity, canonical package layout, environment dependency semantics, filesystem/runtime policy | BDFS |
+| Catalog presentation, release discovery, download UX and optional artifact metadata display | GitHub-Store |
+| Signing authority and release promotion | Explicitly configured release owner; never inferred from a successful build |
+
+A valid recipe is declarative input, not execution authorization. Build steps are untrusted code and must run in a disposable, least-privileged, resource-bounded sandbox. Build credentials are absent by default. Network access is denied unless a separately reviewed recipe policy grants it.
+
+## Contract files
+
+- [Package recipe schema](../contracts/package-recipe.schema.json): package identity, pinned source, build declaration, target matrix, output declaration and sandbox limits.
+- [Package manifest schema](../contracts/package-manifest.schema.json): immutable output digests, toolchain identity, SBOM/signature references and evidence levels.
+- [Environment dependency schema](../contracts/environment-dependency.schema.json): package name/version plus immutable manifest digest and target compatibility.
+- [Example recipe](../contracts/examples/hello-world.recipe.json).
+- [Example environment dependencies](../contracts/examples/environment-dependencies.json).
+
+All schemas use JSON Schema Draft 2020-12 and reject undeclared properties at contract boundaries. Schema validation is necessary but not sufficient: consumers must additionally validate path containment, symlinks, archive extraction, license policy, dependency closure, target compatibility and artifact digests.
+
+## Canonical data separation
+
+The repository's existing `src/` tree contains BDFS application and tooling source. It is not a generic third-party repository cache. Existing `packaging/` assets for Eggs-AI remain owned by that component and are not moved by this contract.
+
+The runtime data root is operator-configured (for example `/var/lib/bdfs`) and must keep these namespaces separate:
+
+- `sources/repositories/<forge>/<owner>/<repo>/<commit>/` — immutable source checkout cache.
+- `recipes/<ecosystem>/<name>/<version>/<recipe-digest>.json` — validated declarative recipe snapshots.
+- `packages/<ecosystem>/<architecture>/<name>/<version>/<artifact-digest>/` — immutable package outputs and their manifest.
+- `environments/<environment>/<version>/dependencies.json` — versioned environment dependency declarations.
+- `state/` — mutable runtime state, never mixed with source or package payloads.
+
+These are contract paths, not a requirement to commit build products into Git. Existing BDFS workspace/export APIs and DwarFS release-asset compression remain separate.
+
+## Required lifecycle
+
+1. Resolve a repository ref to a full immutable commit SHA and record the forge URL, ref, license evidence and pinned submodule commits.
+2. Select an explicit BDFS recipe. Unknown repository types or missing recipes are reported as unsupported; no heuristic package build is attempted.
+3. Validate recipe schema, source identity, paths, symlinks, declared dependencies, license policy, target matrix and sandbox limits.
+4. Build in a disposable environment with a read-only source tree, bounded resources and no credentials by default.
+5. Store outputs under digest-addressed immutable paths. Existing package/version records are never silently overwritten.
+6. Emit a package manifest binding source commit, recipe digest, builder/toolchain, target, artifact digests, SBOM/license notices and evidence.
+7. Resolve environment dependencies by exact package version and manifest digest. Floating branches and tags are not valid environment dependencies.
+8. Report build, install, runtime and hardware evidence separately. A successful build is not evidence of installation, runtime or hardware compatibility.
+
+## Safety and promotion rules
+
+- No host installation, privileged recipe execution, signing, public release, mirror propagation, deployment or environment activation is authorized by schema validity.
+- Recipe build steps must not write outside the disposable build root and declared output root.
+- Reject path traversal, absolute output paths, symlink escapes, duplicate immutable identities and unpinned source dependencies.
+- Preserve license/attribution notices and distinguish unknown license status from a permissive license.
+- Promotion is a separate, reviewable action that consumes a verified manifest and explicit policy decision.
+- Unsupported OS/architecture/ABI combinations remain unsupported; never infer support from a package filename.
+
+## FSA and GitHub-Store integration
+
+FSA issue [#1197](https://github.com/Interested-Deving-1896/fork-sync-all/issues/1197) tracks the provider-neutral repository packaging/orchestration engine. BDFS issue [#149](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/issues/149) tracks ownership of this contract.
+
+GitHub-Store currently discovers public GitHub release assets with platform-specific installer handling. A BDFS `.dwarfs` image is not an Android, Windows, macOS or Linux package-manager installer. It must not be passed to the existing installer path. The first safe integration is optional release metadata and a clearly labelled download-only artifact; BDFS-aware verification/mounting requires a separate client capability and explicit privilege boundary.
+
+## Validation
+
+The schemas and examples are intended for JSON Schema Draft 2020-12 validators. Validate them in CI and keep the fixtures synthetic. Do not run privileged Btrfs/FUSE operations or build third-party source as part of schema validation.
