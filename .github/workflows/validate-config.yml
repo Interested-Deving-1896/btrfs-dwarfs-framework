@@ -448,10 +448,18 @@ jobs:
           set -euo pipefail
           # A missing binary, failed scan, missing report, or malformed report
           # is an infrastructure/validation failure, not a clean scan.
+          scan_status=0
           npx --yes ecc-agentshield scan \
             --path . \
             --format json \
-            --output /tmp/agentshield-report.json
+            --output /tmp/agentshield-report.json || scan_status=$?
+          # AgentShield uses exit 2 to indicate findings. Parse its report so
+          # narrowly verified npm SRI false positives can be distinguished
+          # from actual critical findings. Other non-zero codes are scan errors.
+          if [[ "$scan_status" -ne 0 && "$scan_status" -ne 2 ]]; then
+            echo "::error::AgentShield scan failed with exit code $scan_status"
+            exit "$scan_status"
+          fi
           test -s /tmp/agentshield-report.json || {
             echo "::error::AgentShield did not produce a non-empty JSON report"
             exit 1
