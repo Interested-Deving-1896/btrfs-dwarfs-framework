@@ -102,19 +102,19 @@ jobs:
         shell: bash
         run: |
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \\
-            ca-certificates cmake ninja-build gcc clang \\
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates cmake ninja-build gcc clang \
             libc6-dev pkg-config libglib2.0-dev
           rm -rf /var/lib/apt/lists/*
 
       - name: Build (Release)
         shell: bash
         run: |
-          cmake -S userspace -B build/release \\
-            -G Ninja \\
-            -DCMAKE_BUILD_TYPE=Release \\
-            -DBUILD_DAEMON=ON \\
-            -DBUILD_CLI=ON \\
+          cmake -S userspace -B build/release \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_DAEMON=ON \
+            -DBUILD_CLI=ON \
             -DBUILD_TESTS=OFF
           cmake --build build/release --parallel
 
@@ -134,7 +134,7 @@ jobs:
       - name: Install kernel headers
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \\
+          sudo apt-get install -y --no-install-recommends \
             linux-headers-$(uname -r) build-essential kmod
 
       - name: Build kernel module
