@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path, PurePosixPath
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "contracts"
@@ -23,7 +23,7 @@ def validate_schema(schema_path: Path, instance_path: Path) -> None:
     instance = load_json(instance_path)
     Draft202012Validator.check_schema(schema)
     errors = sorted(
-        Draft202012Validator(schema).iter_errors(instance),
+        Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(instance),
         key=lambda error: list(map(str, error.absolute_path)),
     )
     if errors:
@@ -50,7 +50,7 @@ def validate_relative_paths(value, location: str = "$") -> None:
 
 
 def expect_invalid(schema: dict, instance: dict, label: str) -> None:
-    if Draft202012Validator(schema).is_valid(instance):
+    if Draft202012Validator(schema, format_checker=FormatChecker()).is_valid(instance):
         raise AssertionError(f"negative fixture unexpectedly passed: {label}")
 
 
@@ -67,7 +67,7 @@ def main() -> int:
     for schema, fixture in fixtures:
         Draft202012Validator.check_schema(schema)
         instance = load_json(fixture)
-        errors = list(Draft202012Validator(schema).iter_errors(instance))
+        errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(instance))
         if errors:
             raise ValueError(f"{fixture.relative_to(ROOT)}: " + "; ".join(e.message for e in errors))
         validate_relative_paths(instance)
@@ -83,7 +83,7 @@ def main() -> int:
 
     bad_path = json.loads(json.dumps(recipe))
     bad_path["outputs"][0]["path"] = "../escape.deb"
-    if not Draft202012Validator(recipe_schema).is_valid(bad_path):
+    if not Draft202012Validator(recipe_schema, format_checker=FormatChecker()).is_valid(bad_path):
         pass
     try:
         validate_relative_paths(bad_path)
