@@ -101,7 +101,18 @@ jobs:
       - name: Install build dependencies
         shell: bash
         run: |
-          apt-get update -qq
+          source /etc/os-release
+          if [ "${ID}" = "debian" ] && [ "${VERSION_ID}" = "11" ]; then
+            # Debian 11 reached end of LTS in August 2026. Use its immutable
+            # archive for this explicitly legacy compatibility build.
+            find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i -E \
+              -e 's|https?://deb.debian.org/debian-security|http://archive.debian.org/debian-security|g' \
+              -e 's|https?://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' \
+              -e 's|https?://deb.debian.org/debian|http://archive.debian.org/debian|g' {} +
+            apt-get -o Acquire::Check-Valid-Until=false update -qq
+          else
+            apt-get update -qq
+          fi
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ca-certificates cmake ninja-build gcc clang \
             libc6-dev pkg-config libglib2.0-dev
