@@ -40,4 +40,4 @@ cmake --build "${BUILD_DIR}" --parallel --target \
 ctest --test-dir "${BUILD_DIR}" --output-on-failure \
     -R '^(policy_engine|socket_dispatch|exec_wrappers|copyup_job)
 
-
+    -R '^(policy_engine|socket_dispatch|exec_wrappers|copyup_job)$'
