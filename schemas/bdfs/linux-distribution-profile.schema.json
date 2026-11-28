@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/linux-distribution-profile.schema.json",
+  "title": "BDFS Linux Distribution Profile",
+  "description": "Distribution package/build/image policy. The installed RootFS hierarchy is separately governed by the generic FHE profile.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "distribution", "release", "architecture", "deployment", "package_manager", "init_system", "usr_merge", "rootfs_profile"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "distribution": { "enum": ["debian", "devuan", "ubuntu"] },
+    "release": { "type": "string", "minLength": 1 },
+    "architecture": { "type": "string", "minLength": 1 },
+    "deployment": { "enum": ["minimal", "desktop", "server", "cloud", "incus-container", "immutable", "recovery", "custom"] },
+    "package_manager": { "enum": ["apt-dpkg"] },
+    "init_system": { "enum": ["systemd", "sysvinit", "openrc", "runit", "other"] },
+    "usr_merge": { "type": "boolean" },
+    "multiarch": { "type": "boolean", "default": true },
+    "rootfs_profile": { "type": "string", "minLength": 1 },
+    "package_staging_root": { "type": "string" },
+    "repository_metadata": { "type": "string" },
+    "image_composition": { "type": "string" }
+  }
+}
