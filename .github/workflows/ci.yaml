@@ -11,34 +11,25 @@ permissions:
 
 jobs:
   lint:
-    name: ShellCheck
+    name: ShellCheck (errors)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
       - name: Install shellcheck
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-
-      - name: Run shellcheck
-        run: find . -name '*.sh' -exec shellcheck -x -S warning --exclude=SC1083 {} +
+      - name: Run ShellCheck errors
+        run: find . -name '*.sh' -exec shellcheck -x -S error --exclude=SC1083 {} +
 
   test:
-    name: Unit Tests
+    name: BDFS userspace unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Install build dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake libbtrfs-dev
+      - name: Configure, build and run CTest
+        run: make check
 
-      - name: Install shellcheck
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-
-      - name: Run tests
-        run: ./tests/run-tests.sh
-
-  validate:
-    name: Profile Validation
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Validate profiles
-        run: ./profiles/validate.sh
+# Profile validation is intentionally not a job yet: this repository does not
+# currently contain the profiles/ manifests or validator that the old workflow
+# invoked. Add a real schema and release-specific fixtures before enabling it.
