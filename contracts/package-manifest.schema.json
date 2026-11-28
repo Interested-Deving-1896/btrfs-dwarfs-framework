@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/contracts/package-manifest.schema.json",
+  "title": "BDFS Package Manifest",
+  "description": "Immutable build output and evidence record consumed by BDFS environments and external orchestrators such as FSA.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "package", "source", "recipe", "build", "artifacts", "evidence"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "ecosystem", "license_spdx"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "ecosystem": { "type": "string", "minLength": 1 },
+        "license_spdx": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "ref", "commit"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "ref": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "schema_version"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "schema_version": { "const": "1.0.0" }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["builder", "toolchain", "started_at", "completed_at"],
+      "properties": {
+        "builder": { "type": "string", "minLength": 1 },
+        "toolchain": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
+        "started_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": "string", "format": "date-time" },
+        "build_input_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "format", "architecture", "sha256", "size_bytes"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "format": { "type": "string", "minLength": 1 },
+          "architecture": { "type": "string", "minLength": 1 },
+          "abi": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size_bytes": { "type": "integer", "minimum": 1 },
+          "media_type": { "type": "string" },
+          "sbom": { "type": "string" },
+          "signature": { "type": "string" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["build", "install", "runtime", "hardware"],
+      "properties": {
+        "build": { "$ref": "#/$defs/evidenceStatus" },
+        "install": { "$ref": "#/$defs/evidenceStatus" },
+        "runtime": { "$ref": "#/$defs/evidenceStatus" },
+        "hardware": { "$ref": "#/$defs/evidenceStatus" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workflow_url": { "type": "string", "format": "uri" },
+        "workflow_run_id": { "type": "string" },
+        "attestation": { "type": "string", "format": "uri" },
+        "license_notices": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "evidenceStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["passed", "failed", "not_run", "not_supported", "unknown"] },
+        "report": { "type": "string" },
+        "observed_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}
