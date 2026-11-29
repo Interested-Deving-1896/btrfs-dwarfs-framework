@@ -158,17 +158,39 @@ endif()
 # top-level Makefile, but wired into the CMake install step so that
 # cmake --install <build_dir> covers everything in one command.
 #
-# Requires: go >= 1.21, pip3 (for bfg), git submodule initialised.
+# Requires: Go >= 1.25.0 (pinned integration go.mod), pip3 (for bfg), git submodule initialised.
 
 if(BUILD_GITLAB_ENHANCED)
     find_program(GO_EXECUTABLE go DOC "Go compiler")
     if(NOT GO_EXECUTABLE)
-        message(WARNING
-            "BUILD_GITLAB_ENHANCED=ON but 'go' not found. "
-            "Install Go >= 1.21 or set GO_EXECUTABLE. "
-            "Skipping gitlab-enhanced build.")
-    else()
-        set(GLE_DIR "${CMAKE_SOURCE_DIR}/../integrations/gitlab-enhanced")
+        message(FATAL_ERROR
+            "BUILD_GITLAB_ENHANCED=ON requires Go >= 1.25.0; install Go or set GO_EXECUTABLE.")
+    endif()
+
+    execute_process(
+        COMMAND "${GO_EXECUTABLE}" version
+        RESULT_VARIABLE _go_version_result
+        OUTPUT_VARIABLE _go_version_output
+        ERROR_VARIABLE _go_version_error
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if(NOT _go_version_result EQUAL 0)
+        message(FATAL_ERROR
+            "Could not execute Go compiler at ${GO_EXECUTABLE}: ${_go_version_error}")
+    endif()
+    string(REGEX MATCH "go version go([0-9]+[.][0-9]+[.][0-9]+)"
+           _go_version_match "${_go_version_output}")
+    if(NOT _go_version_match)
+        message(FATAL_ERROR
+            "Could not parse Go version from: ${_go_version_output}")
+    endif()
+    set(_bdfs_go_version "${CMAKE_MATCH_1}")
+    if(_bdfs_go_version VERSION_LESS "1.25.0")
+        message(FATAL_ERROR
+            "Go ${_bdfs_go_version} is too old; the pinned gitlab-enhanced module requires Go >= 1.25.0.")
+    endif()
+
+    set(GLE_DIR "${CMAKE_SOURCE_DIR}/../integrations/gitlab-enhanced")
         set(BFG_DIR "${CMAKE_SOURCE_DIR}/../integrations/btr-fs-git")
         set(GLE_BUILD_DIR "${CMAKE_BINARY_DIR}/gitlab-enhanced")
 
@@ -243,8 +265,7 @@ if(BUILD_GITLAB_ENHANCED)
             OPTIONAL
         )
 
-        message(STATUS "gitlab-enhanced integration: enabled (go=${GO_EXECUTABLE})")
-    endif()
+    message(STATUS "gitlab-enhanced integration: enabled (go=${GO_EXECUTABLE})")
 endif()
 
 # ── Man pages ────────────────────────────────────────────────────────────────
