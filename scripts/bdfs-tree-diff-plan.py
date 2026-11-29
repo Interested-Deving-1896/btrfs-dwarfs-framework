@@ -33,6 +33,9 @@ def load_manifest(path: Path) -> dict[str, Any]:
         raise ValueError(f"{path}: unsupported schema_version")
     if document.get("root_kind") not in ROOT_KINDS:
         raise ValueError(f"{path}: invalid root_kind")
+    manifest_id = document.get("manifest_id")
+    if not isinstance(manifest_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{2,95}", manifest_id):
+        raise ValueError(f"{path}: invalid manifest_id")
     entries = document.get("entries")
     if not isinstance(entries, list):
         raise ValueError(f"{path}: entries must be an array")
@@ -61,6 +64,10 @@ def load_manifest(path: Path) -> dict[str, Any]:
         if entry["type"] == "symlink" and not isinstance(entry.get("symlink_target"), str):
             raise ValueError(f"{path}: missing symlink target for {rel!r}")
         indexed[rel] = entry
+    for rel, entry in indexed.items():
+        parent = rel.rpartition("/")[0]
+        if parent in indexed and indexed[parent].get("type") != "directory":
+            raise ValueError(f"{path}: parent path {parent!r} is not a directory")
     return document | {"_entries_by_path": indexed}
 
 
@@ -123,8 +130,10 @@ def compare(expected: dict[str, Any], actual: dict[str, Any], plan_id: str | Non
                 after={"symlink_target": new["symlink_target"]},
                 destructive=True)
         elif new["type"] == "special":
-            if new != old:
-                add("manual_review_special_entry", path, before=old, after=new,
+            stable_new = {key: value for key, value in new.items() if key != "device_id"}
+            stable_old = {key: value for key, value in old.items() if key != "device_id"}
+            if stable_new != stable_old:
+                add("manual_review_special_entry", path, before=stable_old, after=stable_new,
                     review_required=True)
                 continue
         if new["mode"] != old["mode"]:
