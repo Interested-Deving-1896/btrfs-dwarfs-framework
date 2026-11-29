@@ -49,7 +49,8 @@
         "source_revision",
         "sha256",
         "userspace",
-        "handoff"
+        "handoff",
+        "provenance_uri"
       ],
       "properties": {
         "artifact_id": {
@@ -83,8 +84,35 @@
       }
     },
     "production_kernel_manifest": {
-      "type": "string",
-      "minLength": 1
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_id",
+        "activation_state",
+        "source_revision",
+        "sha256"
+      ],
+      "properties": {
+        "manifest_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "activation_state": {
+          "enum": [
+            "draft",
+            "verified",
+            "blocked"
+          ]
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
     },
     "platform_matrix": {
       "type": "array",
@@ -226,7 +254,27 @@
       "then": {
         "required": [
           "production_kernel_manifest"
-        ]
+        ],
+        "properties": {
+          "firmware_artifact": {
+            "required": [
+              "provenance_uri"
+            ]
+          },
+          "production_kernel_manifest": {
+            "properties": {
+              "activation_state": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "manifest_id",
+              "activation_state",
+              "source_revision",
+              "sha256"
+            ]
+          }
+        }
       }
     }
   ]
