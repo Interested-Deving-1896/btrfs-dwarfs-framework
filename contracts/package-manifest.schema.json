@@ -182,7 +182,8 @@
               "source-archive",
               "firmware",
               "os-update",
-              "metadata"
+              "metadata",
+              "web-app"
             ]
           },
           "target_os": {
@@ -220,7 +221,8 @@
           "package_format": {
             "type": "string",
             "enum": [
-              "apk",
+              "alpine-apk",
+              "android-apk",
               "exe",
               "msi",
               "dmg",
@@ -233,8 +235,88 @@
               "oci",
               "other"
             ]
+          },
+          "package_ecosystem": {
+            "type": "string",
+            "enum": [
+              "alpine",
+              "android",
+              "debian",
+              "rpm",
+              "pacstall",
+              "freebsd",
+              "gentoo",
+              "chimera",
+              "other"
+            ],
+            "description": "Native package ecosystem discriminator. Required for APK-family packages; never infer the ecosystem from the .apk extension."
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "package_format": {
+                  "const": "alpine-apk"
+                }
+              },
+              "required": [
+                "package_format"
+              ]
+            },
+            "then": {
+              "properties": {
+                "package_ecosystem": {
+                  "const": "alpine"
+                }
+              },
+              "required": [
+                "package_ecosystem"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "package_format": {
+                  "const": "android-apk"
+                }
+              },
+              "required": [
+                "package_format"
+              ]
+            },
+            "then": {
+              "properties": {
+                "package_ecosystem": {
+                  "const": "android"
+                }
+              },
+              "required": [
+                "package_ecosystem"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "artifact_kind": {
+                  "const": "web-app"
+                }
+              },
+              "required": [
+                "artifact_kind"
+              ]
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "package_format"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "evidence": {
