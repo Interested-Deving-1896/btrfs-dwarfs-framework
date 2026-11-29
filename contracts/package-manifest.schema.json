@@ -5,50 +5,125 @@
   "description": "Immutable build output and evidence record consumed by BDFS environments and external orchestrators such as FSA.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "package", "source", "recipe", "build", "artifacts", "evidence"],
+  "required": [
+    "schema_version",
+    "package",
+    "source",
+    "recipe",
+    "build",
+    "artifacts",
+    "evidence"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": {
+      "const": "1.0.0"
+    },
     "package": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "version", "ecosystem", "license_spdx"],
+      "required": [
+        "name",
+        "version",
+        "ecosystem",
+        "license_spdx"
+      ],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "minLength": 1 },
-        "ecosystem": { "type": "string", "minLength": 1 },
-        "license_spdx": { "type": "string", "minLength": 1 }
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ecosystem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_spdx": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "ref", "commit"],
+      "required": [
+        "url",
+        "ref",
+        "commit"
+      ],
       "properties": {
-        "url": { "type": "string", "format": "uri" },
-        "ref": { "type": "string", "minLength": 1 },
-        "commit": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" }
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        }
       }
     },
     "recipe": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "sha256", "schema_version"],
+      "required": [
+        "path",
+        "sha256",
+        "schema_version"
+      ],
       "properties": {
-        "path": { "type": "string", "minLength": 1 },
-        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "schema_version": { "const": "1.0.0" }
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        }
       }
     },
     "build": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["builder", "toolchain", "started_at", "completed_at"],
+      "required": [
+        "builder",
+        "toolchain",
+        "started_at",
+        "completed_at"
+      ],
       "properties": {
-        "builder": { "type": "string", "minLength": 1 },
-        "toolchain": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
-        "started_at": { "type": "string", "format": "date-time" },
-        "completed_at": { "type": "string", "format": "date-time" },
-        "build_input_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        "builder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolchain": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "build_input_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
       }
     },
     "artifacts": {
@@ -57,51 +132,186 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "format", "architecture", "sha256", "size_bytes"],
+        "required": [
+          "path",
+          "format",
+          "architecture",
+          "sha256",
+          "size_bytes"
+        ],
         "properties": {
-          "path": { "type": "string", "minLength": 1 },
-          "format": { "type": "string", "minLength": 1 },
-          "architecture": { "type": "string", "minLength": 1 },
-          "abi": { "type": "string" },
-          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-          "size_bytes": { "type": "integer", "minimum": 1 },
-          "media_type": { "type": "string" },
-          "sbom": { "type": "string" },
-          "signature": { "type": "string" }
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1
+          },
+          "architecture": {
+            "type": "string",
+            "minLength": 1
+          },
+          "abi": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "sbom": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "artifact_kind": {
+            "type": "string",
+            "enum": [
+              "native-package",
+              "bdfs-filesystem",
+              "rootfs-image",
+              "workspace-image",
+              "source-archive",
+              "firmware",
+              "os-update",
+              "metadata"
+            ]
+          },
+          "target_os": {
+            "type": "string"
+          },
+          "distribution": {
+            "type": "string"
+          },
+          "distribution_release": {
+            "type": "string"
+          },
+          "libc": {
+            "type": "string"
+          },
+          "runtime": {
+            "type": "string"
+          },
+          "package_backend": {
+            "type": "string"
+          },
+          "feature_set": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "omitted_features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
         }
       }
     },
     "evidence": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["build", "install", "runtime", "hardware"],
+      "required": [
+        "build",
+        "install",
+        "runtime",
+        "hardware"
+      ],
       "properties": {
-        "build": { "$ref": "#/$defs/evidenceStatus" },
-        "install": { "$ref": "#/$defs/evidenceStatus" },
-        "runtime": { "$ref": "#/$defs/evidenceStatus" },
-        "hardware": { "$ref": "#/$defs/evidenceStatus" }
+        "build": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "install": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "runtime": {
+          "$ref": "#/$defs/evidenceStatus"
+        },
+        "hardware": {
+          "$ref": "#/$defs/evidenceStatus"
+        }
       }
     },
     "provenance": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "workflow_url": { "type": "string", "format": "uri" },
-        "workflow_run_id": { "type": "string" },
-        "attestation": { "type": "string", "format": "uri" },
-        "license_notices": { "type": "string" }
+        "workflow_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "workflow_run_id": {
+          "type": "string"
+        },
+        "attestation": {
+          "type": "string",
+          "format": "uri"
+        },
+        "license_notices": {
+          "type": "string"
+        }
       }
+    },
+    "distribution_profile": {
+      "type": "string",
+      "enum": [
+        "full-linux",
+        "userspace-fuse",
+        "artifact-only"
+      ]
+    },
+    "feature_set": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "omitted_features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
     }
   },
   "$defs": {
     "evidenceStatus": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status"],
+      "required": [
+        "status"
+      ],
       "properties": {
-        "status": { "type": "string", "enum": ["passed", "failed", "not_run", "not_supported", "unknown"] },
-        "report": { "type": "string" },
-        "observed_at": { "type": "string", "format": "date-time" }
+        "status": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "not_run",
+            "not_supported",
+            "unknown"
+          ]
+        },
+        "report": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
       }
     }
   }
