@@ -121,9 +121,15 @@ NEW_IMAGE="${CURRENT_IMAGE%.dwarfs}.new.dwarfs"
 NEW_SHA256="${NEW_IMAGE}.sha256"
 NEW_SIG="${NEW_IMAGE}.sig"
 
-# Cleanup helper: remove all temporary sidecar files on exit
+# Remove temporary sidecars on exit. Preserve the staged candidate only when
+# the final candidate-to-active rename fails, so recovery can be retried or
+# diagnosed without mistaking it for a committed active image.
+KEEP_NEW_IMAGE=0
 _cleanup_new() {
-    rm -f "$NEW_IMAGE" "$NEW_SHA256" "$NEW_SIG" 2>/dev/null || true
+    if [[ "$KEEP_NEW_IMAGE" -eq 0 ]]; then
+        rm -f "$NEW_IMAGE" 2>/dev/null || true
+    fi
+    rm -f "$NEW_SHA256" "$NEW_SIG" 2>/dev/null || true
 }
 trap _cleanup_new EXIT
 
@@ -329,6 +335,7 @@ fi
 
 # The candidate rename is the commit point.  If it fails, restore the old
 # active image before returning a failure to the caller.
+KEEP_NEW_IMAGE=1
 if ! mv "$NEW_IMAGE" "$CURRENT_IMAGE"; then
     if [[ "$HAD_CURRENT" -eq 1 && -f "$PREV_IMAGE" ]]; then
         if mv "$PREV_IMAGE" "$CURRENT_IMAGE"; then
@@ -339,6 +346,7 @@ if ! mv "$NEW_IMAGE" "$CURRENT_IMAGE"; then
     fi
     die "New image installation failed; no previous active image was available to restore"
 fi
+KEEP_NEW_IMAGE=0
 
 if [[ ! -f "$CURRENT_IMAGE" ]]; then
     if [[ "$HAD_CURRENT" -eq 1 && -f "$PREV_IMAGE" ]] && mv "$PREV_IMAGE" "$CURRENT_IMAGE"; then
