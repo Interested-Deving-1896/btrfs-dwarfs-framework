@@ -94,13 +94,15 @@ def main() -> int:
 
     manifest = load_json(CONTRACTS / "examples/hello-world.package-manifest.json")
     alpine_apk = json.loads(json.dumps(manifest))
-    alpine_apk["package"]["ecosystem"] = "alpine"\n    alpine_apk["artifacts"][0]["package_format"] = "alpine-apk"
+    alpine_apk["package"]["ecosystem"] = "alpine"
+    alpine_apk["artifacts"][0]["package_format"] = "alpine-apk"
     alpine_apk["artifacts"][0]["package_ecosystem"] = "alpine"
     if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(alpine_apk):
         raise AssertionError("valid Alpine APK package manifest was rejected")
 
     android_apk = json.loads(json.dumps(manifest))
-    android_apk["package"]["ecosystem"] = "android"\n    android_apk["artifacts"][0]["package_format"] = "android-apk"
+    android_apk["package"]["ecosystem"] = "android"
+    android_apk["artifacts"][0]["package_format"] = "android-apk"
     android_apk["artifacts"][0]["package_ecosystem"] = "android"
     if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(android_apk):
         raise AssertionError("valid Android APK package manifest was rejected")
