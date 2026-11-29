@@ -107,6 +107,14 @@ def main() -> int:
     if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(android_apk):
         raise AssertionError("valid Android APK package manifest was rejected")
 
+    ambiguous_apk = json.loads(json.dumps(manifest))
+    ambiguous_apk["artifacts"][0]["package_format"] = "apk"
+    expect_invalid(manifest_schema, ambiguous_apk, "ambiguous generic APK format")
+
+    package_ecosystem_mismatch = json.loads(json.dumps(alpine_apk))
+    package_ecosystem_mismatch["package"]["ecosystem"] = "android"
+    expect_invalid(manifest_schema, package_ecosystem_mismatch, "APK package-level ecosystem mismatch")
+
     missing_apk_ecosystem = json.loads(json.dumps(alpine_apk))
     del missing_apk_ecosystem["artifacts"][0]["package_ecosystem"]
     expect_invalid(manifest_schema, missing_apk_ecosystem, "APK without ecosystem discriminator")
@@ -124,7 +132,7 @@ def main() -> int:
 
     pwa_as_package = json.loads(json.dumps(manifest))
     pwa_as_package["artifacts"][0]["artifact_kind"] = "web-app"
-    pwa_as_package["artifacts"][0]["format"] = "deb"
+    pwa_as_package["artifacts"][0]["format"] = "deb"\n    pwa_as_package["artifacts"][0]["package_format"] = "appimage"
     expect_invalid(manifest_schema, pwa_as_package, "PWA mislabeled as native package format")
 
     environment = load_json(CONTRACTS / "examples/environment-dependencies.json")
