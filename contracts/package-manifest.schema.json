@@ -216,6 +216,23 @@
               "type": "string"
             },
             "uniqueItems": true
+          },
+          "package_format": {
+            "type": "string",
+            "enum": [
+              "apk",
+              "exe",
+              "msi",
+              "dmg",
+              "pkg",
+              "deb",
+              "rpm",
+              "appimage",
+              "dwarfs",
+              "btrfs-snapshot",
+              "oci",
+              "other"
+            ]
           }
         }
       }
@@ -285,6 +302,63 @@
         "type": "string"
       },
       "uniqueItems": true
+    },
+    "runtime_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "privilege_model": {
+          "type": "string",
+          "enum": [
+            "unprivileged",
+            "user-mount",
+            "privileged-helper",
+            "kernel-module",
+            "none"
+          ]
+        },
+        "kernel_module": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "abi": {
+              "type": "string"
+            },
+            "supported_kernel_range": {
+              "type": "string"
+            },
+            "signing_required": {
+              "type": "boolean"
+            }
+          }
+        },
+        "filesystem_capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "btrfs",
+              "dwarfs-fuse",
+              "fuse-overlayfs",
+              "bdfs-blend"
+            ]
+          }
+        },
+        "mount_requirements": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "$defs": {
