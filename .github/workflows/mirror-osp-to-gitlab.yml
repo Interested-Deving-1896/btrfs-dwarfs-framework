@@ -17,6 +17,7 @@ on:
       repo_filter:
         description: "Repo name substring filter (blank = all)"
         required: false
+        type: string
         default: ""
       dry_run:
         description: "Dry run — skip git push and GitLab project creation"
