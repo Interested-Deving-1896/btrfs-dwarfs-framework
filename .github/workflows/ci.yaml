@@ -45,3 +45,34 @@ jobs:
 
       - name: Validate the tracked Incus runner profile
         run: python3 scripts/validate-incus-profile.py
+
+  fhe-dte:
+    name: FHE-DTE Contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python and JSON Schema validator
+        run: |
+          python3 -m pip install --disable-pip-version-check jsonschema
+
+      - name: Test read-only tree inventory
+        run: python3 -m unittest discover -s tests/python -v
+
+      - name: Validate FHE and distribution profiles
+        run: python3 scripts/bdfs-validate-manifests.py --profiles-root profiles
+
+      - name: Inventory repository into a disposable manifest
+        run: |
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          python3 scripts/bdfs-tree-inventory.py \
+            --root . \
+            --root-kind repository-source \
+            --manifest-id bdfs-repository-ci \
+            --exclude .git \
+            --output "$temp_dir/tree.json"
+          python3 scripts/bdfs-validate-manifests.py \
+            --schema-kind tree \
+            --document "$temp_dir/tree.json"
