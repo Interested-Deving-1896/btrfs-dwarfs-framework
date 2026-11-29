@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bdfs.example/schemas/linuxboot-support-matrix.schema.json",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/schemas/bdfs/linuxboot-support-matrix.schema.json",
   "title": "BDFS LinuxBoot and platform boot support manifest",
   "type": "object",
   "additionalProperties": false,
