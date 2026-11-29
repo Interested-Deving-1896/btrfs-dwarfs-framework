@@ -330,7 +330,6 @@ fi
 # The candidate rename is the commit point.  If it fails, restore the old
 # active image before returning a failure to the caller.
 if ! mv "$NEW_IMAGE" "$CURRENT_IMAGE"; then
-    ROTATE_STATUS=$?
     if [[ "$HAD_CURRENT" -eq 1 && -f "$PREV_IMAGE" ]]; then
         if mv "$PREV_IMAGE" "$CURRENT_IMAGE"; then
             die "New image installation failed; previous active image restored"
