@@ -38,13 +38,14 @@
 #   --image <p>   Use a local image file instead of fetching from URL
 #   --sha256 <h>  Override SHA-256 hash (hex string, no sidecar fetch)
 #   --sig <p>     Path to a local GPG signature file
-#   --no-gpg      Skip GPG verification even if keyring exists
+#   --no-gpg      Skip optional GPG verification (rejected when require_gpg=1)
 
 set -euo pipefail
 
-CONF=/etc/bdfs/boot.conf
-BTRFS_PART=/run/bdfs/btrfs_part
-REBOOT_FLAG=/run/bdfs/reboot-required
+# Allow isolated tests to provide disposable paths without touching host state.
+CONF="${BDFS_CONF:-/etc/bdfs/boot.conf}"
+BTRFS_PART="${BDFS_BTRFS_PART:-/run/bdfs/btrfs_part}"
+REBOOT_FLAG="${BDFS_REBOOT_FLAG:-/run/bdfs/reboot-required}"
 LOG_TAG="bdfs-image-update"
 
 log()  { logger -t "$LOG_TAG" "$*"; echo "$*"; }
@@ -89,6 +90,13 @@ while [[ $# -gt 0 ]]; do
     esac
     shift
 done
+
+# A command-line convenience flag must never weaken an administrator's
+# required-signature policy.  To disable verification, the root-owned
+# configuration must explicitly set require_gpg=0.
+if [[ "$NO_GPG" -eq 1 && "$BDFS_REQUIRE_GPG" -eq 1 ]]; then
+    die "--no-gpg is forbidden when require_gpg=1 in $CONF"
+fi
 
 # ── Validate environment ──────────────────────────────────────────────────
 
