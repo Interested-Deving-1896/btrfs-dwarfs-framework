@@ -38,6 +38,7 @@ def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
     ]
     firmware = document.get("firmware_artifact", {})
     matrix = document.get("platform_matrix", [])
+    linuxboot_rows = []
     for row in matrix:
         state = row.get("status")
         evidence = row.get("evidence", [])
@@ -47,11 +48,8 @@ def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
             errors.append(
                 f"{row.get('profile_id')}: {handoff} requires {expected_firmware} firmware"
             )
-        expected_target = LINUXBOOT_TARGET.get(handoff)
-        if expected_target and firmware.get("target") != expected_target:
-            errors.append(
-                f"{row.get('profile_id')}: {handoff} requires firmware artifact target {expected_target}"
-            )
+        if handoff in LINUXBOOT_TARGET:
+            linuxboot_rows.append(row)
         if state in {"ci-tested", "emulator-tested", "hardware-tested"} and not evidence:
             errors.append(f"{row.get('profile_id')}: {state} requires evidence")
         if state == "hardware-tested" and not any(
@@ -60,6 +58,17 @@ def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
             errors.append(
                 f"{row.get('profile_id')}: hardware-tested requires board:/hardware: evidence"
             )
+
+    artifact_target = firmware.get("target")
+    matching_artifact_rows = [
+        row for row in linuxboot_rows
+        if LINUXBOOT_TARGET.get(row.get("handoff")) == artifact_target
+        and HANDOFF_FIRMWARE.get(row.get("handoff")) == row.get("firmware")
+    ]
+    if linuxboot_rows and not matching_artifact_rows:
+        errors.append(
+            "firmware artifact target must be represented by a matching LinuxBoot platform-matrix row"
+        )
 
     if document.get("activation_state") == "verified":
         revision = firmware.get("source_revision", "")
@@ -81,15 +90,14 @@ def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
             errors.append("verified activation requires a real LinuxBoot firmware provenance URI")
         if "placeholder" in firmware.get("artifact_id", "").lower() or "unpinned" in firmware.get("artifact_id", "").lower():
             errors.append("verified activation cannot use a placeholder LinuxBoot artifact ID")
-        linuxboot_rows = [
-            row for row in matrix
-            if row.get("handoff") in LINUXBOOT_TARGET
-            and row.get("status") in {"emulator-tested", "hardware-tested"}
+        tested_linuxboot_rows = [
+            row for row in matching_artifact_rows
+            if row.get("status") in {"emulator-tested", "hardware-tested"}
             and row.get("evidence")
         ]
-        if not linuxboot_rows:
+        if not tested_linuxboot_rows:
             errors.append(
-                "verified activation requires at least one evidenced LinuxBoot emulator/hardware-tested platform row"
+                "verified activation requires an evidenced emulator/hardware-tested row for the selected LinuxBoot artifact target"
             )
     return errors
 
