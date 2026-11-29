@@ -90,3 +90,6 @@ Native package formats describe the installer/container used to deliver a build;
 The manifest should record distribution profile, feature set, omitted features, privilege model, kernel-module requirements/ABI, filesystem capabilities, target OS/distribution/release, architecture/ABI/libc/runtime, native package backend, artifact digest and independent build/install/mount/runtime/hardware evidence.
 
 A DwarFS image (.dwarfs) remains a BDFS filesystem artifact, not an APK/EXE/MSI/DMG/PKG/DEB/RPM/AppImage installer. A FUSE-capable reduced runtime may mount that image only where the host FUSE API and privileges permit; it does not recreate the full BDFS framework.
+
+
+The package-manifest schema exposes optional fields for this distinction: manifest-level distribution_profile, feature_set and omitted_features; artifact-level artifact_kind, target_os, distribution, distribution_release, libc, runtime, package_backend, feature_set and omitted_features. These fields are descriptive metadata. They do not imply that a package format, kernel module, FUSE mount, or target platform has passed build or runtime qualification.
