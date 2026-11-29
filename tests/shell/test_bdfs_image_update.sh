@@ -65,8 +65,10 @@ echo "PASS: --no-gpg cannot bypass require_gpg=1"
 if run_updater --image "${IMAGE}" --dry-run >"${OUTPUT}" 2>&1; then
     fail "unsigned image succeeded despite require_gpg=1"
 fi
-grep -Fq -- "GPG verification required but no signature file available" "${OUTPUT}" \
-    || fail "missing-signature rejection message missing"
+if ! grep -Fq -- "GPG verification required but no signature file available" "${OUTPUT}"; then
+    cat "${OUTPUT}" >&2
+    fail "missing-signature rejection message missing"
+fi
 echo "PASS: require_gpg=1 rejects an unsigned image"
 
 # Case 3: optional GPG may still be explicitly skipped when policy allows it.
