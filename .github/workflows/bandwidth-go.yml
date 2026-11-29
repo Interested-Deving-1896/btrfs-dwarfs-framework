@@ -1,0 +1,54 @@
+name: BDFS bandwidth Go tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bandwidth/**"
+      - "integrations/gitlab-enhanced"
+      - ".github/workflows/bandwidth-go.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "bandwidth/**"
+      - "integrations/gitlab-enhanced"
+      - ".github/workflows/bandwidth-go.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bandwidth-go:
+    name: Build and test BDFS bandwidth package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: bandwidth/go.mod
+          cache: true
+          cache-dependency-path: |
+            bandwidth/go.mod
+            integrations/gitlab-enhanced/go.sum
+            integrations/gitlab-enhanced/ipfs/dwarfs-pin/go.sum
+
+      - name: Verify pinned submodule module boundaries
+        run: |
+          test -f integrations/gitlab-enhanced/go.mod
+          test -f integrations/gitlab-enhanced/ipfs/dwarfs-pin/go.mod
+
+      - name: Resolve module checksums
+        working-directory: bandwidth
+        run: go mod tidy
+
+      - name: Run Go tests
+        working-directory: bandwidth
+        run: go test -race ./...
+
+      - name: Run Go vet
+        working-directory: bandwidth
+        run: go vet ./...
