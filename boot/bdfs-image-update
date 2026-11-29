@@ -318,17 +318,40 @@ fi
 
 log "Rotating images..."
 
-# Remove old .prev if it exists
-[[ -f "$PREV_IMAGE" ]] && rm -f "$PREV_IMAGE"
+# Keep track of whether the active image has been moved so a failed
+# installation of the candidate can restore the previous bootable image.
+HAD_CURRENT=0
+if [[ -f "$CURRENT_IMAGE" ]]; then
+    [[ -f "$PREV_IMAGE" ]] && rm -f "$PREV_IMAGE"
+    mv "$CURRENT_IMAGE" "$PREV_IMAGE"
+    HAD_CURRENT=1
+fi
 
-# current → .prev  (atomic rename)
-[[ -f "$CURRENT_IMAGE" ]] && mv "$CURRENT_IMAGE" "$PREV_IMAGE"
+# The candidate rename is the commit point.  If it fails, restore the old
+# active image before returning a failure to the caller.
+if ! mv "$NEW_IMAGE" "$CURRENT_IMAGE"; then
+    ROTATE_STATUS=$?
+    if [[ "$HAD_CURRENT" -eq 1 && -f "$PREV_IMAGE" ]]; then
+        if mv "$PREV_IMAGE" "$CURRENT_IMAGE"; then
+            die "New image installation failed; previous active image restored"
+        else
+            die "CRITICAL: new image installation failed and previous image restoration failed; recover manually from $PREV_IMAGE"
+        fi
+    fi
+    die "New image installation failed; no previous active image was available to restore"
+fi
 
-# new → current  (atomic rename — this is the commit point)
-mv "$NEW_IMAGE" "$CURRENT_IMAGE"
+if [[ ! -f "$CURRENT_IMAGE" ]]; then
+    if [[ "$HAD_CURRENT" -eq 1 && -f "$PREV_IMAGE" ]] && mv "$PREV_IMAGE" "$CURRENT_IMAGE"; then
+        die "New image was not present at the active path after rename; previous image restored"
+    fi
+    die "CRITICAL: active image missing after installation and automatic restoration failed"
+fi
 
 log "Image rotated: $(basename "$CURRENT_IMAGE") is now active"
-log "Previous image retained at: $(basename "$PREV_IMAGE")"
+if [[ "$HAD_CURRENT" -eq 1 ]]; then
+    log "Previous image retained at: $(basename "$PREV_IMAGE")"
+fi
 
 # ── Signal reboot required ────────────────────────────────────────────────
 
