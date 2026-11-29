@@ -102,7 +102,7 @@ jobs:
         shell: bash
         run: |
           source /etc/os-release
-          if [ "\${ID}" = "debian" ] && [ "\${VERSION_ID}" = "11" ]; then
+          if [ "${ID}" = "debian" ] && [ "${VERSION_ID}" = "11" ]; then
             # Debian 11 reached end of LTS in August 2026. Use its immutable
             # archive for this explicitly legacy compatibility build.
             find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i -E \
@@ -110,7 +110,7 @@ jobs:
               -e 's|https?://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' \
               -e 's|https?://deb.debian.org/debian|http://archive.debian.org/debian|g' {} +
             apt-get -o Acquire::Check-Valid-Until=false update -qq
-          elif [ "\${ID}" = "devuan" ] && [ "\${VERSION_ID}" = "4" ]; then
+          elif [ "${ID}" = "devuan" ] && [ "${VERSION_ID}" = "4" ]; then
             # Devuan 4 Chimaera was archived in October 2026. Use Devuan's
             # archive for both the base and security suites.
             find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i -E \
