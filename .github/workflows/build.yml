@@ -1,8 +1,9 @@
 name: Build
 
-# Validates that the bdfs userspace tools and kernel module compile cleanly.
-# Full kernel builds are expensive; this workflow runs compile checks only.
-# Integration tests require root + btrfs-progs + dwarfs and run in ci.yaml.
+# Validates the BDFS userspace tools across Ubuntu, Debian, and Devuan.
+# Kernel-module compilation remains a separate host-runner check.
+# Runtime, privileged BTRFS, FUSE/DwarFS, and hardware qualification are
+# intentionally not implied by these containerized userspace builds.
 
 on:
   push:
@@ -14,7 +15,7 @@ on:
       - 'Makefile'
       - '.github/workflows/build.yml'
   pull_request:
-    branches: [main, fix/ci-entrypoints-and-shellcheck]
+    branches: [main, "fix/userspace-cli-daemon-uapi-reconciliation"]
     paths:
       - 'userspace/**'
       - 'kernel/**'
@@ -25,24 +26,106 @@ on:
 
 jobs:
   build-userspace:
-    name: Userspace (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Userspace (${{ matrix.distro }} ${{ matrix.release }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: ${{ matrix.image }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04]
+        include:
+          # Ubuntu LTS release tracks
+          - distro: Ubuntu
+            release: "22.04"
+            image: ubuntu:22.04
+            expected_id: ubuntu
+            expected_version: "22.04"
+          - distro: Ubuntu
+            release: "24.04"
+            image: ubuntu:24.04
+            expected_id: ubuntu
+            expected_version: "24.04"
+          - distro: Ubuntu
+            release: "26.04"
+            image: ubuntu:26.04
+            expected_id: ubuntu
+            expected_version: "26.04"
+
+          # Debian generation-aligned baselines
+          - distro: Debian
+            release: "11 (Bullseye)"
+            image: debian:bullseye
+            expected_id: debian
+            expected_version: "11"
+          - distro: Debian
+            release: "12 (Bookworm)"
+            image: debian:bookworm
+            expected_id: debian
+            expected_version: "12"
+          - distro: Debian
+            release: "13 (Trixie)"
+            image: debian:trixie
+            expected_id: debian
+            expected_version: "13"
+
+          # Devuan release tracks corresponding to Debian 11/12/13.
+          # Chimaera is archived; its job is a legacy compatibility check.
+          - distro: Devuan
+            release: "4 (Chimaera, archived)"
+            image: devuan/devuan:chimaera
+            expected_id: devuan
+            expected_version: "4"
+          - distro: Devuan
+            release: "5 (Daedalus)"
+            image: devuan/devuan:daedalus
+            expected_id: devuan
+            expected_version: "5"
+          - distro: Devuan
+            release: "6 (Excalibur)"
+            image: devuan/devuan:excalibur
+            expected_id: devuan
+            expected_version: "6"
 
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install build dependencies
+      - name: Verify target userspace
+        shell: bash
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build gcc clang \
+          source /etc/os-release
+          echo "Detected: ${PRETTY_NAME:-unknown}"
+          test "${ID}" = "${{ matrix.expected_id }}"
+          test "${VERSION_ID}" = "${{ matrix.expected_version }}"
+
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          source /etc/os-release
+          if [ "${ID}" = "debian" ] && [ "${VERSION_ID}" = "11" ]; then
+            # Debian 11 reached end of LTS in August 2026. Use its immutable
+            # archive for this explicitly legacy compatibility build.
+            find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i -E \
+              -e 's|https?://deb.debian.org/debian-security|http://archive.debian.org/debian-security|g' \
+              -e 's|https?://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' \
+              -e 's|https?://deb.debian.org/debian|http://archive.debian.org/debian|g' {} +
+            apt-get -o Acquire::Check-Valid-Until=false update -qq
+          elif [ "${ID}" = "devuan" ] && [ "${VERSION_ID}" = "4" ]; then
+            # Devuan 4 Chimaera was archived in October 2026. Use Devuan's
+            # archive for both the base and security suites.
+            find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i -E \
+              's|https?://deb.devuan.org/merged|http://archive.devuan.org/merged|g' {} +
+            apt-get -o Acquire::Check-Valid-Until=false update -qq
+          else
+            apt-get update -qq
+          fi
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates cmake ninja-build gcc clang \
             libc6-dev pkg-config libglib2.0-dev
+          rm -rf /var/lib/apt/lists/*
 
       - name: Build (Release)
+        shell: bash
         run: |
           cmake -S userspace -B build/release \
             -G Ninja \
@@ -53,6 +136,7 @@ jobs:
           cmake --build build/release --parallel
 
       - name: Verify binaries
+        shell: bash
         run: |
           test -f build/release/bdfs_daemon
           test -f build/release/bdfs
