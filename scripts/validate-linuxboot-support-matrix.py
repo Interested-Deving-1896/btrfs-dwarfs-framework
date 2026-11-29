@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Validate the BDFS LinuxBoot support matrix, including activation evidence."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = ROOT / "schemas/bdfs/linuxboot-support-matrix.schema.json"
+
+
+def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
+    errors = [
+        f"schema: {error.message}"
+        for error in Draft202012Validator(schema).iter_errors(document)
+    ]
+    firmware = document.get("firmware_artifact", {})
+    matrix = document.get("platform_matrix", [])
+    for row in matrix:
+        state = row.get("status")
+        evidence = row.get("evidence", [])
+        if state in {"ci-tested", "emulator-tested", "hardware-tested"} and not evidence:
+            errors.append(f"{row.get('profile_id')}: {state} requires evidence")
+        if state == "hardware-tested" and not any(
+            token.lower().startswith(("board:", "hardware:")) for token in evidence
+        ):
+            errors.append(
+                f"{row.get('profile_id')}: hardware-tested requires board:/hardware: evidence"
+            )
+
+    if document.get("activation_state") == "verified":
+        revision = firmware.get("source_revision", "")
+        digest = firmware.get("sha256", "")
+        if not re.fullmatch(r"[0-9a-f]{40,64}", revision) or set(revision) == {"0"}:
+            errors.append("verified activation requires a non-placeholder immutable firmware source revision")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest) or set(digest) == {"0"}:
+            errors.append("verified activation requires a non-placeholder firmware SHA-256")
+        if not document.get("production_kernel_manifest"):
+            errors.append("verified activation requires the BDFS production-kernel manifest reference")
+        linuxboot_rows = [
+            row for row in matrix
+            if row.get("handoff") in {"linuxboot-uefi-dxe", "linuxboot-coreboot-payload"}
+            and row.get("status") in {"emulator-tested", "hardware-tested"}
+            and row.get("evidence")
+        ]
+        if not linuxboot_rows:
+            errors.append(
+                "verified activation requires at least one evidenced LinuxBoot emulator/hardware-tested platform row"
+            )
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--schema", type=Path, default=SCHEMA)
+    args = parser.parse_args()
+    try:
+        document = json.loads(args.manifest.read_text(encoding="utf-8"))
+        schema = json.loads(args.schema.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"linuxboot-matrix: cannot read JSON: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(document, dict) or not isinstance(schema, dict):
+        print("linuxboot-matrix: manifest and schema must be JSON objects", file=sys.stderr)
+        return 2
+    errors = validate(document, schema)
+    if errors:
+        for error in errors:
+            print(f"linuxboot-matrix: {error}", file=sys.stderr)
+        return 1
+    print(f"LinuxBoot matrix valid: {document.get('manifest_id')} ({document.get('activation_state')})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
