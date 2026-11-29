@@ -58,11 +58,13 @@ class LinuxBootSupportMatrixTests(unittest.TestCase):
         errors = MODULE.validate(candidate, SCHEMA)
         self.assertTrue(any("linuxboot-uefi-dxe requires uefi firmware" in e for e in errors))
 
-    def test_linuxboot_handoff_must_match_firmware_artifact_target(self):
+    def test_selected_linuxboot_artifact_target_must_be_represented(self):
         candidate = copy.deepcopy(FIXTURE)
         candidate["firmware_artifact"]["target"] = "coreboot-payload"
+        candidate["platform_matrix"][1]["firmware"] = "uefi"
+        candidate["platform_matrix"][1]["handoff"] = "grub-uefi"
         errors = MODULE.validate(candidate, SCHEMA)
-        self.assertTrue(any("requires firmware artifact target uefi-dxe" in e for e in errors))
+        self.assertTrue(any("firmware artifact target must be represented" in e for e in errors))
 
     def test_provenance_uri_must_have_valid_uri_format(self):
         candidate = copy.deepcopy(FIXTURE)
