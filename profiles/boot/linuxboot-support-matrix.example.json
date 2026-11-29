@@ -10,9 +10,15 @@
     "source_revision": "0000000000000000000000000000000000000000",
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
     "userspace": "u-root",
-    "handoff": "verified-kexec"
+    "handoff": "verified-kexec",
+    "provenance_uri": "https://example.invalid/linuxboot-provenance-placeholder"
   },
-  "production_kernel_manifest": "bdfs-tri-kernel-manifest-required-before-activation",
+  "production_kernel_manifest": {
+    "manifest_id": "bdfs-linux-tri-kernel",
+    "activation_state": "draft",
+    "source_revision": "0000000000000000000000000000000000000000",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
   "platform_matrix": [
     {
       "profile_id": "x86_64-linuxboot-uefi-dxe",
