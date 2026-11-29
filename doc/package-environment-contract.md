@@ -93,3 +93,5 @@ A DwarFS image (.dwarfs) remains a BDFS filesystem artifact, not an APK/EXE/MSI/
 
 
 The package-manifest schema exposes optional fields for this distinction: manifest-level distribution_profile, feature_set and omitted_features; artifact-level artifact_kind, target_os, distribution, distribution_release, libc, runtime, package_backend, feature_set and omitted_features. These fields are descriptive metadata. They do not imply that a package format, kernel module, FUSE mount, or target platform has passed build or runtime qualification.
+
+The optional runtime_profile object records privilege_model, kernel_module requirements, filesystem_capabilities and mount_requirements. Each artifact may also declare package_format separately from its broader artifact_kind and legacy format field. package_format distinguishes the eight requested native installers (apk, exe, msi, dmg, pkg, deb, rpm, appimage) from BDFS-specific artifacts such as dwarfs and btrfs-snapshot; these values identify format only and do not certify compatibility or installability.
