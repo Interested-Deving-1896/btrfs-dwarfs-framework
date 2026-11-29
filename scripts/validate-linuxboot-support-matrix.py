@@ -10,22 +10,48 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas/bdfs/linuxboot-support-matrix.schema.json"
+
+HANDOFF_FIRMWARE = {
+    "linuxboot-uefi-dxe": "uefi",
+    "linuxboot-coreboot-payload": "coreboot",
+    "grub-bios": "legacy-bios",
+    "grub-uefi": "uefi",
+    "systemd-boot": "uefi",
+    "efi-stub": "uefi",
+}
+LINUXBOOT_TARGET = {
+    "linuxboot-uefi-dxe": "uefi-dxe",
+    "linuxboot-coreboot-payload": "coreboot-payload",
+}
 
 
 def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
     errors = [
         f"schema: {error.message}"
-        for error in Draft202012Validator(schema).iter_errors(document)
+        for error in Draft202012Validator(
+            schema, format_checker=FormatChecker()
+        ).iter_errors(document)
     ]
     firmware = document.get("firmware_artifact", {})
     matrix = document.get("platform_matrix", [])
     for row in matrix:
         state = row.get("status")
         evidence = row.get("evidence", [])
+        handoff = row.get("handoff")
+        expected_firmware = HANDOFF_FIRMWARE.get(handoff)
+        if expected_firmware and row.get("firmware") != expected_firmware:
+            errors.append(
+                f"{row.get('profile_id')}: {handoff} requires {expected_firmware} firmware"
+            )
+        expected_target = LINUXBOOT_TARGET.get(handoff)
+        if expected_target and firmware.get("target") != expected_target:
+            errors.append(
+                f"{row.get('profile_id')}: {handoff} requires firmware artifact target {expected_target}"
+            )
         if state in {"ci-tested", "emulator-tested", "hardware-tested"} and not evidence:
             errors.append(f"{row.get('profile_id')}: {state} requires evidence")
         if state == "hardware-tested" and not any(
@@ -57,7 +83,7 @@ def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
             errors.append("verified activation cannot use a placeholder LinuxBoot artifact ID")
         linuxboot_rows = [
             row for row in matrix
-            if row.get("handoff") in {"linuxboot-uefi-dxe", "linuxboot-coreboot-payload"}
+            if row.get("handoff") in LINUXBOOT_TARGET
             and row.get("status") in {"emulator-tested", "hardware-tested"}
             and row.get("evidence")
         ]
