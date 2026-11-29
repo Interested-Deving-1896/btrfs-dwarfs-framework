@@ -125,3 +125,21 @@ A pin may be advanced only after all of the following are recorded for that inte
 This review records the parent pin inventory and branch ancestry comparisons. It is not a complete license/security audit, not a full transitive-submodule inventory, and not proof that all integration builds work. GitLab comparisons use the configured projects' `main` branches and must not be mistaken for canonical upstream comparisons where forks/imports are involved.
 
 No gitlink was changed. No integration build or install was run. No host RootFS, BTRFS subvolume/snapshot, kernel module, bootloader, EFI/NVRAM, or live deployment state was accessed or modified.
+
+## Nested and transitive submodule inventory
+
+A recursive tree inspection was performed at each of the 15 parent gitlink pins (not merely by reading `.gitmodules`):
+
+- The nine GitHub-hosted parent submodules other than OSTree contain no nested mode-160000 gitlinks.
+- OSTree contains two nested gitlinks:
+  - `libglnx` → `b415d046880d585e5161bf230590543adeea4fe6`, configured URL `https://github.com/GNOME/libglnx`. The upstream `master` head is `1dac8600aee2f52411478f5e77a0ccfef1850ba0`, 98 commits ahead.
+  - `bsdiff` → `b817e9491cf7b8699c8462ef9e2657ca4ccd7667`, configured URL `https://github.com/mendsley/bsdiff`. This pin matches the current upstream `master` head.
+- Four GitLab-hosted parent submodules other than GitLab Enhanced contain no nested mode-160000 gitlinks.
+- GitLab Enhanced contains two nested gitlinks, `tools/linux2ipfs` and `utils/adblock-rust`; its `.gitmodules` declares 31 paths, but only those two have corresponding gitlink entries. The other 29 declarations are not present in the recursive tree at their declared paths (see GitLab Enhanced issue #1).
+
+The GitLab Enhanced nested-child checks found:
+- `utils/adblock-rust` pin `7bbf8c1b3ddecd9dd23f672a71cc3ae82e3db590` exists in `brave/adblock-rust`, has no nested gitlinks, and is 179 commits behind upstream `master` `c4fb340e097c2e261dd6db61bd0b646ad8076b66`.
+- `tools/linux2ipfs` pin `a533b21d1167e3aae4c3cc0a0ab45abe95b76227` could not be resolved through the configured GitHub URL `Jorropo/linux2ipfs`; the repository's current `main` head is `e99b1919ce179957c00eec7221ec7eef47776f08`. Its nested tree therefore could not be inspected. Treat this as an unresolved fetchability/provenance blocker until the configured remote or pin is reconciled.
+
+No additional nested gitlinks were found beneath the inspectable children (`libglnx`, `bsdiff`, and `adblock-rust`). This closes the recursive Git-tree inventory for the reachable first- and second-level gitlinks; it does not close package dependency graphs, build-time downloads, runtime fetches, or the unresolved `linux2ipfs` object.
+
