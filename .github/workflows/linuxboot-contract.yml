@@ -1,0 +1,38 @@
+name: LinuxBoot Support Matrix Contract
+
+on:
+  pull_request:
+    paths:
+      - "schemas/bdfs/linuxboot-support-matrix.schema.json"
+      - "profiles/boot/linuxboot-support-matrix.example.json"
+      - "scripts/validate-linuxboot-support-matrix.py"
+      - "tests/python/test_linuxboot_support_matrix.py"
+      - "boot/doc/linuxboot-integration.md"
+      - ".github/workflows/linuxboot-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "schemas/bdfs/linuxboot-support-matrix.schema.json"
+      - "profiles/boot/linuxboot-support-matrix.example.json"
+      - "scripts/validate-linuxboot-support-matrix.py"
+      - "tests/python/test_linuxboot_support_matrix.py"
+      - "boot/doc/linuxboot-integration.md"
+      - ".github/workflows/linuxboot-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-linuxboot-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema validator
+        run: python -m pip install "jsonschema==4.23.0"
+      - name: Validate schema and draft fixture
+        run: python scripts/validate-linuxboot-support-matrix.py profiles/boot/linuxboot-support-matrix.example.json
+      - name: Run offline contract tests
+        run: python -m unittest discover -s tests/python -p "test_linuxboot_support_matrix.py" -v
