@@ -26,7 +26,7 @@ These ten were compared against the current default branch of the configured Git
 | `integrations/devcontainers-ci` | `devcontainers/ci` | `ec57048782339b3ffd4cd60975884e5a8a4795c9` | `00115d9fb3fc4a15dc9b460cce0af467b77dbe21` | 49 |
 | `integrations/ostree-upstream` | `ostreedev/ostree` | `1d2b902b5513287355ad3322cb4027b67bb71b88` | `3d72f1d42bc5adef01b63d37f7bb29cc7a292599` | 213 |
 | `integrations/bootc-upstream` | `bootc-dev/bootc` | `e0975251e7605771767482336a1840cd32f87ee1` | `f6f639e20594e3e4642dc760992fd58e1c78ecaf` | 466 |
-| `integrations/incus-os-upstream` | `lxc/incus-os` | `386dfed0f333f9a6f500a9fe5d27679bca09825d` | `9b650146373bb869b6a7afbd7ab7c1c9ab29b2c9` | 1,155 |
+| `integrations/incus-os-upstream` | `lxc/incus-os` | `386dfed0f333f9a6f500a9fe5d27679bca09825d` | `9b650146373bb869b6a7afbd9ab7c1c9ab29b2c9` | 1,155 |
 
 ## GitLab-hosted integrations
 
