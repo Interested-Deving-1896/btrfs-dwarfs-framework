@@ -139,7 +139,7 @@ sudo bdfs-image-update --image /path/to/new_system.dwarfs \
 sudo bdfs-image-update --image /path/to/new_system.dwarfs \
     --sig /path/to/new_system.dwarfs.sig
 
-# Skip GPG verification
+# Skip optional GPG verification (only when require_gpg=0)
 sudo bdfs-image-update --image /path/to/new_system.dwarfs --no-gpg
 ```
 
@@ -158,7 +158,8 @@ update_url = https://example.com/images/system.dwarfs
 update_checksum = <sha256hex>
 # Path to GPG keyring with trusted release signing key(s)
 gpg_keyring = /etc/bdfs/trusted.gpg
-# Set to 1 to require a valid GPG signature on every update
+# Set to 1 to require a valid GPG signature on every update.
+# When set to 1, --no-gpg is rejected and cannot override this policy.
 require_gpg = 0
 ```
 

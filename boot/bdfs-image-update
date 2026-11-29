@@ -38,13 +38,14 @@
 #   --image <p>   Use a local image file instead of fetching from URL
 #   --sha256 <h>  Override SHA-256 hash (hex string, no sidecar fetch)
 #   --sig <p>     Path to a local GPG signature file
-#   --no-gpg      Skip GPG verification even if keyring exists
+#   --no-gpg      Skip optional GPG verification (rejected when require_gpg=1)
 
 set -euo pipefail
 
-CONF=/etc/bdfs/boot.conf
-BTRFS_PART=/run/bdfs/btrfs_part
-REBOOT_FLAG=/run/bdfs/reboot-required
+# Allow isolated tests to provide disposable paths without touching host state.
+CONF="${BDFS_CONF:-/etc/bdfs/boot.conf}"
+BTRFS_PART="${BDFS_BTRFS_PART:-/run/bdfs/btrfs_part}"
+REBOOT_FLAG="${BDFS_REBOOT_FLAG:-/run/bdfs/reboot-required}"
 LOG_TAG="bdfs-image-update"
 
 log()  { logger -t "$LOG_TAG" "$*"; echo "$*"; }
@@ -62,10 +63,22 @@ BDFS_GPG_KEYRING="/etc/bdfs/trusted.gpg"
 BDFS_REQUIRE_GPG=0        # set to 1 to make GPG mandatory
 
 if [[ -f "$CONF" ]]; then
-    # shellcheck disable=SC1090
-    source <(grep -E '^(image_path|update_url|update_checksum|snapshot_on_update|max_snapshots|gpg_keyring|require_gpg)' \
-             "$CONF" | sed 's/^/BDFS_/' | tr '[:lower:]' '[:upper:]' | \
-             sed 's/ *= */=/')
+    # Parse only the allowlisted keys.  Normalize the key, not the value:
+    # paths and URL paths are case-sensitive, and config is data, not shell.
+    while IFS='=' read -r key value; do
+        key="${key//[[:space:]]/}"
+        value="${value#"${value%%[![:space:]]*}"}"
+        value="${value%"${value##*[![:space:]]}"}"
+        case "$key" in
+            image_path)       BDFS_IMAGE_PATH="$value" ;;
+            update_url)       BDFS_UPDATE_URL="$value" ;;
+            update_checksum)  BDFS_UPDATE_CHECKSUM="$value" ;;
+            snapshot_on_update) BDFS_SNAPSHOT_ON_UPDATE="$value" ;;
+            max_snapshots)    BDFS_MAX_SNAPSHOTS="$value" ;;
+            gpg_keyring)      BDFS_GPG_KEYRING="$value" ;;
+            require_gpg)      BDFS_REQUIRE_GPG="$value" ;;
+        esac
+    done < <(grep -E '^[[:space:]]*(image_path|update_url|update_checksum|snapshot_on_update|max_snapshots|gpg_keyring|require_gpg)[[:space:]]*=' "$CONF")
 fi
 
 # ── Parse arguments ───────────────────────────────────────────────────────
@@ -89,6 +102,13 @@ while [[ $# -gt 0 ]]; do
     esac
     shift
 done
+
+# A command-line convenience flag must never weaken an administrator's
+# required-signature policy.  To disable verification, the root-owned
+# configuration must explicitly set require_gpg=0.
+if [[ "$NO_GPG" -eq 1 && "$BDFS_REQUIRE_GPG" -eq 1 ]]; then
+    die "--no-gpg is forbidden when require_gpg=1 in $CONF"
+fi
 
 # ── Validate environment ──────────────────────────────────────────────────
 
