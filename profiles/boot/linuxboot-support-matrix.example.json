@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "bdfs-linuxboot-first",
+  "activation_state": "draft",
+  "authority": "bdfs-boot-manifest",
+  "boot_policy": "linuxboot-preferred-when-qualified",
+  "firmware_artifact": {
+    "artifact_id": "linuxboot-u-root-payload-unpinned",
+    "target": "uefi-dxe",
+    "source_revision": "0000000000000000000000000000000000000000",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "userspace": "u-root",
+    "handoff": "verified-kexec"
+  },
+  "production_kernel_manifest": "bdfs-tri-kernel-manifest-required-before-activation",
+  "platform_matrix": [
+    {
+      "profile_id": "x86_64-linuxboot-uefi-dxe",
+      "architecture": "x86_64",
+      "firmware": "uefi",
+      "partition_table": "gpt",
+      "handoff": "linuxboot-uefi-dxe",
+      "status": "planned",
+      "evidence": [],
+      "notes": "UEFI DXE payload integration is a candidate only; no BDFS hardware or emulator validation is claimed."
+    },
+    {
+      "profile_id": "x86_64-linuxboot-coreboot",
+      "architecture": "x86_64",
+      "firmware": "coreboot",
+      "partition_table": "either",
+      "handoff": "linuxboot-coreboot-payload",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Coreboot payload path requires target-board qualification; no BDFS support is claimed."
+    },
+    {
+      "profile_id": "x86_64-grub-bios",
+      "architecture": "x86_64",
+      "firmware": "legacy-bios",
+      "partition_table": "mbr",
+      "handoff": "grub-bios",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Existing BDFS root assembly documentation is not proof of a complete BIOS/MBR installer or tested boot path."
+    },
+    {
+      "profile_id": "x86_64-grub-uefi",
+      "architecture": "x86_64",
+      "firmware": "uefi",
+      "partition_table": "gpt",
+      "handoff": "grub-uefi",
+      "status": "planned",
+      "evidence": [],
+      "notes": "GRUB-led root assembly is documented; exact firmware, loader, Secure Boot and emulator validation remain outstanding."
+    },
+    {
+      "profile_id": "x86_64-efi-stub",
+      "architecture": "x86_64",
+      "firmware": "uefi",
+      "partition_table": "gpt",
+      "handoff": "efi-stub",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Direct EFI-stub boot remains unverified."
+    },
+    {
+      "profile_id": "i686-bios-mbr",
+      "architecture": "i686",
+      "firmware": "legacy-bios",
+      "partition_table": "mbr",
+      "handoff": "grub-bios",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Requires architecture-specific kernel/initramfs and emulator validation."
+    },
+    {
+      "profile_id": "i686-ia32-uefi",
+      "architecture": "i686",
+      "firmware": "uefi",
+      "partition_table": "gpt",
+      "handoff": "efi-stub",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Only compatible IA32 UEFI firmware and kernel combinations qualify."
+    },
+    {
+      "profile_id": "aarch64-uefi",
+      "architecture": "aarch64",
+      "firmware": "uefi",
+      "partition_table": "gpt",
+      "handoff": "efi-stub",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Requires target firmware, kernel and initramfs evidence; no legacy PC BIOS assumption."
+    },
+    {
+      "profile_id": "riscv64-uefi",
+      "architecture": "riscv64",
+      "firmware": "uefi",
+      "partition_table": "gpt",
+      "handoff": "efi-stub",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Only where platform firmware and kernel support are demonstrated."
+    },
+    {
+      "profile_id": "armv7-platform-specific",
+      "architecture": "armv7",
+      "firmware": "unknown",
+      "partition_table": "unknown",
+      "handoff": "unknown",
+      "status": "planned",
+      "evidence": [],
+      "notes": "Board-specific boot conventions must be identified before support can be evaluated."
+    }
+  ],
+  "recovery": {
+    "preserve_known_good_entry": true,
+    "platform_native_fallback_requires_qualification": true,
+    "fallback_requires_explicit_policy": true
+  },
+  "safety": {
+    "firmware_mutation": false,
+    "secure_boot_bypass": false,
+    "provider_denial_bypass": false,
+    "incus_permission_bypass": false
+  }
+}
