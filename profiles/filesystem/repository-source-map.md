@@ -154,3 +154,28 @@ Compared each GitLab-hosted integration gitlink with its configured GitLab proje
 | `gitlab-enhanced` | `b61a6a0af21554fd138401e2ab21538248eaf0da` | `ca8b6c774341a51848566225f023edf80d8495ce` | 249 | upstream ahead |
 
 Across all 15 parent gitlinks, two match their configured project's current default branch (Dev Containers Spec and BTrFsGit); thirteen are behind by the recorded ancestry counts. The `ashos` commits include a BDFS demote-on-delete hook, whose failure policy and deletion semantics require review before adoption. The GitLab Enhanced project has a separate open issue for 31 `.gitmodules` declarations versus two actual mode-160000 gitlinks and nested pin resolution. No pin update is implied or approved by freshness alone.
+
+
+## Go module ownership and parent-level source overlays
+
+A current recursive Git tree at `5a7ceaec530146261d0363c6fedd0a6b30b7df61` contains 18 tracked Go source files but **no parent-repository `go.mod` or `go.work`**. The parent root Makefile's Go integration targets run `go build` with the working directory set to `integrations/gitlab-enhanced`; the CMake option `BUILD_GITLAB_ENHANCED` does the same. At the pinned GitLab Enhanced gitlink (`b61a6a0af21554fd138401e2ab21538248eaf0da`), that submodule contains the canonical Go module declaration:
+
+- module: `gitlab.com/openos-project/git-management_deving/gitlab-enhanced`
+- Go directive: `1.25.0`
+- canonical build root: `integrations/gitlab-enhanced/` (the gitlink), not the BDFS parent repository root.
+
+The parent Makefile and CMake comments still state Go >=1.21. That documented minimum is inconsistent with the pinned integration's `go 1.25.0` directive. CMake currently checks only whether a `go` executable exists; if `BUILD_GITLAB_ENHANCED=ON` and Go is absent, it warns and skips the integration rather than failing configuration. This needs a separate build-contract correction and CI coverage.
+
+The parent tree also contains Go paths that import the GitLab Enhanced module path but are not independently buildable from the BDFS parent as it has no Go module root:
+
+| Parent path | Evidence / disposition |
+|---|---|
+| `abstraction/config/`, `bandwidth/`, `cmd/gitlab-enhanced/`, `ipfs/dwarfs-pin/`, `lfs/adapters/bdfs/` | Go source paths with imports under `gitlab.com/openos-project/git-management_deving/gitlab-enhanced/...`; no parent `go.mod` or `go.work`. Treat as integration-source overlays/reference copies until each path is reconciled with the canonical submodule and a build consumer is proven. |
+| `ipfs/dwarfs-pin/pin.go` | Its Git blob ID matches the same file at the pinned GitLab Enhanced commit; this is an exact duplicate, not a separate module. |
+| `cmd/gitlab-enhanced/cmd_lfs.go`, `cmd/gitlab-enhanced/cmd_bandwidth.go`, `abstraction/config/loader.go` | Corresponding paths exist in the pinned GitLab Enhanced module but have different Git blob IDs. They are divergent copies and must not be assumed to be synchronized or canonical. |
+| `bandwidth/bdfs.go`, `lfs/adapters/bdfs/bdfs.go` | These parent paths are absent from the pinned GitLab Enhanced commit. They appear to be proposed BDFS adapter additions, but no parent Go module/build target currently compiles them. |
+| `tools/bdfs-pin-helper/main.go` | Source comment explicitly says the canonical build lives in the GitLab Enhanced submodule and the parent copy is reference-only. |
+| `integrations/tui/ai_client.go` | Source comment says to drop the file into an external eggs-gui TUI package; no BDFS Go module consumer is established. |
+| `environments/supervisor/pkg/supervisor/` | Contains Go supervisor lifecycle files but no enclosing Go module manifest in the BDFS parent tree; runtime/build ownership remains unproven. |
+
+This establishes an important separation: the BDFS parent is not a Go module simply because it tracks Go files. The actual GitLab Enhanced build is owned by the pinned submodule, while parent-level Go additions require an explicit source-of-truth decision, module/build integration, tests, and versioned dependency contract before they can be considered production code. Do not copy these files into the submodule or change gitlinks as part of this audit.
