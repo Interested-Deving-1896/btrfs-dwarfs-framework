@@ -52,6 +52,24 @@ class LinuxBootSupportMatrixTests(unittest.TestCase):
         errors = MODULE.validate(candidate, SCHEMA)
         self.assertTrue(any("emulator-tested requires evidence" in e for e in errors))
 
+    def test_linuxboot_handoff_must_match_platform_firmware(self):
+        candidate = copy.deepcopy(FIXTURE)
+        candidate["platform_matrix"][0]["firmware"] = "coreboot"
+        errors = MODULE.validate(candidate, SCHEMA)
+        self.assertTrue(any("linuxboot-uefi-dxe requires uefi firmware" in e for e in errors))
+
+    def test_linuxboot_handoff_must_match_firmware_artifact_target(self):
+        candidate = copy.deepcopy(FIXTURE)
+        candidate["firmware_artifact"]["target"] = "coreboot-payload"
+        errors = MODULE.validate(candidate, SCHEMA)
+        self.assertTrue(any("requires firmware artifact target uefi-dxe" in e for e in errors))
+
+    def test_provenance_uri_must_have_valid_uri_format(self):
+        candidate = copy.deepcopy(FIXTURE)
+        candidate["firmware_artifact"]["provenance_uri"] = "not a uri"
+        errors = MODULE.validate(candidate, SCHEMA)
+        self.assertTrue(any("is not a 'uri'" in e for e in errors))
+
     def test_firmware_mutation_and_permission_bypass_are_forbidden_by_schema(self):
         candidate = copy.deepcopy(FIXTURE)
         candidate["safety"]["firmware_mutation"] = True
