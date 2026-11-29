@@ -51,6 +51,19 @@ GitLab project metadata identifies:
 
 Consequently, the GitLab `main` comparison is only a local configured-project freshness signal. Before treating a GitLab pin as behind canonical upstream, verify the fork/mirror relationship, fetch policy, and authoritative remote for that integration.
 
+### Canonical upstream cross-checks
+
+The configured-project comparisons above are not enough on their own. Additional origin checks established:
+
+- **AshOS:** GitHub `ashos/ashos` current default-branch tip is exactly `e408cedc5bec4fd3a5f52fb9ddf3296030415d14`, which is also the BDFS parent pin. The six commits on the configured GitLab project are downstream additions, including the BDFS hook and GitLab CI/devcontainer work. Therefore the AshOS pin is current relative to the canonical GitHub upstream; the six-commit GitLab delta is a local integration divergence, not upstream lag.
+- **Btrfs Assistant:** the canonical `btrfs-assistant/btrfs-assistant` GitLab project has `main` at `e60019d7ed7e2a278f9df8efa60ef6ba4c4f30b1`. Comparing the configured OpenOS fork's `main` (`6ebdb864b392e9761a69d5c10d524b019e577bbe`) to canonical `main` reports 63 upstream commits ahead. The configured fork's one-commit delta from the BDFS pin therefore does not mean the integration is current relative to upstream.
+- **BTrFsGit:** GitHub `koo5/BtrFsGit` currently has `main` at `4135fa6a1006029b368a4911356d4b9157971037`. The BDFS pin `3f7f04efb175fbbe214f3b33a0ecca5af953fd9e` is the current OpenOS GitLab import project's `main`, but that SHA and its parent are not found in the GitHub upstream repository. There is no direct ancestry comparison between these histories; content-level provenance and delta review are required before a synchronization decision.
+- **Frzr Meta Root:** the available project metadata did not establish a separate canonical upstream. Treat the configured GitLab project as the current authority only provisionally until its origin policy is documented.
+- **GitLab Enhanced:** no separate canonical upstream was established in this review; the configured GitLab project is the integration source declared by `.gitmodules`.
+
+The BTrFsGit pinned commit's GitLab metadata reports its latest pipeline as **failed** (pipeline `2479897013`). A subsequent job-list query returned no jobs, and the pipeline response reported no YAML error. The cause is unresolved; this is not evidence that a build/test job failed. CI diagnosis remains open.
+
+
 ## Compatibility and safety findings
 
 ### AshOS — pin update blocked by a snapshot-retention defect
