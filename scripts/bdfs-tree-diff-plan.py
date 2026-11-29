@@ -79,8 +79,12 @@ def compare(expected: dict[str, Any], actual: dict[str, Any], plan_id: str | Non
     if expected_profile and actual_profile and expected_profile != actual_profile:
         raise ValueError("expected and actual manifests have different profile_id values")
 
-    wanted = expected["_entries_by_path"]
-    observed = actual["_entries_by_path"]
+    wanted = expected.get("_entries_by_path") or {
+        entry["path"]: entry for entry in expected.get("entries", [])
+    }
+    observed = actual.get("_entries_by_path") or {
+        entry["path"]: entry for entry in actual.get("entries", [])
+    }
     operations: list[dict[str, Any]] = []
 
     def add(action: str, path: str, *, before: Any = None, after: Any = None,
