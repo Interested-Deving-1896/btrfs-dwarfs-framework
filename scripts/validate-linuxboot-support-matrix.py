@@ -9,8 +9,9 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas/bdfs/linuxboot-support-matrix.schema.json"
@@ -32,11 +33,18 @@ LINUXBOOT_TARGET = {
 def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
     errors = [
         f"schema: {error.message}"
-        for error in Draft202012Validator(
-            schema, format_checker=FormatChecker()
-        ).iter_errors(document)
+        for error in Draft202012Validator(schema).iter_errors(document)
     ]
     firmware = document.get("firmware_artifact", {})
+    provenance_uri = firmware.get("provenance_uri", "")
+    parsed_provenance = urlsplit(provenance_uri)
+    if (
+        parsed_provenance.scheme.lower() != "https"
+        or not parsed_provenance.netloc
+        or any(character.isspace() for character in provenance_uri)
+    ):
+        errors.append("firmware_artifact.provenance_uri must be an absolute HTTPS URI")
+
     matrix = document.get("platform_matrix", [])
     linuxboot_rows = []
     for row in matrix:
@@ -86,7 +94,7 @@ def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
             errors.append("verified activation requires a non-placeholder production-kernel manifest revision")
         if not re.fullmatch(r"[0-9a-f]{64}", kernel_digest) or set(kernel_digest) == {"0"}:
             errors.append("verified activation requires a non-placeholder production-kernel manifest SHA-256")
-        if not firmware.get("provenance_uri") or ".invalid/" in firmware.get("provenance_uri", ""):
+        if not provenance_uri or ".invalid/" in provenance_uri:
             errors.append("verified activation requires a real LinuxBoot firmware provenance URI")
         if "placeholder" in firmware.get("artifact_id", "").lower() or "unpinned" in firmware.get("artifact_id", "").lower():
             errors.append("verified activation cannot use a placeholder LinuxBoot artifact ID")
