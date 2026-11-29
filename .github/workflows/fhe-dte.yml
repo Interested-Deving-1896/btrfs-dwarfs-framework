@@ -6,8 +6,10 @@ on:
       - "schemas/bdfs/**"
       - "profiles/**"
       - "scripts/bdfs-tree-inventory.py"
+      - "scripts/bdfs-tree-diff-plan.py"
       - "scripts/bdfs-validate-manifests.py"
       - "tests/python/test_bdfs_tree_inventory.py"
+      - "tests/python/test_bdfs_tree_diff_plan.py"
       - ".github/workflows/fhe-dte.yml"
   push:
     branches: [main]
@@ -15,8 +17,10 @@ on:
       - "schemas/bdfs/**"
       - "profiles/**"
       - "scripts/bdfs-tree-inventory.py"
+      - "scripts/bdfs-tree-diff-plan.py"
       - "scripts/bdfs-validate-manifests.py"
       - "tests/python/test_bdfs_tree_inventory.py"
+      - "tests/python/test_bdfs_tree_diff_plan.py"
       - ".github/workflows/fhe-dte.yml"
 
 permissions:
