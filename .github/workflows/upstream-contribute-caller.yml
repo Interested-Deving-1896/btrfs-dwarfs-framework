@@ -14,6 +14,7 @@ on:
       candidate_file:
         description: 'Specific file to analyse (leave empty to use push diff)'
         required: false
+        type: string
         default: ''
       dry_run:
         description: 'Report only, do not create PRs'
