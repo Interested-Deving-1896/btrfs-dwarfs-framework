@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "debian-12-amd64-minimal",
+  "distribution": "debian",
+  "release": "12",
+  "architecture": "amd64",
+  "deployment": "minimal",
+  "package_manager": "apt-dpkg",
+  "init_system": "systemd",
+  "usr_merge": true,
+  "multiarch": true,
+  "rootfs_profile": "debian-12-amd64-minimal",
+  "package_staging_root": "staging/debian-12-amd64",
+  "repository_metadata": "apt/dists",
+  "image_composition": "image/debian-12-amd64-minimal"
+}
