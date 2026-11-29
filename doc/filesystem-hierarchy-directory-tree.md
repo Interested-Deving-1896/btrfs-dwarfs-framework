@@ -163,3 +163,7 @@ The four specializations share a small versioned contract: profile discovery, sc
 6. Verify package ownership, kernel/module ABI/build provenance and final tree manifests before artifact publication.
 
 No specialization may silently rewrite another domain's source tree or infer that a kernel artifact belongs in a RootFS merely because its filename/path resembles a conventional location. The kernel build system, package builder, RootFS composer and BTRFS storage lifecycle remain separately callable and auditable.
+
+## Initial implementation mapping
+
+The first executable contract slice is tracked in PR #166 and introduces the versioned schemas under `schemas/bdfs/`, the read-only inventory CLI at `scripts/bdfs-tree-inventory.py`, and profile validation at `scripts/bdfs-validate-manifests.py`. The initial Debian 12 amd64 minimal fixture is a schema/inventory test fixture, not a declaration that a complete Debian RootFS build or any kernel family is production-supported. DTE currently inventories trees; comparison plans, staged apply, rollback and migration execution remain later gated capabilities.
