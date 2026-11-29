@@ -83,6 +83,18 @@ The configured GitLab project's `main` is 249 commits ahead of the parent pin. T
 
 The parent BDFS Makefile and `userspace/CMakeLists.txt` consume this submodule for the GitLab Enhanced CLI, pin helper, Incus runner scripts/profiles, and configuration. The current BDFS pin therefore needs a consumer-specific compatibility review against the changed Go module/build contracts and the exact subset BDFS stages/installs. Do not blindly advance the submodule to the current `main`.
 
+### GitLab Enhanced — pinned Go module graph needs a build reproduction
+
+The parent BDFS consumers are explicit:
+- Root `Makefile:77` includes `install-gitlab-enhanced` unconditionally in `make install`.
+- `Makefile:114-124` builds `./tools/bdfs-pin-helper/` from inside the GitLab Enhanced submodule.
+- `Makefile:128-138` builds `./cmd/gitlab-enhanced/` from that same submodule.
+- `userspace/CMakeLists.txt:14` defaults `BUILD_GITLAB_ENHANCED` to OFF, while the top-level Makefile's install dependency still invokes the integration independently of that CMake option.
+- The pinned submodule commit's `tools/bdfs-pin-helper/main.go` imports `gitlab.com/openos-project/git-management_deving/gitlab-enhanced/ipfs/dwarfs-pin`. The nested `ipfs/dwarfs-pin/go.mod` exists at the pinned commit, but the pinned root `go.mod` does not declare that nested module as a requirement or provide a local replace.
+- The current GitLab Enhanced `main` root `go.mod` adds the explicit `require .../ipfs/dwarfs-pin v0.0.0` and `replace .../ipfs/dwarfs-pin => ./ipfs/dwarfs-pin` entries. The helper source and the Incus runner script/profile files inspected at the pinned and current heads were otherwise identical in the sampled paths.
+
+This is a **probable module-resolution/build blocker at the BDFS-pinned revision**, based on the nested-module boundary and missing root requirement. A real `go build ./tools/bdfs-pin-helper/` reproduction against the pinned checkout has not yet been run, so do not state it as a confirmed build failure. Add a disposable CI build job against the exact gitlink SHA (and separately against any candidate update) before changing the pin. Also reconcile the install semantics: `make install` currently builds/installs the integration even though the CMake option defaults OFF; this is a real distinction between the top-level Makefile and direct CMake install paths and should be made explicit in user-facing build documentation.
+
 ## Pin-update gate
 
 A pin may be advanced only after all of the following are recorded for that integration:
