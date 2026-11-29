@@ -29,7 +29,7 @@ on:
       dry_run:
         description: "Report what would be cancelled without actually cancelling"
         required: false
-        default: "false"
+        default: false
         type: boolean
       cancel_manual_runs:
         description: "Also cancel manually-dispatched (workflow_dispatch) runs"
