@@ -112,4 +112,43 @@ grep -Fq -- "would rotate to ${BTRFS_ROOT}/images/system.dwarfs" "${OUTPUT}" \
     || fail "case-sensitive image_path value was not preserved"
 echo "PASS: boot.conf preserves case-sensitive paths and keyring values"
 
-echo "4/4 boot-image signature policy tests passed"
+
+# Case 5: if the candidate rename fails, restore the previous active image.
+# This case performs only file operations under TMP_ROOT; no BTRFS commands
+# are run because snapshot_on_update is disabled.
+CURRENT_IMAGE="${BTRFS_ROOT}/images/system.dwarfs"
+PREV_IMAGE="${BTRFS_ROOT}/images/system.prev.dwarfs"
+NEW_IMAGE="${BTRFS_ROOT}/images/system.new.dwarfs"
+printf 'previous bootable image\n' > "${CURRENT_IMAGE}"
+printf 'candidate image\n' > "${NEW_IMAGE}"
+cat > "${STUB_BIN}/mv" <<'SH'
+#!/bin/sh
+if [ "$1" = "$BDFS_TEST_FAIL_MV_SOURCE" ]; then
+    exit 73
+fi
+exec /bin/mv "$@"
+SH
+chmod +x "${STUB_BIN}/mv"
+cat > "${CONF}" <<'CONF'
+image_path = /images/system.dwarfs
+require_gpg = 0
+snapshot_on_update = 0
+CONF
+OLD_HASH="$(sha256sum "${CURRENT_IMAGE}" | awk '{print $1}')"
+export BDFS_TEST_FAIL_MV_SOURCE="${NEW_IMAGE}"
+if run_updater --image "${IMAGE}" --no-gpg >"${OUTPUT}" 2>&1; then
+    fail "updater reported success after candidate rename was forced to fail"
+fi
+unset BDFS_TEST_FAIL_MV_SOURCE
+RESTORED_HASH="$(sha256sum "${CURRENT_IMAGE}" | awk '{print $1}')"
+[[ "${RESTORED_HASH}" = "${OLD_HASH}" ]] \
+    || fail "previous active image was not restored byte-for-byte"
+[[ -f "${NEW_IMAGE}" ]] || fail "failed candidate was unexpectedly removed"
+[[ ! -e "${PREV_IMAGE}" ]] || fail "previous image was not restored from .prev"
+[[ ! -e "${TMP_ROOT}/reboot-required" ]] \
+    || fail "reboot-required flag was written despite failed rotation"
+grep -Fq -- "previous active image restored" "${OUTPUT}" \
+    || fail "recovery result was not reported"
+echo "PASS: failed candidate rename restores the previous active image"
+
+echo "5/5 boot-image signature and rotation tests passed"
