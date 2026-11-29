@@ -92,12 +92,38 @@ def main() -> int:
     else:
         raise AssertionError("path traversal fixture unexpectedly passed")
 
+    manifest = load_json(CONTRACTS / "examples/hello-world.package-manifest.json")
+    alpine_apk = json.loads(json.dumps(manifest))
+    alpine_apk["artifacts"][0]["package_format"] = "alpine-apk"
+    alpine_apk["artifacts"][0]["package_ecosystem"] = "alpine"
+    if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(alpine_apk):
+        raise AssertionError("valid Alpine APK package manifest was rejected")
+
+    android_apk = json.loads(json.dumps(manifest))
+    android_apk["artifacts"][0]["package_format"] = "android-apk"
+    android_apk["artifacts"][0]["package_ecosystem"] = "android"
+    if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(android_apk):
+        raise AssertionError("valid Android APK package manifest was rejected")
+
+    missing_apk_ecosystem = json.loads(json.dumps(alpine_apk))
+    del missing_apk_ecosystem["artifacts"][0]["package_ecosystem"]
+    expect_invalid(manifest_schema, missing_apk_ecosystem, "APK without ecosystem discriminator")
+
+    mismatched_apk_ecosystem = json.loads(json.dumps(alpine_apk))
+    mismatched_apk_ecosystem["artifacts"][0]["package_ecosystem"] = "android"
+    expect_invalid(manifest_schema, mismatched_apk_ecosystem, "Alpine APK with Android ecosystem")
+
+    pwa_as_package = json.loads(json.dumps(manifest))
+    pwa_as_package["artifacts"][0]["artifact_kind"] = "web-app"
+    pwa_as_package["artifacts"][0]["package_format"] = "appimage"
+    expect_invalid(manifest_schema, pwa_as_package, "PWA mislabeled as native package")
+
     environment = load_json(CONTRACTS / "examples/environment-dependencies.json")
     bad_digest = json.loads(json.dumps(environment))
     bad_digest["dependencies"][0]["manifest_sha256"] = "not-a-digest"
     expect_invalid(environment_schema, bad_digest, "mutable/unverified package reference")
 
-    print("BDFS package/environment contract validation passed (3 fixtures, 4 negative cases).")
+    print("BDFS package/environment contract validation passed (3 fixtures, APK ecosystem and PWA classification cases, 9 negative cases).")
     return 0
 
 
