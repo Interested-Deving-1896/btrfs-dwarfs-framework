@@ -14,6 +14,7 @@ on:
       repo_filter:
         description: "Repo name substring filter (blank = all)"
         required: false
+        type: string
         default: ""
       dry_run:
         description: "Dry run — detect PRs without opening upstream PRs"
@@ -23,6 +24,7 @@ on:
       mirror_orgs:
         description: "Space-separated mirror orgs to scan (blank = both OSP and OOC)"
         required: false
+        type: string
         default: ""
 
 permissions:
