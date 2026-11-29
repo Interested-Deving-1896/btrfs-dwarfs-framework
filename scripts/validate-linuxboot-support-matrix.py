@@ -42,8 +42,19 @@ def validate(document: dict[str, Any], schema: dict[str, Any]) -> list[str]:
             errors.append("verified activation requires a non-placeholder immutable firmware source revision")
         if not re.fullmatch(r"[0-9a-f]{64}", digest) or set(digest) == {"0"}:
             errors.append("verified activation requires a non-placeholder firmware SHA-256")
-        if not document.get("production_kernel_manifest"):
-            errors.append("verified activation requires the BDFS production-kernel manifest reference")
+        kernel_manifest = document.get("production_kernel_manifest") or {}
+        kernel_revision = kernel_manifest.get("source_revision", "")
+        kernel_digest = kernel_manifest.get("sha256", "")
+        if kernel_manifest.get("activation_state") != "verified":
+            errors.append("verified activation requires a verified BDFS production-kernel manifest")
+        if not re.fullmatch(r"[0-9a-f]{40,64}", kernel_revision) or set(kernel_revision) == {"0"}:
+            errors.append("verified activation requires a non-placeholder production-kernel manifest revision")
+        if not re.fullmatch(r"[0-9a-f]{64}", kernel_digest) or set(kernel_digest) == {"0"}:
+            errors.append("verified activation requires a non-placeholder production-kernel manifest SHA-256")
+        if not firmware.get("provenance_uri") or ".invalid/" in firmware.get("provenance_uri", ""):
+            errors.append("verified activation requires a real LinuxBoot firmware provenance URI")
+        if "placeholder" in firmware.get("artifact_id", "").lower() or "unpinned" in firmware.get("artifact_id", "").lower():
+            errors.append("verified activation cannot use a placeholder LinuxBoot artifact ID")
         linuxboot_rows = [
             row for row in matrix
             if row.get("handoff") in {"linuxboot-uefi-dxe", "linuxboot-coreboot-payload"}
