@@ -119,7 +119,7 @@ def compare(expected: dict[str, Any], actual: dict[str, Any], plan_id: str | Non
             add("replace_entry", path, before=old, after=new, destructive=True,
                 review_required="special" in (new["type"], old["type"]))
             continue
-        if new["type"] == "file" and new["sha256"] != old["sha256"]:
+        if new["type"] == "file" and (new["sha256"] != old["sha256"] or new["size"] != old["size"]):
             add("replace_file_content", path,
                 before={"sha256": old["sha256"], "size": old["size"]},
                 after={"sha256": new["sha256"], "size": new["size"]},
