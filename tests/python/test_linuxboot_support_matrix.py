@@ -34,6 +34,9 @@ class LinuxBootSupportMatrixTests(unittest.TestCase):
         self.assertTrue(any("placeholder immutable firmware source revision" in e for e in errors))
         self.assertTrue(any("non-placeholder firmware SHA-256" in e for e in errors))
         self.assertTrue(any("emulator/hardware-tested" in e for e in errors))
+        self.assertTrue(any("verified BDFS production-kernel manifest" in e for e in errors))
+        self.assertTrue(any("production-kernel manifest revision" in e for e in errors))
+        self.assertTrue(any("firmware provenance URI" in e for e in errors))
 
     def test_hardware_test_claim_requires_explicit_board_evidence(self):
         candidate = copy.deepcopy(FIXTURE)
