@@ -63,10 +63,22 @@ BDFS_GPG_KEYRING="/etc/bdfs/trusted.gpg"
 BDFS_REQUIRE_GPG=0        # set to 1 to make GPG mandatory
 
 if [[ -f "$CONF" ]]; then
-    # shellcheck disable=SC1090
-    source <(grep -E '^(image_path|update_url|update_checksum|snapshot_on_update|max_snapshots|gpg_keyring|require_gpg)' \
-             "$CONF" | sed 's/^/BDFS_/' | tr '[:lower:]' '[:upper:]' | \
-             sed 's/ *= */=/')
+    # Parse only the allowlisted keys.  Normalize the key, not the value:
+    # paths and URL paths are case-sensitive, and config is data, not shell.
+    while IFS='=' read -r key value; do
+        key="${key//[[:space:]]/}"
+        value="${value#"${value%%[![:space:]]*}"}"
+        value="${value%"${value##*[![:space:]]}"}"
+        case "$key" in
+            image_path)       BDFS_IMAGE_PATH="$value" ;;
+            update_url)       BDFS_UPDATE_URL="$value" ;;
+            update_checksum)  BDFS_UPDATE_CHECKSUM="$value" ;;
+            snapshot_on_update) BDFS_SNAPSHOT_ON_UPDATE="$value" ;;
+            max_snapshots)    BDFS_MAX_SNAPSHOTS="$value" ;;
+            gpg_keyring)      BDFS_GPG_KEYRING="$value" ;;
+            require_gpg)      BDFS_REQUIRE_GPG="$value" ;;
+        esac
+    done < <(grep -E '^[[:space:]]*(image_path|update_url|update_checksum|snapshot_on_update|max_snapshots|gpg_keyring|require_gpg)[[:space:]]*=' "$CONF")
 fi
 
 # ── Parse arguments ───────────────────────────────────────────────────────
