@@ -108,14 +108,15 @@ install-post:
 # Submodules must be initialised first (make submodule-init).
 
 GO_MIN_VERSION := 1.25.0
-GO_VERSION := $(shell $(GO) version 2>/dev/null | sed -nE 's/^go version go([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+GO_VERSION := $(shell $(GO) version 2>/dev/null | sed -nE 's/^go version go([0-9]+\\.[0-9]+\\.[0-9]+).*/\\1/p')
+GO_VERSION_LOWEST := $(shell printf '%s\\n' '$(GO_MIN_VERSION)' '$(GO_VERSION)' | sort -V | head -n1)
 
 check-go:
 	@if [ -z "$(GO_VERSION)" ]; then \
 	    echo "ERROR: Go >= $(GO_MIN_VERSION) is required by the pinned gitlab-enhanced go.mod."; \
 	    exit 1; \
 	fi
-	@if [ "$(printf '%s\n' "$(GO_MIN_VERSION)" "$(GO_VERSION)" | sort -V | head -n1)" != "$(GO_MIN_VERSION)" ]; then \
+	@if [ "$(GO_VERSION_LOWEST)" != "$(GO_MIN_VERSION)" ]; then \
 	    echo "ERROR: Go $(GO_VERSION) is too old; Go >= $(GO_MIN_VERSION) is required."; \
 	    exit 1; \
 	fi
