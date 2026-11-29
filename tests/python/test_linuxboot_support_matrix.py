@@ -66,11 +66,11 @@ class LinuxBootSupportMatrixTests(unittest.TestCase):
         errors = MODULE.validate(candidate, SCHEMA)
         self.assertTrue(any("firmware artifact target must be represented" in e for e in errors))
 
-    def test_provenance_uri_must_have_valid_uri_format(self):
+    def test_provenance_uri_must_be_absolute_https(self):
         candidate = copy.deepcopy(FIXTURE)
         candidate["firmware_artifact"]["provenance_uri"] = "not a uri"
         errors = MODULE.validate(candidate, SCHEMA)
-        self.assertTrue(any("is not a 'uri'" in e for e in errors))
+        self.assertTrue(any("must be an absolute HTTPS URI" in e for e in errors))
 
     def test_firmware_mutation_and_permission_bypass_are_forbidden_by_schema(self):
         candidate = copy.deepcopy(FIXTURE)
