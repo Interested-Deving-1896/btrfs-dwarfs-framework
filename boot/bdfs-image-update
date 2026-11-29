@@ -318,14 +318,29 @@ fi
 
 log "Rotating images..."
 
-# Remove old .prev if it exists
+# Remove the older rollback image before preserving the current active image.
 [[ -f "$PREV_IMAGE" ]] && rm -f "$PREV_IMAGE"
 
-# current → .prev  (atomic rename)
-[[ -f "$CURRENT_IMAGE" ]] && mv "$CURRENT_IMAGE" "$PREV_IMAGE"
+PREVIOUS_IMAGE_MOVED=0
+if [[ -f "$CURRENT_IMAGE" ]]; then
+    if ! mv -- "$CURRENT_IMAGE" "$PREV_IMAGE"; then
+        die "failed to move current image to rollback path $PREV_IMAGE"
+    fi
+    PREVIOUS_IMAGE_MOVED=1
+fi
 
-# new → current  (atomic rename — this is the commit point)
-mv "$NEW_IMAGE" "$CURRENT_IMAGE"
+# The new image becomes active only after this rename succeeds.  If it fails,
+# restore the previous active image before returning an error.
+if ! mv -- "$NEW_IMAGE" "$CURRENT_IMAGE"; then
+    if [[ "$PREVIOUS_IMAGE_MOVED" -eq 1 && -f "$PREV_IMAGE" ]]; then
+        if mv -- "$PREV_IMAGE" "$CURRENT_IMAGE"; then
+            die "failed to install new image; previous active image restored"
+        else
+            die "failed to install new image and failed to restore previous active image; recovery image remains at $PREV_IMAGE"
+        fi
+    fi
+    die "failed to install new image at $CURRENT_IMAGE"
+fi
 
 log "Image rotated: $(basename "$CURRENT_IMAGE") is now active"
 log "Previous image retained at: $(basename "$PREV_IMAGE")"
