@@ -17,6 +17,8 @@ BTRFS_ROOT="${TMP_ROOT}/btrfs"
 CONF="${TMP_ROOT}/boot.conf"
 IMAGE="${TMP_ROOT}/candidate.dwarfs"
 OUTPUT="${TMP_ROOT}/updater.log"
+GPG_LOG="${TMP_ROOT}/gpg-arguments.log"
+KEYRING="${TMP_ROOT}/Trusted-Keys.GPG"
 
 mkdir -p "${STUB_BIN}" "${BTRFS_ROOT}/images"
 printf 'test image bytes\n' > "${IMAGE}"
@@ -30,7 +32,12 @@ cat > "${STUB_BIN}/dwarfsck" <<'SH'
 #!/bin/sh
 exit 0
 SH
-chmod +x "${STUB_BIN}/logger" "${STUB_BIN}/dwarfsck"
+cat > "${STUB_BIN}/gpg" <<'SH'
+#!/bin/sh
+printf '%s\n' "$@" > "$BDFS_TEST_GPG_LOG"
+exit 0
+SH
+chmod +x "${STUB_BIN}/logger" "${STUB_BIN}/dwarfsck" "${STUB_BIN}/gpg"
 
 run_updater() {
     env \
@@ -38,6 +45,7 @@ run_updater() {
         BDFS_CONF="${CONF}" \
         BDFS_BTRFS_PART="${BTRFS_ROOT}" \
         BDFS_REBOOT_FLAG="${TMP_ROOT}/reboot-required" \
+        BDFS_TEST_GPG_LOG="${GPG_LOG}" \
         "${UPDATER}" "$@"
 }
 
@@ -82,4 +90,26 @@ grep -Fq -- "Dry run: image verified" "${OUTPUT}" \
     || fail "optional-GPG dry run did not complete"
 echo "PASS: --no-gpg remains available when require_gpg=0"
 
-echo "3/3 boot-image signature policy tests passed"
+
+# Case 4: case-sensitive config values must be preserved, including keyring paths.
+touch "${KEYRING}"
+cat > "${CONF}" <<CONF
+image_path = /images/system.dwarfs
+gpg_keyring = ${KEYRING}
+require_gpg = 1
+CONF
+NEW_IMAGE="${BTRFS_ROOT}/images/system.new.dwarfs"
+NEW_SHA256="${NEW_IMAGE}.sha256"
+NEW_SIG="${NEW_IMAGE}.sig"
+IMAGE_HASH="$(sha256sum "${IMAGE}" | awk '{print $1}')"
+printf '%s  system.new.dwarfs\n' "${IMAGE_HASH}" > "${NEW_SHA256}"
+: > "${NEW_SIG}"
+run_updater --image "${IMAGE}" --dry-run >"${OUTPUT}" 2>&1 \
+    || { cat "${OUTPUT}" >&2; fail "valid signed-image dry run failed"; }
+grep -Fq -- "${KEYRING}" "${GPG_LOG}" \
+    || fail "case-sensitive GPG keyring path was not preserved"
+grep -Fq -- "would rotate to ${BTRFS_ROOT}/images/system.dwarfs" "${OUTPUT}" \
+    || fail "case-sensitive image_path value was not preserved"
+echo "PASS: boot.conf preserves case-sensitive paths and keyring values"
+
+echo "4/4 boot-image signature policy tests passed"
