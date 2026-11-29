@@ -69,3 +69,24 @@ GitHub-Store currently discovers public GitHub release assets with platform-spec
 ## Validation
 
 The schemas and examples are intended for JSON Schema Draft 2020-12 validators. Validate them in CI and keep the fixtures synthetic. Do not run privileged Btrfs/FUSE operations or build third-party source as part of schema validation.
+
+
+## Full BDFS versus reduced FUSE runtime
+
+The package manifest must not conflate a full BDFS distribution with a reduced userspace/FUSE runtime or a downloadable filesystem image.
+
+The current full framework combines a Linux kernel module and BDFS blend VFS interface, Btrfs subvolume/snapshot operations, the userspace daemon and CLI, DwarFS FUSE mounting, and optional fuse-overlayfs. These are distinct capabilities and dependencies.
+
+Use one explicit distribution profile for each output:
+
+| Profile | Meaning | Explicit exclusions |
+|---|---|---|
+| full-linux | Complete BDFS userspace plus supported kernel-module/Btrfs integration for a qualified Linux kernel/distribution | Unsupported kernel/ABI combinations |
+| userspace-fuse | Reduced userspace tools and DwarFS FUSE access where host FUSE APIs permit | Btrfs snapshots/subvolumes, BDFS blend kernel filesystem, kernel ioctls/netlink |
+| artifact-only | Verified DwarFS/rootfs/workspace/source artifact for download/import | No promise of local mount, install or execution |
+
+Native package formats describe the installer/container used to deliver a build; they do not define BDFS feature parity. DEB/RPM may be candidates for full Linux packaging after kernel/module qualification. AppImage may carry userspace but must not claim kernel-module installation. Android APK, Windows EXE/MSI and macOS DMG/PKG require separate platform-specific ports or reduced variants and must be reported experimental/unsupported until their host filesystem, privilege, ABI, installer and runtime constraints are tested.
+
+The manifest should record distribution profile, feature set, omitted features, privilege model, kernel-module requirements/ABI, filesystem capabilities, target OS/distribution/release, architecture/ABI/libc/runtime, native package backend, artifact digest and independent build/install/mount/runtime/hardware evidence.
+
+A DwarFS image (.dwarfs) remains a BDFS filesystem artifact, not an APK/EXE/MSI/DMG/PKG/DEB/RPM/AppImage installer. A FUSE-capable reduced runtime may mount that image only where the host FUSE API and privileges permit; it does not recreate the full BDFS framework.
