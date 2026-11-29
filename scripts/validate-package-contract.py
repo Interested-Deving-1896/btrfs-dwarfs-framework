@@ -94,13 +94,13 @@ def main() -> int:
 
     manifest = load_json(CONTRACTS / "examples/hello-world.package-manifest.json")
     alpine_apk = json.loads(json.dumps(manifest))
-    alpine_apk["artifacts"][0]["package_format"] = "alpine-apk"
+    alpine_apk["package"]["ecosystem"] = "alpine"\n    alpine_apk["artifacts"][0]["package_format"] = "alpine-apk"
     alpine_apk["artifacts"][0]["package_ecosystem"] = "alpine"
     if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(alpine_apk):
         raise AssertionError("valid Alpine APK package manifest was rejected")
 
     android_apk = json.loads(json.dumps(manifest))
-    android_apk["artifacts"][0]["package_format"] = "android-apk"
+    android_apk["package"]["ecosystem"] = "android"\n    android_apk["artifacts"][0]["package_format"] = "android-apk"
     android_apk["artifacts"][0]["package_ecosystem"] = "android"
     if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(android_apk):
         raise AssertionError("valid Android APK package manifest was rejected")
@@ -113,10 +113,17 @@ def main() -> int:
     mismatched_apk_ecosystem["artifacts"][0]["package_ecosystem"] = "android"
     expect_invalid(manifest_schema, mismatched_apk_ecosystem, "Alpine APK with Android ecosystem")
 
+    pwa_artifact = json.loads(json.dumps(manifest))
+    pwa_artifact["artifacts"][0]["artifact_kind"] = "web-app"
+    pwa_artifact["artifacts"][0]["format"] = "web-app"
+    pwa_artifact["artifacts"][0]["media_type"] = "application/zip"
+    if not Draft202012Validator(manifest_schema, format_checker=FormatChecker()).is_valid(pwa_artifact):
+        raise AssertionError("valid PWA web-app artifact was rejected")
+
     pwa_as_package = json.loads(json.dumps(manifest))
     pwa_as_package["artifacts"][0]["artifact_kind"] = "web-app"
-    pwa_as_package["artifacts"][0]["package_format"] = "appimage"
-    expect_invalid(manifest_schema, pwa_as_package, "PWA mislabeled as native package")
+    pwa_as_package["artifacts"][0]["format"] = "deb"
+    expect_invalid(manifest_schema, pwa_as_package, "PWA mislabeled as native package format")
 
     environment = load_json(CONTRACTS / "examples/environment-dependencies.json")
     bad_digest = json.loads(json.dumps(environment))
