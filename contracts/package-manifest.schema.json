@@ -309,6 +309,15 @@
               ]
             },
             "then": {
+              "properties": {
+                "format": {
+                  "enum": [
+                    "web-app",
+                    "pwa-assets",
+                    "static-web-assets"
+                  ]
+                }
+              },
               "not": {
                 "required": [
                   "package_format"
@@ -470,5 +479,71 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "artifacts": {
+            "contains": {
+              "properties": {
+                "package_format": {
+                  "const": "alpine-apk"
+                }
+              },
+              "required": [
+                "package_format"
+              ]
+            }
+          }
+        },
+        "required": [
+          "artifacts"
+        ]
+      },
+      "then": {
+        "properties": {
+          "package": {
+            "properties": {
+              "ecosystem": {
+                "const": "alpine"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "artifacts": {
+            "contains": {
+              "properties": {
+                "package_format": {
+                  "const": "android-apk"
+                }
+              },
+              "required": [
+                "package_format"
+              ]
+            }
+          }
+        },
+        "required": [
+          "artifacts"
+        ]
+      },
+      "then": {
+        "properties": {
+          "package": {
+            "properties": {
+              "ecosystem": {
+                "const": "android"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
