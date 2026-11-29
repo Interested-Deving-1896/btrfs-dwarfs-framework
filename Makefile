@@ -108,8 +108,8 @@ install-post:
 # Submodules must be initialised first (make submodule-init).
 
 GO_MIN_VERSION := 1.25.0
-GO_VERSION := $(shell $(GO) version 2>/dev/null | sed -nE 's/^go version go([0-9]+\\.[0-9]+\\.[0-9]+).*/\\1/p')
-GO_VERSION_LOWEST := $(shell printf '%s\\n' '$(GO_MIN_VERSION)' '$(GO_VERSION)' | sort -V | head -n1)
+GO_VERSION := $(shell $(GO) version 2>/dev/null | sed -nE 's/^go version go([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+GO_VERSION_LOWEST := $(shell printf '%s\n' '$(GO_MIN_VERSION)' '$(GO_VERSION)' | sort -V | head -n1)
 
 check-go:
 	@if [ -z "$(GO_VERSION)" ]; then \
