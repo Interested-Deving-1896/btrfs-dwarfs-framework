@@ -191,79 +191,79 @@ if(BUILD_GITLAB_ENHANCED)
     endif()
 
     set(GLE_DIR "${CMAKE_SOURCE_DIR}/../integrations/gitlab-enhanced")
-        set(BFG_DIR "${CMAKE_SOURCE_DIR}/../integrations/btr-fs-git")
-        set(GLE_BUILD_DIR "${CMAKE_BINARY_DIR}/gitlab-enhanced")
+    set(BFG_DIR "${CMAKE_SOURCE_DIR}/../integrations/btr-fs-git")
+    set(GLE_BUILD_DIR "${CMAKE_BINARY_DIR}/gitlab-enhanced")
 
-        # Ensure submodule is initialised
-        if(NOT EXISTS "${GLE_DIR}/go.mod")
-            message(STATUS "Initialising integrations/gitlab-enhanced submodule...")
-            execute_process(
-                COMMAND git submodule update --init --recursive
-                        integrations/gitlab-enhanced
-                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/.."
-                RESULT_VARIABLE _sub_result
-            )
-            if(NOT _sub_result EQUAL 0)
-                message(WARNING "git submodule update failed for gitlab-enhanced")
-            endif()
+    # Ensure submodule is initialised
+    if(NOT EXISTS "${GLE_DIR}/go.mod")
+        message(STATUS "Initialising integrations/gitlab-enhanced submodule...")
+        execute_process(
+            COMMAND git submodule update --init --recursive
+                    integrations/gitlab-enhanced
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/.."
+            RESULT_VARIABLE _sub_result
+        )
+        if(NOT _sub_result EQUAL 0)
+            message(WARNING "git submodule update failed for gitlab-enhanced")
         endif()
+    endif()
 
-        # Custom target: build gitlab-enhanced CLI
-        add_custom_target(gitlab-enhanced-cli ALL
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${GLE_BUILD_DIR}"
-            COMMAND ${GO_EXECUTABLE} build
-                    -ldflags "-s -w"
-                    -o "${GLE_BUILD_DIR}/gitlab-enhanced"
-                    ./cmd/gitlab-enhanced/
-            WORKING_DIRECTORY "${GLE_DIR}"
-            COMMENT "Building gitlab-enhanced CLI"
-            VERBATIM
-        )
+    # Custom target: build gitlab-enhanced CLI
+    add_custom_target(gitlab-enhanced-cli ALL
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${GLE_BUILD_DIR}"
+        COMMAND ${GO_EXECUTABLE} build
+                -ldflags "-s -w"
+                -o "${GLE_BUILD_DIR}/gitlab-enhanced"
+                ./cmd/gitlab-enhanced/
+        WORKING_DIRECTORY "${GLE_DIR}"
+        COMMENT "Building gitlab-enhanced CLI"
+        VERBATIM
+    )
 
-        # Custom target: build bdfs-pin-helper from the gitlab-enhanced root module.
-        # No separate go.mod — it is part of the gitlab-enhanced module and imports
-        # dwarfspin directly by module path with no replace directive.
-        add_custom_target(bdfs-pin-helper ALL
-            COMMAND ${GO_EXECUTABLE} build
-                    -ldflags "-s -w"
-                    -o "${GLE_BUILD_DIR}/bdfs-pin-helper"
-                    ./tools/bdfs-pin-helper/
-            WORKING_DIRECTORY "${GLE_DIR}"
-            COMMENT "Building bdfs-pin-helper from gitlab-enhanced root module"
-            VERBATIM
-        )
+    # Custom target: build bdfs-pin-helper from the gitlab-enhanced root module.
+    # No separate go.mod — it is part of the gitlab-enhanced module and imports
+    # dwarfspin directly by module path with no replace directive.
+    add_custom_target(bdfs-pin-helper ALL
+        COMMAND ${GO_EXECUTABLE} build
+                -ldflags "-s -w"
+                -o "${GLE_BUILD_DIR}/bdfs-pin-helper"
+                ./tools/bdfs-pin-helper/
+        WORKING_DIRECTORY "${GLE_DIR}"
+        COMMENT "Building bdfs-pin-helper from gitlab-enhanced root module"
+        VERBATIM
+    )
 
-        # Install both binaries
-        install(PROGRAMS
-            "${GLE_BUILD_DIR}/gitlab-enhanced"
-            "${GLE_BUILD_DIR}/bdfs-pin-helper"
-            DESTINATION bin
-        )
+    # Install both binaries
+    install(PROGRAMS
+        "${GLE_BUILD_DIR}/gitlab-enhanced"
+        "${GLE_BUILD_DIR}/bdfs-pin-helper"
+        DESTINATION bin
+    )
 
-        # Install Incus runner executor scripts
-        install(PROGRAMS
-            "${GLE_DIR}/runtime/incus/runner/config.sh"
-            "${GLE_DIR}/runtime/incus/runner/prepare.sh"
-            "${GLE_DIR}/runtime/incus/runner/run.sh"
-            "${GLE_DIR}/runtime/incus/runner/cleanup.sh"
-            DESTINATION lib/gitlab-runner-incus
-        )
+    # Install Incus runner executor scripts
+    install(PROGRAMS
+        "${GLE_DIR}/runtime/incus/runner/config.sh"
+        "${GLE_DIR}/runtime/incus/runner/prepare.sh"
+        "${GLE_DIR}/runtime/incus/runner/run.sh"
+        "${GLE_DIR}/runtime/incus/runner/cleanup.sh"
+        DESTINATION lib/gitlab-runner-incus
+    )
 
-        # Install Incus profiles
-        install(FILES
-            "${GLE_DIR}/runtime/incus/profiles/gitlab-runner.yaml"
-            "${GLE_DIR}/runtime/incus/profiles/workspace-default.yaml"
-            DESTINATION share/gitlab-enhanced/profiles
-            OPTIONAL
-        )
+    # Install Incus profiles
+    install(FILES
+        "${GLE_DIR}/runtime/incus/profiles/gitlab-runner.yaml"
+        "${GLE_DIR}/runtime/incus/profiles/workspace-default.yaml"
+        DESTINATION share/gitlab-enhanced/profiles
+        OPTIONAL
+    )
 
-        # Install gitlab-enhanced default config
-        install(FILES
-            "${GLE_DIR}/config/defaults.yaml"
-            DESTINATION etc/gitlab-enhanced
-            RENAME defaults.yaml
-            OPTIONAL
-        )
+    # Install gitlab-enhanced default config
+    install(FILES
+        "${GLE_DIR}/config/defaults.yaml"
+        DESTINATION etc/gitlab-enhanced
+        RENAME defaults.yaml
+        OPTIONAL
+    )
 
     message(STATUS "gitlab-enhanced integration: enabled (go=${GO_EXECUTABLE})")
 endif()
