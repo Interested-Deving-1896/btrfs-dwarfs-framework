@@ -95,3 +95,28 @@ This first pass is **not** a complete Phase 0 reference graph, does not certify 
 ## Remaining Phase 0 gaps
 
 This is still a partial map, not an exhaustive consumer graph. Remaining work includes: exact Go module/build roots and package callers; complete `cmd/`, `fsa-api/`, `services/`, `ci/`, `scripts/`, `tools/`, `vendor/`, `schemas/`, `profiles/`, `examples/` and workflow references; all gitlink consumers and pins; root and nested package lockfiles/publish contexts; CLI/API public contracts; and external references to paths. Do not move or consolidate source paths until these gaps are closed and the proposed migration has compatibility tests.
+
+
+## Integration gitlink pin inventory
+
+The following exact gitlink object IDs were read from the recursive Git tree for `main` at commit `ee282efd80040cd3e6165673178e1403432ff56d` (tree `9e6cff9fb9314e8190790bac6647841d43c1c282`). These are the commits pinned by this BDFS tree snapshot, not assertions that they are current upstream heads or compatible with one another.
+
+| Submodule path | Pinned commit |
+|---|---|
+| `integrations/ashos` | `e408cedc5bec4fd3a5f52fb9ddf3296030415d14` |
+| `integrations/bootc-upstream` | `e0975251e7605771767482336a1840cd32f87ee1` |
+| `integrations/btr-fs-git` | `3f7f04efb175fbbe214f3b33a0ecca5af953fd9e` |
+| `integrations/btrfs-assistant` | `1740a8c7212ed26ac34dce4331d6eace6aeafa4a` |
+| `integrations/devcontainers-action` | `c40c27d8968de19aa7799e0b5d11d1b19621784b` |
+| `integrations/devcontainers-ci` | `ec57048782339b3ffd4cd60975884e5a8a4795c9` |
+| `integrations/devcontainers-cli` | `65f98a518a1f62355a08e6f38e9d6bfb9a0d8ac9` |
+| `integrations/devcontainers-features` | `8bd6ad7cbd5095dea611ef4bb901bb05d494917e` |
+| `integrations/devcontainers-images` | `31b61b521d55926d62c748b659f24ae71774c0e3` |
+| `integrations/devcontainers-spec` | `c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421` |
+| `integrations/devcontainers-templates` | `b364506648ae0ca14b8fe1a2ca3508f995acb101` |
+| `integrations/frzr-meta-root` | `bf029f42606b53c7479515a78b707767b49bd01e` |
+| `integrations/gitlab-enhanced` | `b61a6a0af21554fd138401e2ab21538248eaf0da` |
+| `integrations/incus-os-upstream` | `386dfed0f333f9a6f500a9fe5d27679bca09825d` |
+| `integrations/ostree-upstream` | `1d2b902b5513287355ad3322cb4027b67bb71b88` |
+
+This closes the inventory of parent-repository gitlink object IDs for this snapshot. It does not close upstream freshness, license/security review, compatibility testing, transitive submodule enumeration, or consumer mapping for every integration. Those require inspecting each referenced repository at its pinned commit and comparing it with the appropriate upstream release/branch policy. Do not update pins as part of the inventory exercise.
