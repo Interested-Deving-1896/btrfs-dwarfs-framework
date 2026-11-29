@@ -160,7 +160,10 @@ def compare(expected: dict[str, Any], actual: dict[str, Any], plan_id: str | Non
     payload: dict[str, Any] = {
         "schema_version": "1.0",
         "plan_id": plan_id or "bdfs-plan-" + hashlib.sha256(
-            (expected["manifest_id"] + "\0" + actual["manifest_id"]).encode("utf-8")
+            (json.dumps({key: value for key, value in expected.items() if key != "_entries_by_path"},
+                        sort_keys=True, separators=(",", ":")) + "\0" +
+             json.dumps({key: value for key, value in actual.items() if key != "_entries_by_path"},
+                        sort_keys=True, separators=(",", ":"))).encode("utf-8")
         ).hexdigest()[:16],
         "root_kind": expected["root_kind"],
         "profile_id": expected_profile or actual_profile,
