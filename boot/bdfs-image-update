@@ -14,8 +14,9 @@
 #   7. Creates a BTRFS snapshot of the images subvolume for rollback.
 #   8. Writes /run/bdfs/reboot-required if the image changed.
 #
-# A reboot is required to activate a new image.  The update itself is
-# atomic: the rename(2) of the new image into place is the commit point.
+# A reboot is required to activate a new image.  Rotation uses multiple
+# renames; if promoting the staged image fails, the previous active image is
+# restored before the updater exits.
 #
 # Signature verification:
 #   The update server is expected to publish three files per image:
