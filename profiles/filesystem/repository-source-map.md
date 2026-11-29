@@ -120,3 +120,23 @@ The following exact gitlink object IDs were read from the recursive Git tree for
 | `integrations/ostree-upstream` | `1d2b902b5513287355ad3322cb4027b67bb71b88` |
 
 This closes the inventory of parent-repository gitlink object IDs for this snapshot. It does not close upstream freshness, license/security review, compatibility testing, transitive submodule enumeration, or consumer mapping for every integration. Those require inspecting each referenced repository at its pinned commit and comparing it with the appropriate upstream release/branch policy. Do not update pins as part of the inventory exercise.
+
+
+## GitHub-hosted upstream freshness comparison
+
+Compared each GitHub-hosted submodule's pinned gitlink from the audited BDFS tree with that upstream repository's current default branch (`main`) using GitHub's commit comparison endpoint. Snapshot date: 2026-11-29. `ahead` means upstream `main` contains commits after the BDFS pin while the pin is an ancestor; it does not mean the new commits are safe or compatible to adopt.
+
+| Submodule | Pinned commit | Upstream default branch head | Upstream commits ahead | Comparison |
+|---|---|---|---:|---|
+| `devcontainers/spec` | `c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421` | `c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421` | 0 | identical |
+| `devcontainers/features` | `8bd6ad7cbd5095dea611ef4bb901bb05d494917e` | `7f9695a36abd1aee2df3d2d70f4b50496a259db7` | 52 | upstream ahead |
+| `devcontainers/cli` | `65f98a518a1f62355a08e6f38e9d6bfb9a0d8ac9` | `0d38c68a2132655de219062ec7859fbef94ff255` | 62 | upstream ahead |
+| `devcontainers/templates` | `b364506648ae0ca14b8fe1a2ca3508f995acb101` | `21724ab04e0d7c580070c693f707105e33fc246c` | 15 | upstream ahead |
+| `devcontainers/images` | `31b61b521d55926d62c748b659f24ae71774c0e3` | `ee2bb7abb3ec6772d0289eca8dcaaa6762a23f8c` | 71 | upstream ahead |
+| `devcontainers/action` | `c40c27d8968de19aa7799e0b5d11d1b19621784b` | `9dfe5133d3b03e78807c84f0702fe536c1b67f1e` | 2 | upstream ahead |
+| `devcontainers/ci` | `ec57048782339b3ffd4cd60975884e5a8a4795c9` | `00115d9fb3fc4a15dc9b460cce0af467b77dbe21` | 49 | upstream ahead |
+| `ostreedev/ostree` | `1d2b902b5513287355ad3322cb4027b67bb71b88` | `3d72f1d42bc5adef01b63d37f7bb29cc7a292599` | 213 | upstream ahead |
+| `bootc-dev/bootc` | `e0975251e7605771767482336a1840cd32f87ee1` | `f6f639e20594e3e4642dc760992fd58e1c78ecaf` | 466 | upstream ahead |
+| `lxc/incus-os` | `386dfed0f333f9a6f500a9fe5d27679bca09825d` | `9b650146373bb869b6a7afbd9ab7c1c9ab29b2c9` | 1,155 | upstream ahead |
+
+Result: one of ten GitHub-hosted pins matches upstream `main`; nine are behind their upstream default branches by the counts shown. This comparison does not cover the five GitLab-hosted integrations (`ashos`, `btr-fs-git`, `btrfs-assistant`, `frzr-meta-root`, `gitlab-enhanced`). It also does not evaluate tags, release branches, security advisories, API/ABI changes, transitive dependencies or BDFS compatibility. Therefore **no submodule pins were updated**. Each candidate requires an integration-specific compatibility/build/test review and an intentional pin-update PR.
