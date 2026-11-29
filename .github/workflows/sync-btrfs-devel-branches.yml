@@ -8,6 +8,7 @@ on:
       branches:
         description: "Space-separated branch names to sync (leave blank for all)"
         required: false
+        type: string
         default: ""
       dry_run:
         description: "Dry run — print actions without making API calls"
@@ -17,10 +18,12 @@ on:
       source_repo:
         description: "Source repo (owner/repo)"
         required: false
+        type: string
         default: "kdave/btrfs-devel"
       target_repo:
         description: "Target repo (owner/repo)"
         required: false
+        type: string
         default: "Interested-Deving-1896/linux-merge"
 
 permissions:

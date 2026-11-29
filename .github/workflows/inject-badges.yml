@@ -33,6 +33,7 @@ on:
       repo_filter:
         description: "Repo name substring filter (blank = all)"
         required: false
+        type: string
         default: ""
       dry_run:
         description: "Dry run — print actions without committing"
@@ -42,6 +43,7 @@ on:
       orgs:
         description: "GitHub orgs to process (space-separated, blank = all three)"
         required: false
+        type: string
         default: ""
       skip_gitlab:
         description: "Skip the GitLab pass"

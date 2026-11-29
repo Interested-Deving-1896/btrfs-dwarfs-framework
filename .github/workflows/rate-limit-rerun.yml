@@ -23,7 +23,7 @@ on:
       dry_run:
         description: "Scan and report without re-triggering"
         required: false
-        default: "false"
+        default: false
         type: boolean
       reset_buffer_sec:
         description: "Extra seconds to wait after reset epoch before re-triggering"
