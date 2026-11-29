@@ -19,6 +19,7 @@ on:
       repo_filter:
         description: "Repo name substring filter (blank = all OSP-bound repos)"
         required: false
+        type: string
         default: ""
       dry_run:
         description: "Detect new workflows without opening PRs"
