@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "debian-12-amd64-minimal",
+  "description": "Initial Debian 12 amd64 minimal RootFS hierarchy policy fixture.",
+  "target": {
+    "distribution": "debian",
+    "release": "12",
+    "architecture": "amd64",
+    "deployment": "minimal",
+    "init_system": "systemd",
+    "usr_merge": true
+  },
+  "path_policies": [
+    { "path": "/etc", "owner": "distribution", "state": "mutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "must-not-cross" },
+    { "path": "/usr", "owner": "distribution", "state": "immutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "may-cross" },
+    { "path": "/var", "owner": "distribution", "state": "mutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "may-cross" },
+    { "path": "/run", "owner": "runtime", "state": "volatile", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "same-filesystem" },
+    { "path": "/boot", "owner": "distribution", "state": "mutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "may-cross" },
+    { "path": "/home", "owner": "administrator", "state": "mutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "may-cross" },
+    { "path": "/opt", "owner": "shared", "state": "mutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "may-cross" },
+    { "path": "/srv", "owner": "administrator", "state": "mutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "may-cross" },
+    { "path": "/tmp", "owner": "runtime", "state": "volatile", "mode": "1777", "symlink_policy": "within-root", "mount_boundary": "same-filesystem" },
+    { "path": "/usr/local", "owner": "administrator", "state": "mutable", "mode": "0755", "symlink_policy": "within-root", "mount_boundary": "may-cross" }
+  ]
+}
