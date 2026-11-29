@@ -46,6 +46,7 @@ run_updater() {
         BDFS_BTRFS_PART="${BTRFS_ROOT}" \
         BDFS_REBOOT_FLAG="${TMP_ROOT}/reboot-required" \
         BDFS_TEST_GPG_LOG="${GPG_LOG}" \
+        BDFS_TEST_MV_COUNT="${TMP_ROOT}/mv-count" \
         "${UPDATER}" "$@"
 }
 
@@ -112,4 +113,44 @@ grep -Fq -- "would rotate to ${BTRFS_ROOT}/images/system.dwarfs" "${OUTPUT}" \
     || fail "case-sensitive image_path value was not preserved"
 echo "PASS: boot.conf preserves case-sensitive paths and keyring values"
 
-echo "4/4 boot-image signature policy tests passed"
+# Case 5: restore the previous active image if installing the new image fails.
+cat > "${CONF}" <<'CONF'
+image_path = /images/system.dwarfs
+snapshot_on_update = 0
+require_gpg = 0
+CONF
+CURRENT_IMAGE="${BTRFS_ROOT}/images/system.dwarfs"
+PREV_IMAGE="${BTRFS_ROOT}/images/system.prev.dwarfs"
+NEW_IMAGE="${BTRFS_ROOT}/images/system.new.dwarfs"
+printf 'old active image\n' > "${CURRENT_IMAGE}"
+rm -f "${PREV_IMAGE}" "${NEW_IMAGE}" "${TMP_ROOT}/mv-count"
+cat > "${STUB_BIN}/mv" <<'SH'
+#!/bin/sh
+count=0
+if [ -f "$BDFS_TEST_MV_COUNT" ]; then
+    count=$(cat "$BDFS_TEST_MV_COUNT")
+fi
+count=$((count + 1))
+printf '%s\n' "$count" > "$BDFS_TEST_MV_COUNT"
+if [ "$count" -eq 2 ]; then
+    exit 1
+fi
+exec /usr/bin/mv "$@"
+SH
+chmod +x "${STUB_BIN}/mv"
+if run_updater --image "${IMAGE}" --no-gpg >"${OUTPUT}" 2>&1; then
+    fail "rotation unexpectedly succeeded when new-image rename was forced to fail"
+fi
+grep -Fq -- "previous active image restored" "${OUTPUT}" \
+    || { cat "${OUTPUT}" >&2; fail "rotation recovery message missing"; }
+[[ -f "${CURRENT_IMAGE}" ]] \
+    || fail "active image path was not restored"
+grep -Fq -- "old active image" "${CURRENT_IMAGE}" \
+    || fail "restored active image contents do not match the original"
+[[ ! -e "${PREV_IMAGE}" ]] \
+    || fail "rollback image was not restored to the active path"
+[[ ! -e "${NEW_IMAGE}" ]] \
+    || fail "failed staged image was not cleaned up"
+echo "PASS: failed image rotation restores the previous active image"
+
+echo "5/5 boot-image lifecycle tests passed"
