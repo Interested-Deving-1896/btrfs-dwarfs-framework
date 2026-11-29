@@ -132,7 +132,8 @@ def main() -> int:
 
     pwa_as_package = json.loads(json.dumps(manifest))
     pwa_as_package["artifacts"][0]["artifact_kind"] = "web-app"
-    pwa_as_package["artifacts"][0]["format"] = "deb"\n    pwa_as_package["artifacts"][0]["package_format"] = "appimage"
+    pwa_as_package["artifacts"][0]["format"] = "deb"
+    pwa_as_package["artifacts"][0]["package_format"] = "appimage"
     expect_invalid(manifest_schema, pwa_as_package, "PWA mislabeled as native package format")
 
     environment = load_json(CONTRACTS / "examples/environment-dependencies.json")
