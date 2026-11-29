@@ -139,4 +139,18 @@ Compared each GitHub-hosted submodule's pinned gitlink from the audited BDFS tre
 | `bootc-dev/bootc` | `e0975251e7605771767482336a1840cd32f87ee1` | `f6f639e20594e3e4642dc760992fd58e1c78ecaf` | 466 | upstream ahead |
 | `lxc/incus-os` | `386dfed0f333f9a6f500a9fe5d27679bca09825d` | `9b650146373bb869b6a7afbd9ab7c1c9ab29b2c9` | 1,155 | upstream ahead |
 
-Result: one of ten GitHub-hosted pins matches upstream `main`; nine are behind their upstream default branches by the counts shown. This comparison does not cover the five GitLab-hosted integrations (`ashos`, `btr-fs-git`, `btrfs-assistant`, `frzr-meta-root`, `gitlab-enhanced`). It also does not evaluate tags, release branches, security advisories, API/ABI changes, transitive dependencies or BDFS compatibility. Therefore **no submodule pins were updated**. Each candidate requires an integration-specific compatibility/build/test review and an intentional pin-update PR.
+Result: one of ten GitHub-hosted pins matches upstream `main`; nine are behind their upstream default branches by the counts shown. This comparison does not evaluate tags, release branches, security advisories, API/ABI changes, transitive dependencies or BDFS compatibility. The five GitLab-hosted integrations are compared below. Therefore **no submodule pins were updated**. Each candidate requires an integration-specific compatibility/build/test review and an intentional pin-update PR.
+
+## GitLab-hosted upstream freshness comparison
+
+Compared each GitLab-hosted integration gitlink with its configured GitLab project's current default branch (`main`) using GitLab's merge-base comparison. Snapshot date: 2026-11-29. `ahead` is the number of commits reachable from the project's `main` beyond the BDFS pin; it is not a compatibility or security assessment.
+
+| Submodule | Pinned commit | GitLab `main` head | Commits ahead | Comparison |
+|---|---|---|---:|---|
+| `ashos` | `e408cedc5bec4fd3a5f52fb9ddf3296030415d14` | `f58b94b334d20290807184982c18050fa5b51be7` | 6 | upstream ahead |
+| `btr-fs-git` | `3f7f04efb175fbbe214f3b33a0ecca5af953fd9e` | `3f7f04efb175fbbe214f3b33a0ecca5af953fd9e` | 0 | identical |
+| `btrfs-assistant` | `1740a8c7212ed26ac34dce4331d6eace6aeafa4a` | `6ebdb864b392e9761a69d5c10d524b019e577bbe` | 1 | upstream ahead |
+| `frzr-meta-root` | `bf029f42606b53c7479515a78b707767b49bd01e` | `7e5d767a33ee8533454195db5cdfda9861748743` | 1 | upstream ahead |
+| `gitlab-enhanced` | `b61a6a0af21554fd138401e2ab21538248eaf0da` | `ca8b6c774341a51848566225f023edf80d8495ce` | 249 | upstream ahead |
+
+Across all 15 parent gitlinks, two match their configured project's current default branch (Dev Containers Spec and BTrFsGit); thirteen are behind by the recorded ancestry counts. The `ashos` commits include a BDFS demote-on-delete hook, whose failure policy and deletion semantics require review before adoption. The GitLab Enhanced project has a separate open issue for 31 `.gitmodules` declarations versus two actual mode-160000 gitlinks and nested pin resolution. No pin update is implied or approved by freshness alone.
