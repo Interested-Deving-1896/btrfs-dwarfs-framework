@@ -499,16 +499,8 @@ jobs:
           disable-sudo: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
 
-      - name: Cache npm global packages
-        uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # ratchet:actions/cache@v6
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-gavi-${{ hashFiles('**/package-lock.json', '**/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-gavi-
-            ${{ runner.os }}-npm-
 
-      - name: Install gavi
+      - name: Install pinned actionlint
         run: |
           if ! command -v go >/dev/null 2>&1; then
             echo '::error::Go is required to install the pinned actionlint validator'
@@ -520,9 +512,8 @@ jobs:
           echo "$GOBIN" >> "$GITHUB_PATH"
 
       - name: Validate all workflow files
-        # gavi validates .github/workflows/*.yml against the official GitHub Actions
-        # JSON schema (json.schemastore.org/github-workflow). Catches structural
-        # errors that Python validators miss (wrong step keys, bad trigger syntax, etc).
+        # actionlint parses GitHub Actions workflow syntax, expressions, and common
+        # semantic mistakes using a version-pinned upstream validator.
         run: |
           set -euo pipefail
           actionlint -color
