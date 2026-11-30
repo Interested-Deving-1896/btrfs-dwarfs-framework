@@ -34,6 +34,9 @@ jobs:
       - name: Configure, build, and run unit tests
         run: make check
 
+      - name: Test AgentShield report classifier
+        run: python3 -m unittest discover -s tests/security -v
+
   validate:
     name: Incus Profile Validation
     runs-on: ubuntu-latest
