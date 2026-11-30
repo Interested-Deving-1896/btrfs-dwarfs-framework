@@ -51,6 +51,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --repo)       REPO="$2"; shift 2 ;;
         --output-md)  ECO_OUTPUT_MD="$2"; shift 2 ;;
+        # shellcheck disable=SC2034 # Parsed for backward compatibility; JSON rendering is tracked separately.
         --json)       OUTPUT_JSON=true; shift ;;
         --dry-run)    DRY_RUN=true; shift ;;
         *) shift ;;
