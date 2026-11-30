@@ -97,11 +97,13 @@ jobs:
           PROFILE: ${{ inputs.profile || '' }}
           KARCH: ${{ inputs.arch || 'x86' }}
           NO_DEBUG: "1"
+          DO_INSTALL: "0"
+        run: |
           case "${PROFILE}" in
             ""|desktop|server|rog|rt|steamdeck|arm64) ;;
             *) echo "ERROR: unsupported profile: ${PROFILE}" >&2; exit 2 ;;
           esac
-          DO_INSTALL: "0"
+          if [[ -n "${PROFILE}" ]]; then
         run: |
           if [[ -n "${PROFILE}" ]]; then
             ./build.sh --profile "${PROFILE}" --branch "${BRANCH}" --no-install
