@@ -104,8 +104,6 @@ jobs:
             *) echo "ERROR: unsupported profile: ${PROFILE}" >&2; exit 2 ;;
           esac
           if [[ -n "${PROFILE}" ]]; then
-        run: |
-          if [[ -n "${PROFILE}" ]]; then
             ./build.sh --profile "${PROFILE}" --branch "${BRANCH}" --no-install
           else
             ./build.sh --branch "${BRANCH}" --mlevel "${MLEVEL}" --no-install
