@@ -21,10 +21,12 @@ on:
       branch:
         description: 'XanMod branch (MAIN/EDGE/LTS/RT)'
         required: false
+        type: string
         default: 'MAIN'
       mlevel:
         description: 'x86-64 microarch level (v1/v2/v3/v4)'
         required: false
+        type: string
         default: 'v3'
 
 jobs:
