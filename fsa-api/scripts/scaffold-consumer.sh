@@ -11,6 +11,7 @@
 #   bash fsa-api/scripts/scaffold-consumer.sh "MyOrg Sync" myorg
 #   bash fsa-api/scripts/scaffold-consumer.sh "OpenOS Control" ooc
 
+# shellcheck disable=SC2154 # quota and chain references are inside a generated adapter, where they are assigned at runtime.
 set -euo pipefail
 
 BRAND="${1:-}"
@@ -118,7 +119,6 @@ echo '{"ok":true,"brand":"${BRAND}","prefix":"${PREFIX}","status":"healthy"}'
 BASH
 
 # ── Status overview adapter ───────────────────────────────────────────────────
-# shellcheck disable=SC2154 # quota and chain are generated-script variables assigned at runtime.
 cat > "$CONSUMER_ROOT/adapters/status/overview.sh" << BASH
 #!/usr/bin/env bash
 # GET /api/${PREFIX}/status
