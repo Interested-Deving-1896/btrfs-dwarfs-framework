@@ -32,8 +32,7 @@ on:
         description: 'Build profile (overrides mlevel/vendor if set)'
         required: false
         default: ''
-        type: choice
-        options: ['', desktop, server, rog, rt, steamdeck, arm64]
+        type: string
       arch:
         description: 'Target architecture'
         required: false
@@ -98,6 +97,10 @@ jobs:
           PROFILE: ${{ inputs.profile || '' }}
           KARCH: ${{ inputs.arch || 'x86' }}
           NO_DEBUG: "1"
+          case "${PROFILE}" in
+            ""|desktop|server|rog|rt|steamdeck|arm64) ;;
+            *) echo "ERROR: unsupported profile: ${PROFILE}" >&2; exit 2 ;;
+          esac
           DO_INSTALL: "0"
         run: |
           if [[ -n "${PROFILE}" ]]; then
