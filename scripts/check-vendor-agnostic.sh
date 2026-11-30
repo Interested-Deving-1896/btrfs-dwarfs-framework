@@ -21,6 +21,12 @@ if [[ ! -d "${TARGET_PATH}" ]]; then
   echo "ERROR: vendor scan target does not exist: ${TARGET}" >&2
   exit 2
 fi
+VENDOR_ROOT="$(realpath "${REPO_ROOT}/vendor")"
+TARGET_REAL="$(realpath "${TARGET_PATH}")"
+if [[ "${TARGET_REAL}" != "${VENDOR_ROOT}" && "${TARGET_REAL}" != "${VENDOR_ROOT}/"* ]]; then
+  echo "ERROR: vendor scan target resolves outside vendor/: ${TARGET}" >&2
+  exit 2
+fi
 
 python3 - "${TARGET_PATH}" <<'PY'
 from __future__ import annotations
