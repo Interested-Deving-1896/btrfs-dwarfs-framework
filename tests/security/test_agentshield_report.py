@@ -30,19 +30,19 @@ class AgentShieldReportTests(unittest.TestCase):
         self.lockfile = f'{{\n  "packages": {{}},\n  "integrity": "sha512-{self.digest}"\n}}'
 
     def test_exact_sha512_integrity_match_is_suppressed(self):
-        report = {"findings": [finding(3, self.digest)]}
+        report = {"findings": [finding(3, self.digest)], "summary": {"filesScanned": 1, "totalFindings": 1}}
         result = classify_report(report, self.lockfile)
         self.assertEqual(len(result["verified_npm_integrity_false_positives"]), 1)
         self.assertEqual(result["unresolved_critical"], [])
 
     def test_digest_mismatch_remains_critical(self):
-        report = {"findings": [finding(3, "A" * 88)]}
+        report = {"findings": [finding(3, "A" * 88)], "summary": {"filesScanned": 1, "totalFindings": 1}}
         result = classify_report(report, self.lockfile)
         self.assertEqual(result["verified_npm_integrity_false_positives"], [])
         self.assertEqual(len(result["unresolved_critical"]), 1)
 
     def test_non_integrity_line_remains_critical(self):
-        report = {"findings": [finding(2, self.digest)]}
+        report = {"findings": [finding(2, self.digest)], "summary": {"filesScanned": 1, "totalFindings": 1}}
         result = classify_report(report, self.lockfile)
         self.assertEqual(result["verified_npm_integrity_false_positives"], [])
         self.assertEqual(len(result["unresolved_critical"]), 1)
@@ -64,7 +64,14 @@ class AgentShieldReportTests(unittest.TestCase):
 
     def test_malformed_report_is_rejected(self):
         with self.assertRaises(ValueError):
-            classify_report({"findings": {}}, self.lockfile)
+            classify_report({"findings": {}, "summary": {"filesScanned": 1, "totalFindings": 0}}, self.lockfile)
+
+    def test_inconsistent_summary_is_rejected(self):
+        with self.assertRaises(ValueError):
+            classify_report(
+                {"findings": [], "summary": {"filesScanned": 1, "totalFindings": 1}},
+                self.lockfile,
+            )
 
 
 if __name__ == "__main__":
