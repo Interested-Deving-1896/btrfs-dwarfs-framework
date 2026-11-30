@@ -447,10 +447,21 @@ jobs:
           set -euo pipefail
           # A missing binary, failed scan, missing report, or malformed report
           # is an infrastructure/validation failure, not a clean scan.
+          set +e
           npx --yes ecc-agentshield scan \
             --path . \
             --format json \
             --output /tmp/agentshield-report.json
+          scan_status=$?
+          set -e
+          # AgentShield exits 2 when findings are present. The report classifier
+          # below decides whether those findings are verified false positives
+          # or unresolved criticals. All other non-zero exits are infrastructure
+          # or scanner errors and remain fatal.
+          if [[ "$scan_status" -ne 0 && "$scan_status" -ne 2 ]]; then
+            echo "::error::AgentShield scanner failed with exit code $scan_status"
+            exit "$scan_status"
+          fi
           test -s /tmp/agentshield-report.json || {
             echo "::error::AgentShield did not produce a non-empty JSON report"
             exit 1
@@ -477,7 +488,7 @@ jobs:
         run: bash scripts/write-summary.sh
 
   validate-workflow-schemas:
-    name: Validate workflow YAML schemas (gavi)
+    name: Validate GitHub Actions workflows (actionlint)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -498,7 +509,15 @@ jobs:
             ${{ runner.os }}-npm-
 
       - name: Install gavi
-        run: npm install -g @action-validator/core@0.6.0 @action-validator/cli@0.6.0 --quiet
+        run: |
+          if ! command -v go >/dev/null 2>&1; then
+            echo '::error::Go is required to install the pinned actionlint validator'
+            exit 1
+          fi
+          export GOBIN="$RUNNER_TEMP/actionlint-bin"
+          mkdir -p "$GOBIN"
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$GOBIN" >> "$GITHUB_PATH"
 
       - name: Validate all workflow files
         # gavi validates .github/workflows/*.yml against the official GitHub Actions
@@ -506,11 +525,7 @@ jobs:
         # errors that Python validators miss (wrong step keys, bad trigger syntax, etc).
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          files=(.github/workflows/*.yml .github/workflows/*.yaml)
-          for f in "${files[@]}"; do
-            action-validator "$f"
-          done
+          actionlint -color
 
       - name: Write summary
         if: always()
