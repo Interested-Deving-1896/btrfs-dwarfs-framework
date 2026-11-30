@@ -332,6 +332,7 @@ jobs:
 
   pytest:
     name: Validator unit tests
+    # These Python validator tests belong to the canonical FSA control plane.
     if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -384,6 +385,7 @@ jobs:
 
   lint-yaml:
     name: Lint YAML config files
+    # This validator uses canonical FSA config assets, not consumer project YAML.
     if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -410,6 +412,7 @@ jobs:
       - name: Lint config YAML files
         # yamllint is the Python reference linter (same rules as yamllint-ts in yaml-tooling_deving).
         # Rules are defined in .yamllint.yml at the repo root.
+        # This job is restricted to the canonical FSA control-plane repository.
         run: |
           yamllint -c .yamllint.yml \
             config/gitlab-subgroups.yml \
@@ -447,30 +450,78 @@ jobs:
           set -euo pipefail
           # A missing binary, failed scan, missing report, or malformed report
           # is an infrastructure/validation failure, not a clean scan.
-          set +e
+          scan_status=0
           npx --yes ecc-agentshield scan \
             --path . \
             --format json \
-            --output /tmp/agentshield-report.json
-          scan_status=$?
-          set -e
-          # AgentShield exits 2 when findings are present. The report classifier
-          # below decides whether those findings are verified false positives
-          # or unresolved criticals. All other non-zero exits are infrastructure
-          # or scanner errors and remain fatal.
+            --output /tmp/agentshield-report.json || scan_status=$?
+          # AgentShield uses exit 2 to indicate findings. Parse its report so
+          # narrowly verified npm SRI false positives can be distinguished
+          # from actual critical findings. Other non-zero codes are scan errors.
           if [[ "$scan_status" -ne 0 && "$scan_status" -ne 2 ]]; then
-            echo "::error::AgentShield scanner failed with exit code $scan_status"
+            echo "::error::AgentShield scan failed with exit code $scan_status"
             exit "$scan_status"
           fi
           test -s /tmp/agentshield-report.json || {
             echo "::error::AgentShield did not produce a non-empty JSON report"
             exit 1
           }
-          # Only exact, line-verified npm SHA-512 integrity false positives are
-          # classified as scanner noise. Every other critical finding fails closed.
-          python3 scripts/validate_agentshield_report.py \
-            --report /tmp/agentshield-report.json \
-            --lockfile package-lock.json
+          # Parse report and fail closed if the scanner output is invalid.
+          python3 - << 'PYEOF'
+          import base64, json, re, sys, os
+          report_path = "/tmp/agentshield-report.json"
+          if not os.path.exists(report_path) or os.path.getsize(report_path) == 0:
+              print("::error::AgentShield report missing or empty")
+              sys.exit(1)
+          try:
+              with open(report_path, encoding="utf-8") as stream:
+                  report = json.load(stream)
+          except Exception as e:
+              print(f"::error::AgentShield report could not be parsed: {e}")
+              sys.exit(1)
+          if not isinstance(report, dict) or not isinstance(report.get("findings"), list):
+              print("::error::AgentShield report has an unexpected schema (findings must be a list)")
+              sys.exit(1)
+          findings = report.get("findings", [])
+          criticals = [f for f in findings if f.get("severity") == "critical"]
+
+          # Narrow false-positive handling: npm package-lock SRI digests are
+          # integrity metadata, not Azure storage credentials. Suppress only
+          # this exact rule/title when the cited line is an integrity field
+          # containing a syntactically valid SHA-256/384/512 SRI digest.
+          def is_npm_sri_false_positive(finding):
+              if finding.get("title") != "Hardcoded Azure storage account key":
+                  return False
+              path = finding.get("file", "")
+              if not isinstance(path, str) or not path.endswith("package-lock.json"):
+                  return False
+              try:
+                  line_number = int(finding.get("line"))
+                  with open(path, encoding="utf-8") as stream:
+                      lines = stream.readlines()
+                  line = lines[line_number - 1]
+                  match = re.search(r'"integrity"\s*:\s*"sha(256|384|512)-([A-Za-z0-9+/]+={0,2})"', line)
+                  if not match:
+                      return False
+                  algorithm, encoded = match.groups()
+                  digest = base64.b64decode(encoded, validate=True)
+                  return len(digest) == {"256": 32, "384": 48, "512": 64}[algorithm]
+              except (OSError, ValueError, TypeError, IndexError):
+                  return False
+
+          ignored_sri = [f for f in criticals if is_npm_sri_false_positive(f)]
+          actionable_criticals = [f for f in criticals if not is_npm_sri_false_positive(f)]
+          grade = report.get("grade", "?")
+          score = report.get("score", "?")
+          print(f"AgentShield grade: {grade} ({score}/100)")
+          print(f"Total findings: {len(findings)} ({len(criticals)} critical)")
+          print(f"Source-verified npm SRI false positives: {len(ignored_sri)}")
+          if actionable_criticals:
+              print("Actionable critical findings:")
+              for f in actionable_criticals[:10]:
+                  print(f"  [{f.get('severity','?')}] {f.get('title','?')} — {f.get('file','?')}:{f.get('line','?')}")
+              sys.exit(1)
+          PYEOF
 
       - name: Upload AgentShield report
         if: ${{ always() && inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
@@ -488,7 +539,7 @@ jobs:
         run: bash scripts/write-summary.sh
 
   validate-workflow-schemas:
-    name: Validate GitHub Actions workflows (actionlint)
+    name: Validate workflow YAML schemas (gavi)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -499,29 +550,32 @@ jobs:
           disable-sudo: false
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
 
-
-      - name: Set up Go for pinned actionlint
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # ratchet:actions/setup-go@v6
+      - name: Cache npm global packages
+        uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # ratchet:actions/cache@v6
         with:
-          go-version: '1.25.0'
-          check-latest: false
-      - name: Install pinned actionlint
-        run: |
-          if ! command -v go >/dev/null 2>&1; then
-            echo '::error::Go is required to install the pinned actionlint validator'
-            exit 1
-          fi
-          export GOBIN="$RUNNER_TEMP/actionlint-bin"
-          mkdir -p "$GOBIN"
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-          echo "$GOBIN" >> "$GITHUB_PATH"
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-gavi-${{ hashFiles('**/package-lock.json', '**/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-gavi-
+            ${{ runner.os }}-npm-
+
+      - name: Install gavi
+        run: npm install -g gavi --quiet
 
       - name: Validate all workflow files
-        # actionlint parses GitHub Actions workflow syntax, expressions, and common
-        # semantic mistakes using a version-pinned upstream validator.
+        # gavi validates .github/workflows/*.yml against the official GitHub Actions
+        # JSON schema (json.schemastore.org/github-workflow). Catches structural
+        # errors that Python validators miss (wrong step keys, bad trigger syntax, etc).
         run: |
-          set -euo pipefail
-          actionlint -color
+          failed=0
+          for f in .github/workflows/*.yml .github/workflows/*.yaml; do
+            [ -f "$f" ] || continue
+            if ! gavi workflow "$f" 2>&1; then
+              echo "::error file=$f::gavi validation failed"
+              failed=1
+            fi
+          done
+          exit $failed
 
       - name: Write summary
         if: always()
@@ -604,3 +658,26 @@ jobs:
             exit 1
           fi
           echo "All validations passed (skipped jobs are acceptable; cancelled jobs are not)."
+  actionlint:
+    name: Validate GitHub Actions workflows (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
+
+      - name: Set up Go for pinned actionlint
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # ratchet:actions/setup-go@v6
+        with:
+          go-version: '1.25.0'
+          check-latest: false
+
+      - name: Install pinned actionlint
+        env:
+          GOBIN: ${{ runner.temp }}/actionlint-bin
+        run: |
+          mkdir -p "$GOBIN"
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$GOBIN" >> "$GITHUB_PATH"
+
+      - name: Validate all workflow files
+        run: actionlint -color
