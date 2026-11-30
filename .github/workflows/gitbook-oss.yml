@@ -140,10 +140,10 @@ jobs:
             echo "|---|---|"
             echo "| Node.js | $(node --version) |"
             echo "| Bun | $(bun --version) |"
+            if [[ -d vendor/book-engine/gitbook-oss/.git ]]; then
+              echo "| GitBook OSS commit | $(git -C vendor/book-engine/gitbook-oss log --oneline -1) |"
+            fi
+            echo "| Space URL | ${{ github.event.inputs.gitbook_space_url || '(not set)' }} |"
+            echo ""
+            echo "**Repo:** [GitbookIO/gitbook](https://github.com/GitbookIO/gitbook) · GPL-3.0"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [[ -d vendor/book-engine/gitbook-oss/.git ]]; then
-            echo "| GitBook OSS commit | $(git -C vendor/book-engine/gitbook-oss log --oneline -1) |" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "| Space URL | ${{ github.event.inputs.gitbook_space_url || '(not set)' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Repo:** [GitbookIO/gitbook](https://github.com/GitbookIO/gitbook) · GPL-3.0" >> "$GITHUB_STEP_SUMMARY"
