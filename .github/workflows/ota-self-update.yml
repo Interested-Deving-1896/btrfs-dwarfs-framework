@@ -238,7 +238,7 @@ jobs:
 
           DEFAULT_BRANCH=$(git remote show origin | grep 'HEAD branch' | awk '{print $NF}')
 
-          printf '## OTA Self-Update %s\n\nThis PR was opened automatically by the OTA self-update workflow.\n\n**Source:** https://github.com/%s/releases/tag/%s\n**Files changed:** %s\n\n**Release notes:** https://github.com/%s/releases/tag/%s\n\nTo opt out of future OTA updates, set `enabled: false` in `.ota/config.yml`.' \
+          printf "## OTA Self-Update %s\n\nThis PR was opened automatically by the OTA self-update workflow.\n\n**Source:** https://github.com/%s/releases/tag/%s\n**Files changed:** %s\n\n**Release notes:** https://github.com/%s/releases/tag/%s\n\nTo opt out of future OTA updates, set \`enabled: false\` in \`.ota/config.yml\`." \\
             "$OTA_VERSION" "$SOURCE_REPO" "$OTA_VERSION" "${changed_count:-unknown}" "$SOURCE_REPO" "$OTA_VERSION" > /tmp/pr_body.txt
 
           PAYLOAD=$(OTA_VERSION="$OTA_VERSION" BRANCH="$BRANCH" DEFAULT_BRANCH="$DEFAULT_BRANCH" python3 -c "import json,os; b=open('/tmp/pr_body.txt').read(); print(json.dumps({'title':'chore: OTA self-update ' + os.environ['OTA_VERSION'],'head':os.environ['BRANCH'],'base':os.environ['DEFAULT_BRANCH'],'body':b}))")
