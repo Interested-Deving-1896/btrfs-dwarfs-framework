@@ -31,6 +31,10 @@ set -uo pipefail
 DRY_RUN="${DRY_RUN:-false}"
 REPO_FILTER="${REPO_FILTER:-}"
 SOURCE_FILTER="${SOURCE_FILTER:-}"
+case "$SOURCE_FILTER" in
+  ""|github|gitlab|gitea|bitbucket) ;;
+  *) echo "ERROR: Invalid SOURCE_FILTER: $SOURCE_FILTER" >&2; exit 2 ;;
+esac
 
 IMPORTS_FILE="registered-imports.json"
 
