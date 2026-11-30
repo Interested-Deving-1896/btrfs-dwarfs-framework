@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, fix/ci-entrypoints-and-shellcheck]
+    branches: [main, fix/ci-entrypoints-and-shellcheck, fix/userspace-cli-daemon-uapi-reconciliation]
 
 permissions:
   contents: read
