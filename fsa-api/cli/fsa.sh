@@ -93,6 +93,7 @@ while [[ $# -gt 0 ]]; do
     --token)    FSA_AUTH="$2";    shift 2 ;;
     --dry-run)  DRY_RUN="true";   shift ;;
     --json)     JSON_RAW="true";  shift ;;
+    # shellcheck disable=SC2034 # Parsed for compatibility; direct execution is tracked in issue #197.
     --direct)   DIRECT="true";    shift ;;
     --help|-h)  _usage ;;
     *)          POSITIONAL+=("$1"); shift ;;
