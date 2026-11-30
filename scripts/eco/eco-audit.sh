@@ -48,10 +48,10 @@ GH_TOKEN="${GH_TOKEN:-}"
 OUTPUT_JSON=false
 
 while [[ $# -gt 0 ]]; do
+    # shellcheck disable=SC2034 # OUTPUT_JSON is a compatibility flag tracked in issue #197.
     case "$1" in
         --repo)       REPO="$2"; shift 2 ;;
         --output-md)  ECO_OUTPUT_MD="$2"; shift 2 ;;
-        # shellcheck disable=SC2034 # Parsed for backward compatibility; JSON rendering is tracked separately.
         --json)       OUTPUT_JSON=true; shift ;;
         --dry-run)    DRY_RUN=true; shift ;;
         *) shift ;;
