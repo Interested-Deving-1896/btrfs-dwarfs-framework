@@ -29,7 +29,7 @@ SYNCED=0
 FAILED=0
 SKIPPED=0
 
-while IFS=
+while IFS=$'\t' read -r _pid name gl_url; do
   kde_url="${KDE_BASE}/${name}.git"
   gl_auth_url="${gl_url/https:\/\//https://oauth2:${GITLAB_TOKEN}@}"
 
