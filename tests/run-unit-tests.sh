@@ -56,6 +56,15 @@ if ! grep -Fq -- "Go 1.24.0 is too old" "${MAKE_GO_LOG}"; then
 fi
 echo "PASS: Makefile integration targets reject Go older than 1.25.0"
 
+# The minimum supported version must also pass the Makefile guard.
+printf "%s\n" "#!/bin/sh" 'echo "go version go1.25.0 linux/amd64"' > "${FAKE_GO}"
+if ! make -C "${REPO_ROOT}" check-go GO="${FAKE_GO}" >"${MAKE_GO_LOG}" 2>&1; then
+    cat "${MAKE_GO_LOG}" >&2
+    echo "error: Makefile rejected the minimum supported Go 1.25.0" >&2
+    exit 1
+fi
+echo "PASS: Makefile accepts Go 1.25.0"
+
 # The pinned GitLab Enhanced submodule requires Go 1.25.0. Verify that the
 # optional CMake integration rejects an older compiler before any submodule
 # initialization or build can run. This uses a fake compiler and no network.
