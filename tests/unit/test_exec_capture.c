@@ -4,7 +4,7 @@
 #include <string.h>
 #include "bdfs_daemon.h"
 
-static void expect_timeout(const char *label, const char *const argv[])
+static int expect_timeout(const char *label, const char *const argv[])
 {
     char output[128];
     int rc = bdfs_exec_capture_output(argv, 1, output, sizeof(output));
@@ -31,7 +31,9 @@ int main(void)
     }
     puts("PASS: successful stdout capture");
 
-    expect_timeout("direct child timeout", child_timeout_argv);
-    expect_timeout("descendant-held pipe timeout", inherited_pipe_argv);
+    if (expect_timeout("direct child timeout", child_timeout_argv) != 0)
+        return 1;
+    if (expect_timeout("descendant-held pipe timeout", inherited_pipe_argv) != 0)
+        return 1;
     return 0;
 }
