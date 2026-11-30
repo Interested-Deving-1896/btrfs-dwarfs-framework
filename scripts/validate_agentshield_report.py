@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import binascii
 import json
 import re
 import sys
@@ -26,7 +27,7 @@ def _integrity_digest_at_line(lines: list[str], line_number: int) -> str | None:
     encoded = match.group(1)
     try:
         decoded = base64.b64decode(encoded, validate=True)
-    except (ValueError, base64.binascii.Error):
+    except (ValueError, binascii.Error):
         return None
     return encoded if len(decoded) == 64 else None
 
