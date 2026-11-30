@@ -36,6 +36,7 @@ struct bdfs_command {
 /* ── Subcommand groups ─────────────────────────────────────────────────── */
 
 /* partition subcommands */
+int cmd_partition(struct bdfs_cli *cli, int argc, char *argv[]);
 int cmd_partition_add(struct bdfs_cli *cli, int argc, char *argv[]);
 int cmd_partition_remove(struct bdfs_cli *cli, int argc, char *argv[]);
 int cmd_partition_list(struct bdfs_cli *cli, int argc, char *argv[]);
@@ -51,6 +52,7 @@ int cmd_umount(struct bdfs_cli *cli, int argc, char *argv[]);
 
 /* snapshot */
 int cmd_snapshot(struct bdfs_cli *cli, int argc, char *argv[]);
+int cmd_snapshot_prune(struct bdfs_cli *cli, int argc, char *argv[]);
 
 /* promote / demote (blend layer) */
 int cmd_promote(struct bdfs_cli *cli, int argc, char *argv[]);
@@ -78,6 +80,8 @@ int cmd_policy_scan(struct bdfs_cli *cli, int argc, char *argv[]);
 /* ── Helpers ───────────────────────────────────────────────────────────── */
 
 int  bdfs_cli_open_ctl(struct bdfs_cli *cli);
+int  bdfs_cli_send_recv(struct bdfs_cli *cli, const char *request,
+			char *response, size_t response_size);
 void bdfs_cli_close(struct bdfs_cli *cli);
 
 /* Output helpers */

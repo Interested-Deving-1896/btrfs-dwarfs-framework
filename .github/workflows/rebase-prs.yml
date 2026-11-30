@@ -88,19 +88,26 @@ jobs:
             "https://api.github.com/rate_limit" \
             | python3 -c "import sys,json; from datetime import datetime,timezone; r=json.load(sys.stdin)['resources']['core']['reset']; print(datetime.fromtimestamp(r,tz=timezone.utc).strftime('%H:%M UTC'))" \
             || echo "unknown")
-          echo "remaining=${remaining}" >> "$GITHUB_OUTPUT"
           if [[ "${remaining}" -lt "${MIN_QUOTA}" ]]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "### ⚠️ Rebase PRs — quota too low" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Field | Value |" >> "$GITHUB_STEP_SUMMARY"
-            echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Remaining | ${remaining} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Threshold | ${MIN_QUOTA} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Quota resets | ${reset_at} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "_rate-limit-rerun.yml will re-trigger this workflow after the reset._" >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "skip=true"
+              echo "remaining=${remaining}"
+            } >> "$GITHUB_OUTPUT"
+            {
+              echo "### ⚠️ Rebase PRs — quota too low"
+              echo "| Field | Value |"
+              echo "|---|---|"
+              echo "| Remaining | ${remaining} |"
+              echo "| Threshold | ${MIN_QUOTA} |"
+              echo "| Quota resets | ${reset_at} |"
+              echo "_rate-limit-rerun.yml will re-trigger this workflow after the reset._"
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "[rebase-prs] Quota too low (${remaining} < ${MIN_QUOTA}) — skipping (resets ${reset_at})" >&2
           else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "skip=false"
+              echo "remaining=${remaining}"
+            } >> "$GITHUB_OUTPUT"
             echo "[rebase-prs] Quota OK (${remaining} >= ${MIN_QUOTA}) — proceeding" >&2
           fi
 

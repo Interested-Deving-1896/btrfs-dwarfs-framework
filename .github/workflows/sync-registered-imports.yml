@@ -23,13 +23,7 @@ on:
         description: "Only sync entries from this source host (github/gitlab/gitea/bitbucket)"
         required: false
         default: ""
-        type: choice
-        options:
-          - ""
-          - github
-          - gitlab
-          - gitea
-          - bitbucket
+        type: string
       rate_limit_rerun:
         description: "Set by rate-limit-rerun workflow — prevents re-trigger loops"
         required: false

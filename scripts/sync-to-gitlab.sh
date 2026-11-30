@@ -141,7 +141,7 @@ for entry in "${REPOS[@]}"; do
     continue
   fi
 
-  cd "$work_dir"
+  cd "$work_dir" || { warn "Could not enter mirror work directory for ${gh_repo}"; rm -rf "$work_dir"; failed=$((failed + 1)); continue; }
 
   # Push branches to GitLab with platform-safe name encoding.
   # branch-name-conv.sh encodes names that would be rejected by stricter

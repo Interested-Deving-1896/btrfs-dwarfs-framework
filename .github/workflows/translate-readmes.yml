@@ -143,15 +143,19 @@ jobs:
         run: |
           source scripts/includes/fsa-mode.sh
           if fsa_is_managed; then
-            echo "managed=true" >> "$GITHUB_OUTPUT"
-            # Managed: org-wide sweep across I-D-1896.
-            echo "github_owner=Interested-Deving-1896" >> "$GITHUB_OUTPUT"
-            echo "scope=${{ github.event_name == 'schedule' && 'all' || github.event_name == 'workflow_run' && 'osp-bound' || inputs.scope }}" >> "$GITHUB_OUTPUT"
+            {
+              echo "managed=true"
+              # Managed: org-wide sweep across I-D-1896.
+              echo "github_owner=Interested-Deving-1896"
+              echo "scope=${{ github.event_name == 'schedule' && 'all' || github.event_name == 'workflow_run' && 'osp-bound' || inputs.scope }}"
+            } >> "$GITHUB_OUTPUT"
           else
-            echo "managed=false" >> "$GITHUB_OUTPUT"
-            # Autonomous: scope to this repo's owner, single-repo scan.
-            echo "github_owner=${{ github.repository_owner }}" >> "$GITHUB_OUTPUT"
-            echo "scope=single" >> "$GITHUB_OUTPUT"
+            {
+              echo "managed=false"
+              # Autonomous: scope to this repo's owner, single-repo scan.
+              echo "github_owner=${{ github.repository_owner }}"
+              echo "scope=single"
+            } >> "$GITHUB_OUTPUT"
           fi
 
       - name: Translate READMEs

@@ -151,7 +151,10 @@ jobs:
             exit_code=$?
             rm -f "$tmp"
 
-            echo "$output" | sed 's|/tmp/readme-[^.]*\.md|README.md|g'
+            tmp_name=${tmp##*/}
+            output=${output//"$tmp"/README.md}
+            output=${output//"$tmp_name"/README.md}
+            echo "$output"
 
             if (( exit_code == 1 )); then
               (( errors++ )) || true

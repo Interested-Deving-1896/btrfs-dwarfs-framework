@@ -91,6 +91,7 @@ info "Quota below reserve floor by ${deficit} calls — scanning queued runs..."
 # Workflows are cancelled lowest-priority-first.
 # Tier 1 (CRITICAL) is never cancelled.
 
+# shellcheck disable=SC2034 # Tier map retained for the pending priority-aware cancellation selector.
 declare -A WORKFLOW_TIER
 # Tier 1 — CRITICAL (never cancelled)
 WORKFLOW_TIER["Rotate Secret Token"]=1
@@ -135,6 +136,7 @@ WORKFLOW_TIER["Mirror Artifacts"]=4
 WORKFLOW_TIER["Mirror Releases"]=4
 WORKFLOW_TIER["Upstream PRs from OSP + OOC"]=4
 WORKFLOW_TIER["Upstream Direct Commits from OSP + OOC"]=4
+ # shellcheck disable=SC2034 # Retained for the pending priority-aware cancellation selector.
 WORKFLOW_TIER["Repo Manifest"]=4
 
 # ── Fetch queued runs ─────────────────────────────────────────────────────────

@@ -81,9 +81,9 @@ jobs:
                  "../../configs/features/no-debug.config")
           [[ "${{ matrix.branch }}" == "RT" ]] && FRAGS+=("../../configs/features/rt.config")
           bash ./scripts/kconfig/merge_config.sh -m .config "${FRAGS[@]}"
-          make -j$(nproc) ARCH=x86 olddefconfig
+          make -j"$(nproc)" ARCH=x86 olddefconfig
       - name: Build kernel
-        run: cd kernel/src && make -j$(nproc) ARCH=x86 bindeb-pkg
+        run: cd kernel/src && make -j"$(nproc)" ARCH=x86 bindeb-pkg
       - name: Collect & upload artifacts
         run: mkdir -p dist && find . -maxdepth 2 -name "*.deb" -exec cp {} dist/ \;
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ratchet:actions/upload-artifact@v4

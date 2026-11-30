@@ -7,16 +7,11 @@ on:
         description: 'Action to perform'
         required: true
         default: 'build'
-        type: choice
-        options:
-          - build        # clone + bun install + bun build (no export)
-          - export       # build + static export of GITBOOK_SPACE_URL
-          - update       # pull latest GitbookIO/gitbook + rebuild
+        type: string
           - dev-info     # print setup instructions only
       gitbook_space_url:
         description: 'Published gitbook.com space URL (for export action)'
         required: false
-        type: string
         default: ''
       upload_artifact:
         description: 'Upload build output as artifact'
@@ -134,15 +129,17 @@ jobs:
       - name: Summary
         if: always()
         run: |
-          echo "## GitBook OSS — ${{ github.event.inputs.action || 'update' }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Item | Value |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| Node.js | $(node --version) |" >> $GITHUB_STEP_SUMMARY
-          echo "| Bun | $(bun --version) |" >> $GITHUB_STEP_SUMMARY
-          if [[ -d vendor/book-engine/gitbook-oss/.git ]]; then
-            echo "| GitBook OSS commit | $(git -C vendor/book-engine/gitbook-oss log --oneline -1) |" >> $GITHUB_STEP_SUMMARY
-          fi
-          echo "| Space URL | ${{ github.event.inputs.gitbook_space_url || '(not set)' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Repo:** [GitbookIO/gitbook](https://github.com/GitbookIO/gitbook) · GPL-3.0" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## GitBook OSS — ${{ github.event.inputs.action || 'update' }}"
+            echo ""
+            echo "| Item | Value |"
+            echo "|---|---|"
+            echo "| Node.js | $(node --version) |"
+            echo "| Bun | $(bun --version) |"
+            if [[ -d vendor/book-engine/gitbook-oss/.git ]]; then
+              echo "| GitBook OSS commit | $(git -C vendor/book-engine/gitbook-oss log --oneline -1) |"
+            fi
+            echo "| Space URL | ${{ github.event.inputs.gitbook_space_url || '(not set)' }} |"
+            echo ""
+            echo "**Repo:** [GitbookIO/gitbook](https://github.com/GitbookIO/gitbook) · GPL-3.0"
+          } >> "$GITHUB_STEP_SUMMARY"

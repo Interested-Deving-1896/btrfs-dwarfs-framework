@@ -34,6 +34,9 @@ jobs:
       - name: Run unit tests
         run: bash tests/run-unit-tests.sh
 
+      - name: Test GitLab Enhanced Go toolchain guards
+        run: bash tests/test-go-toolchain.sh
+
       - name: Test boot-image signature policy
         run: bash tests/shell/test_bdfs_image_update.sh
 

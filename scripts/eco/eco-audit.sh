@@ -44,9 +44,11 @@ ECO_OUTPUT_MD="${ECO_OUTPUT_MD:-${REPO_ROOT}/DOCS/generated/eco-audit.md}"
 ECO_JSON_OUT="${ECO_JSON_OUT:-/tmp/eco-audit.json}"
 DRY_RUN="${DRY_RUN:-false}"
 GH_TOKEN="${GH_TOKEN:-}"
+# shellcheck disable=SC2034 # Backward-compatible --json flag; JSON rendering is tracked separately.
 OUTPUT_JSON=false
 
 while [[ $# -gt 0 ]]; do
+    # shellcheck disable=SC2034 # OUTPUT_JSON is a compatibility flag tracked in issue #197.
     case "$1" in
         --repo)       REPO="$2"; shift 2 ;;
         --output-md)  ECO_OUTPUT_MD="$2"; shift 2 ;;
@@ -179,6 +181,7 @@ GRAPHQL_COUNT=$(grep -rl "graphql\|api/graphql\|gh_api_graphql" \
     "${REPO_ROOT}/scripts/" "${REPO_ROOT}/.github/workflows/" 2>/dev/null | wc -l | tr -d ' ')
 REST_LOOP_COUNT=$(grep -rn "for.*in.*repos\|while.*repos\|gh api.*repos" \
     "${REPO_ROOT}/scripts/" 2>/dev/null | grep -v "graphql\|#" | wc -l | tr -d ' ' || echo "0")
+info "REST API loop references: ${REST_LOOP_COUNT}"
 
 # Check for concurrency groups (prevents queue pile-ups)
 CONCURRENCY_COUNT=$(grep -l "^concurrency:" "${REPO_ROOT}/.github/workflows/"*.yml 2>/dev/null | wc -l | tr -d ' ')

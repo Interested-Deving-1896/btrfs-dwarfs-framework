@@ -14,7 +14,7 @@ on:
       - 'Makefile'
       - '.github/workflows/build.yml'
   pull_request:
-    branches: [main]
+    branches: [main, fix/ci-entrypoints-and-shellcheck, fix/userspace-cli-daemon-uapi-reconciliation]
     paths:
       - 'userspace/**'
       - 'kernel/**'
@@ -68,10 +68,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
-            linux-headers-$(uname -r) build-essential kmod
+            linux-headers-"$(uname -r)" build-essential kmod
 
       - name: Build kernel module
-        run: make kernel KDIR=/lib/modules/$(uname -r)/build
+        run: make kernel KDIR="/lib/modules/$(uname -r)/build"
         continue-on-error: true
         # The module may fail if the runner kernel lacks BTRFS/FUSE config.
         # Treated as a warning — the compile check still catches syntax errors.
