@@ -35,6 +35,7 @@ FSA_API_URL="${FSA_API_URL:-http://localhost:8090}"
 FSA_AUTH="${FSA_AUTH:-}"
 DRY_RUN="false"
 JSON_RAW="false"
+# shellcheck disable=SC2034 # Compatibility flag is parsed; direct execution remains a separately tracked feature.
 DIRECT="false"
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
