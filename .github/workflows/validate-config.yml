@@ -332,6 +332,7 @@ jobs:
 
   pytest:
     name: Validator unit tests
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -383,6 +384,7 @@ jobs:
 
   lint-yaml:
     name: Lint YAML config files
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -496,22 +498,19 @@ jobs:
             ${{ runner.os }}-npm-
 
       - name: Install gavi
-        run: npm install -g gavi --quiet
+        run: npm install -g @action-validator/core@0.6.0 @action-validator/cli@0.6.0 --quiet
 
       - name: Validate all workflow files
         # gavi validates .github/workflows/*.yml against the official GitHub Actions
         # JSON schema (json.schemastore.org/github-workflow). Catches structural
         # errors that Python validators miss (wrong step keys, bad trigger syntax, etc).
         run: |
-          failed=0
-          for f in .github/workflows/*.yml .github/workflows/*.yaml; do
-            [ -f "$f" ] || continue
-            if ! gavi workflow "$f" 2>&1; then
-              echo "::error file=$f::gavi validation failed"
-              failed=1
-            fi
+          set -euo pipefail
+          shopt -s nullglob
+          files=(.github/workflows/*.yml .github/workflows/*.yaml)
+          for f in "${files[@]}"; do
+            action-validator "$f"
           done
-          exit $failed
 
       - name: Write summary
         if: always()
