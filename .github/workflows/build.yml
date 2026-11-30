@@ -14,7 +14,7 @@ on:
       - 'Makefile'
       - '.github/workflows/build.yml'
   pull_request:
-    branches: [main, fix/ci-entrypoints-and-shellcheck]
+    branches: [main, fix/ci-entrypoints-and-shellcheck, fix/userspace-cli-daemon-uapi-reconciliation]
     paths:
       - 'userspace/**'
       - 'kernel/**'
