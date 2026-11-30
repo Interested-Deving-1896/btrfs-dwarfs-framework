@@ -45,7 +45,13 @@ jobs:
           fi
           # Write to file for the release body
           if [[ -n "$LOG" ]]; then
-            LOG="- ${LOG//
+            LOG="- ${LOG//$'\n'/$'\n'- }"
+          fi
+          {
+            echo "## Changes"
+            echo ""
+            echo "$LOG"
+            echo ""
             echo "## Install"
             echo ""
             echo '```bash'
