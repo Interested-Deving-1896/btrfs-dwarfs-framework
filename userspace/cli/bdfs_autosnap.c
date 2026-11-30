@@ -43,6 +43,7 @@
 #include <unistd.h>
 
 #include "bdfs.h"
+#include "btrfs_dwarfs/autosnap.h"
 
 #define AUTOSNAP_PATTERN "autosnap-*"
 #define AUTOSNAP_PREFIX  "autosnap-"
@@ -265,8 +266,7 @@ static int cmd_autosnap_delete(struct bdfs_cli *cli, int argc, char *argv[])
 	const char *snap_name = argv[optind];
 
 	/* Reject names that don't look like autosnap snapshots */
-	if (strncmp(snap_name, AUTOSNAP_PREFIX,
-		    strlen(AUTOSNAP_PREFIX)) != 0) {
+	if (!bdfs_autosnap_name_valid(snap_name)) {
 		bdfs_err("'%s' does not look like an autosnap snapshot "
 			 "(expected prefix '" AUTOSNAP_PREFIX "')",
 			 snap_name);
@@ -337,8 +337,7 @@ static int cmd_autosnap_rollback(struct bdfs_cli *cli, int argc, char *argv[])
 	}
 	const char *snap_name = argv[optind];
 
-	if (strncmp(snap_name, AUTOSNAP_PREFIX,
-		    strlen(AUTOSNAP_PREFIX)) != 0) {
+	if (!bdfs_autosnap_name_valid(snap_name)) {
 		bdfs_err("'%s' does not look like an autosnap snapshot",
 			 snap_name);
 		return 1;
