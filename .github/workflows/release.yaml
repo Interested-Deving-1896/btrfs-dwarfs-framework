@@ -16,11 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install shellcheck
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - name: Install unit-test dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential
 
-      - name: Run tests before release
-        run: ./tests/run-tests.sh
+      - name: Run unit tests before release
+        run: bash tests/run-unit-tests.sh
 
       - name: Extract version from tag
         id: version
@@ -44,13 +44,10 @@ jobs:
             LOG=$(git log --oneline --no-merges)
           fi
           # Write to file for the release body
-          if [[ -n "$LOG" ]]; then
-            LOG="- ${LOG//$'\n'/$'\n'- }"
-          fi
           {
             echo "## Changes"
             echo ""
-            echo "$LOG"
+            echo "$LOG" | sed 's/^/- /'
             echo ""
             echo "## Install"
             echo ""
