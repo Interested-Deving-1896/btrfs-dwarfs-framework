@@ -69,7 +69,7 @@ PYEOF
 total=$(echo "$projects_json" | wc -l)
 info "Found ${total} projects to sync"
 
-while IFS=
+while IFS=$'\t' read -r gl_url kde_path; do
     [ -z "$gl_url" ] && continue
 
     kde_url="${KDE_BASE}/${kde_path}.git"
