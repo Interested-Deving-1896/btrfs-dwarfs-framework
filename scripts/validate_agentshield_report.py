@@ -52,8 +52,15 @@ def is_verified_npm_integrity_false_positive(
 
 def classify_report(report: dict[str, Any], lockfile_text: str) -> dict[str, Any]:
     findings = report.get("findings")
+    summary = report.get("summary")
     if not isinstance(findings, list):
         raise ValueError("AgentShield report must contain a findings array")
+    if not isinstance(summary, dict):
+        raise ValueError("AgentShield report must contain a summary object")
+    if not isinstance(summary.get("filesScanned"), int) or summary["filesScanned"] < 1:
+        raise ValueError("AgentShield report summary must confirm at least one scanned file")
+    if summary.get("totalFindings") != len(findings):
+        raise ValueError("AgentShield report summary totalFindings does not match findings array")
 
     lines = lockfile_text.splitlines()
     suppressed: list[dict[str, Any]] = []
