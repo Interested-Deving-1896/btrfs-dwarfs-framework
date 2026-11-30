@@ -550,14 +550,17 @@ int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
 		if (timeout_s > 0) {
 			struct timespec now;
 			clock_gettime(CLOCK_MONOTONIC, &now);
-			long elapsed = (long)(now.tv_sec - start.tv_sec);
+			long elapsed_ms =
+				(long)(now.tv_sec - start.tv_sec) * 1000L +
+				(now.tv_nsec - start.tv_nsec) / 1000000L;
 			/*
 			 * The direct child may exit while a descendant still holds the
 			 * pipe open. The deadline covers both child exit and EOF; kill
 			 * the dedicated process group so inherited writers cannot hang
 			 * the caller indefinitely.
 			 */
-			if (elapsed >= timeout_s && (!exited || !eof)) {
+			if (elapsed_ms >= (long)timeout_s * 1000L &&
+			    (!exited || !eof)) {
 				struct timespec grace = { 0, 100 * 1000000L };
 				(void)kill(-pid, SIGTERM);
 				(void)nanosleep(&grace, NULL);
