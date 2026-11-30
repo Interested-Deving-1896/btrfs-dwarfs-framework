@@ -7,11 +7,7 @@ on:
         description: 'Action to perform'
         required: true
         default: 'build'
-        type: choice
-        options:
-          - build        # clone + bun install + bun build (no export)
-          - export       # build + static export of GITBOOK_SPACE_URL
-          - update       # pull latest GitbookIO/gitbook + rebuild
+        type: string
           - dev-info     # print setup instructions only
       gitbook_space_url:
         description: 'Published gitbook.com space URL (for export action)'
