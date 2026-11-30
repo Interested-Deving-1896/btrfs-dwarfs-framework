@@ -112,11 +112,12 @@ jobs:
         run: |
           mkdir -p dist
           cd kernel/src
+          JOBS=$(nproc)
           if command -v dpkg &>/dev/null; then
-            make -j"$(nproc)" ARCH="$BUILD_ARCH" bindeb-pkg
+            make -j"$JOBS" ARCH="$BUILD_ARCH" bindeb-pkg
             find ../.. -maxdepth 3 -name "*.deb" -exec cp {} ../../dist/ \;
           elif command -v pacman &>/dev/null; then
-            make -j"$(nproc)" ARCH="$BUILD_ARCH" pacman-pkg
+            make -j"$JOBS" ARCH="$BUILD_ARCH" pacman-pkg
             find ../.. -maxdepth 3 -name "*.pkg.tar.zst" -exec cp {} ../../dist/ \;
           elif command -v rpm &>/dev/null; then
             make -j$(nproc) ARCH=${{ inputs.arch || 'x86' }} rpm-pkg
