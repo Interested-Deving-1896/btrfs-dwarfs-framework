@@ -107,11 +107,13 @@ jobs:
           fi
 
       - name: Package
+        env:
+          BUILD_ARCH: ${{ inputs.arch || 'x86' }}
         run: |
           mkdir -p dist
           cd kernel/src
           if command -v dpkg &>/dev/null; then
-            make -j$(nproc) ARCH=${{ inputs.arch || 'x86' }} bindeb-pkg
+            make -j"$(nproc)" ARCH="$BUILD_ARCH" bindeb-pkg
             find ../.. -maxdepth 3 -name "*.deb" -exec cp {} ../../dist/ \;
           elif command -v pacman &>/dev/null; then
             make -j$(nproc) ARCH=${{ inputs.arch || 'x86' }} pacman-pkg
