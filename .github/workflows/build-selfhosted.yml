@@ -32,8 +32,7 @@ on:
         description: 'Build profile (overrides mlevel/vendor if set)'
         required: false
         default: ''
-        type: choice
-        options: ['', desktop, server, rog, rt, steamdeck, arm64]
+        type: string
       arch:
         description: 'Target architecture'
         required: false
@@ -100,6 +99,10 @@ jobs:
           NO_DEBUG: "1"
           DO_INSTALL: "0"
         run: |
+          case "${PROFILE}" in
+            ""|desktop|server|rog|rt|steamdeck|arm64) ;;
+            *) echo "ERROR: unsupported profile: ${PROFILE}" >&2; exit 2 ;;
+          esac
           if [[ -n "${PROFILE}" ]]; then
             ./build.sh --profile "${PROFILE}" --branch "${BRANCH}" --no-install
           else
