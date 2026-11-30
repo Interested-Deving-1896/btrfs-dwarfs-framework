@@ -168,7 +168,8 @@ jobs:
             "https://x-access-token:${GH_TOKEN}@github.com/${SOURCE_REPO}.git" \
             /tmp/fork-sync-all-ota
 
-          export PAYLOAD_DIR=$(mktemp -d)
+          PAYLOAD_DIR=$(mktemp -d)
+          export PAYLOAD_DIR
           export MANIFEST_FILE="/tmp/fork-sync-all-ota/config/template-manifest.yml"
 
           bash /tmp/fork-sync-all-ota/scripts/ota-payload-build.sh "--${MODE}"
