@@ -34,18 +34,18 @@ distro = (
     r"ubuntu|debian|devuan|fedora|arch(?:linux)?|alpine|opensuse|suse|"
     r"rhel|centos|rocky|alma|gentoo|manjaro|nixos|kali|linuxmint|pop!_os"
 )
-mirror = r"(?:mirrorlist(?:\\.[a-z0-9.-]+)?|sources\\.list|pacman\\.conf|dnf\\.conf)"
+mirror = r"(?:mirrorlist(?:\.[a-z0-9.-]+)?|sources\.list|pacman\.conf|dnf\.conf)"
 fallbacks = [
     re.compile(
-        rf"\\$\\{{[A-Za-z_][A-Za-z0-9_]*:-[^}}]*(?:{distro}|{mirror})[^}}]*\\}}",
+        rf"\$\{{[A-Za-z_][A-Za-z0-9_]*:-[^}}]*(?:{distro}|{mirror})[^}}]*\}}"
         re.IGNORECASE,
     ),
     re.compile(
-        rf"\\|\\|\\s*['\"][^'\"]*(?:{distro}|{mirror})[^'\"]*['\"]",
+        rf"\|\|\s*['\"][^'\"]*(?:{distro}|{mirror})[^'\"]*['\"]"
         re.IGNORECASE,
     ),
     re.compile(
-        rf"\\?\\?\\s*['\"][^'\"]*(?:{distro}|{mirror})[^'\"]*['\"]",
+        rf"\|\|\s*['\"][^'\"]*(?:{distro}|{mirror})[^'\"]*['\"]"
         re.IGNORECASE,
     ),
 ]
