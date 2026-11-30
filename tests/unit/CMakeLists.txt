@@ -60,6 +60,9 @@ add_test(NAME exec_wrappers COMMAND test_exec_wrappers)
 
 # ── test_copyup_job ──────────────────────────────────────────────────────────
 # Tests copy-up file copy logic and ioctl argument construction.
+add_executable(test_autosnap_name test_autosnap_name.c)
+add_test(NAME autosnap_name COMMAND test_autosnap_name)
+
 add_executable(test_copyup_job test_copyup_job.c)
 target_compile_definitions(test_copyup_job PRIVATE BDFS_UNIT_TEST)
 add_test(NAME copyup_job COMMAND test_copyup_job)
