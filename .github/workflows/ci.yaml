@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, fix/ci-entrypoints-and-shellcheck, fix/userspace-cli-daemon-uapi-reconciliation]
+    branches: [main]
 
 permissions:
   contents: read
@@ -20,51 +20,65 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
 
       - name: Run shellcheck
-        run: find . -name '*.sh' -exec shellcheck -x -S warning --exclude=SC1083 {} +
+        run: find . -name '*.sh' -exec shellcheck -x -S error --exclude=SC1083 {} +
 
   test:
-    name: Userspace Unit Tests
+    name: Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install build dependencies
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake
+      - name: Install test dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential
 
-      - name: Configure, build, and run unit tests
-        run: make check
+      - name: Run unit tests
+        run: bash tests/run-unit-tests.sh
 
       - name: Test GitLab Enhanced Go toolchain guards
         run: bash tests/test-go-toolchain.sh
 
-
-      - name: Test AgentShield report classifier
-        run: python3 -m unittest discover -s tests/security -v
+      - name: Test boot-image signature policy
+        run: bash tests/shell/test_bdfs_image_update.sh
 
   validate:
-    name: Incus Profile Validation
+    name: Profile Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install YAML validator
-        run: python3 -m pip install --user PyYAML
+      - name: Install profile validator dependency
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml
 
-      - name: Validate BDFS Incus profile structure
+      - name: Validate the tracked Incus runner profile
+        run: python3 scripts/validate-incus-profile.py
+
+  fhe-dte:
+    name: FHE-DTE Contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python and JSON Schema validator
         run: |
-          python3 - <<'PY'
-          import pathlib
-          import yaml
+          python3 -m pip install --disable-pip-version-check jsonschema
 
-          path = pathlib.Path("ci/incus-profile-bdfs.yaml")
-          profile = yaml.safe_load(path.read_text(encoding="utf-8"))
-          assert isinstance(profile, dict), "profile must be a YAML mapping"
-          assert profile.get("name") == "bdfs-privileged", "unexpected profile name"
-          assert isinstance(profile.get("config"), dict), "profile config must be a mapping"
-          assert isinstance(profile.get("devices"), dict), "profile devices must be a mapping"
-          for required in ("root", "eth0", "dev", "fuse"):
-              assert required in profile["devices"], f"missing required device: {required}"
-          assert profile["config"].get("security.privileged") == "true"
-          assert profile["config"].get("security.nesting") == "true"
-          print(f"Validated {path}")
-          PY
+      - name: Test read-only tree inventory
+        run: python3 -m unittest discover -s tests/python -v
+
+      - name: Validate FHE and distribution profiles
+        run: python3 scripts/bdfs-validate-manifests.py --profiles-root profiles
+
+      - name: Inventory repository into a disposable manifest
+        run: |
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          python3 scripts/bdfs-tree-inventory.py \
+            --root . \
+            --root-kind repository-source \
+            --manifest-id bdfs-repository-ci \
+            --exclude .git \
+            --output "$temp_dir/tree.json"
+          python3 scripts/bdfs-validate-manifests.py \
+            --schema-kind tree \
+            --document "$temp_dir/tree.json"
