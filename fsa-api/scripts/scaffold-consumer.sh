@@ -129,6 +129,7 @@ fsa_quota_check 10 || exit 0
 quota=\$(bash "\${_FSA_ROOT}/fsa-api/core/adapters/quota/status.sh" 2>/dev/null || echo '{}')
 chain=\$(bash "\${_FSA_ROOT}/fsa-api/core/adapters/chain/status.sh" 2>/dev/null || echo '{}')
 
+# shellcheck disable=SC2154 # quota and chain are assigned in the generated consumer adapter.
 python3 -c "
 import json, sys
 quota = json.loads('''${quota}''') if '''${quota}''' != '{}' else {}
