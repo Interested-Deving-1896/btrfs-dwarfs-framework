@@ -19,8 +19,8 @@ on:
       repo_filter:
         description: "Repo name substring filter (blank = all OSP-bound repos)"
         required: false
-        type: string
         default: ""
+        type: string
       dry_run:
         description: "Detect new workflows without opening PRs"
         type: boolean
@@ -53,7 +53,7 @@ jobs:
           data = yaml.safe_load(open('config/gitlab-subgroups.yml'))
           repos = []
           for sg in data.get('subgroups', {}).values():
-          repos.extend(sg.get('repos', []))
+              repos.extend(sg.get('repos', []))
           print(' '.join(sorted(set(repos))))
           " 2>/dev/null || echo "")
           echo "OSP_REPOS=${repos}" >> "$GITHUB_ENV"

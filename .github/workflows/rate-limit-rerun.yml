@@ -58,15 +58,21 @@ jobs:
         run: |
           bash scripts/scan-rate-limit-failures.sh > /tmp/rl-manifest.json
           COUNT=$(python3 -c "import json; print(len(json.load(open('/tmp/rl-manifest.json'))))")
-          echo "candidate_count=${COUNT}" >> "$GITHUB_OUTPUT"
-          echo "manifest_file=/tmp/rl-manifest.json" >> "$GITHUB_OUTPUT"
-          echo "### Scan results" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Found **${COUNT}** rate-limit candidate(s) in the last ${{ inputs.lookback_hours || '2' }}h." >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "candidate_count=${COUNT}"
+            echo "manifest_file=/tmp/rl-manifest.json"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Scan results"
+            echo ""
+            echo "Found **${COUNT}** rate-limit candidate(s) in the last ${{ inputs.lookback_hours || '2' }}h."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
           if [[ "$COUNT" -gt 0 ]]; then
-            echo "| Run ID | Workflow | Reset in |" >> "$GITHUB_STEP_SUMMARY"
-            echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "| Run ID | Workflow | Reset in |"
+              echo "|---|---|---|"
+            } >> "$GITHUB_STEP_SUMMARY"
             python3 scripts/rl-manifest-to-md.py /tmp/rl-manifest.json >> "$GITHUB_STEP_SUMMARY"
           fi
 

@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mount.h>
+#include <sys/sendfile.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
 #include <sys/types.h>
@@ -20,6 +21,7 @@
 #include <unistd.h>
 
 #include "bdfs_daemon.h"
+#include "btrfs_dwarfs/autosnap.h"
 
 /* ── Export: BTRFS subvolume → DwarFS image ─────────────────────────────── */
 int bdfs_job_export_to_dwarfs(struct bdfs_daemon *d, struct bdfs_job *job)
@@ -791,7 +793,7 @@ int bdfs_job_autosnap_rollback(struct bdfs_daemon *d, struct bdfs_job *job)
 	int    ret = 0;
 
 	/* Validate snapshot name prefix */
-	if (strncmp(snap_name, "autosnap-", 9) != 0) {
+	if (!bdfs_autosnap_name_valid(snap_name)) {
 		syslog(LOG_ERR,
 		       "bdfs: autosnap_rollback: '%s' is not an autosnap snapshot",
 		       snap_name);

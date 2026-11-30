@@ -94,7 +94,7 @@ This first pass is **not** a complete Phase 0 reference graph, does not certify 
 
 ## Remaining Phase 0 gaps
 
-This is still a partial map, not an exhaustive consumer graph. Remaining work includes: exact Go module/build roots and package callers; complete `cmd/`, `fsa-api/`, `services/`, `ci/`, `scripts/`, `tools/`, `vendor/`, `schemas/`, `profiles/`, `examples/` and workflow references; all gitlink consumers and pins; root and nested package lockfiles/publish contexts; CLI/API public contracts; and external references to paths. Do not move or consolidate source paths until these gaps are closed and the proposed migration has compatibility tests.
+This is still a partial map, not an exhaustive consumer graph. The canonical Go module/build root for GitLab Enhanced and its Go 1.25.0 toolchain contract are now established. Remaining work includes exhaustive callers and source-of-truth decisions for the parent Go overlays; complete `cmd/`, `fsa-api/`, `services/`, `ci/`, `scripts/`, `tools/`, `vendor/`, `schemas/`, `profiles/`, `examples/` and workflow references; all gitlink consumers and transitive pins; root and nested package lockfiles/publish contexts; CLI/API public contracts; and external references to paths. Do not move or consolidate source paths until these gaps are closed and the proposed migration has compatibility tests.
 
 
 ## Integration gitlink pin inventory
@@ -164,7 +164,7 @@ A current recursive Git tree at `5a7ceaec530146261d0363c6fedd0a6b30b7df61` conta
 - Go directive: `1.25.0`
 - canonical build root: `integrations/gitlab-enhanced/` (the gitlink), not the BDFS parent repository root.
 
-The parent Makefile and CMake comments still state Go >=1.21. That documented minimum is inconsistent with the pinned integration's `go 1.25.0` directive. CMake currently checks only whether a `go` executable exists; if `BUILD_GITLAB_ENHANCED=ON` and Go is absent, it warns and skips the integration rather than failing configuration. This needs a separate build-contract correction and CI coverage.
+The parent Makefile and CMake build contract now enforce Go >=1.25.0 when the GitLab Enhanced integration is requested, matching the pinned module's `go 1.25.0` directive. The Makefile exposes `check-go` and requires it before both Go integration build targets. CMake fails configuration when Go is missing, cannot execute, cannot be parsed, or is older than 1.25.0; the default `BUILD_GITLAB_ENHANCED=OFF` path is unchanged. PR #199 added CI regression tests using fake Go 1.24.0 and 1.25.0 executables, including an early CMake rejection test that fails before submodule initialization. This corrects the former >=1.21 documentation and silent-skip behavior without changing the gitlink pin.
 
 The parent tree also contains Go paths that import the GitLab Enhanced module path but are not independently buildable from the BDFS parent as it has no Go module root:
 
@@ -179,3 +179,9 @@ The parent tree also contains Go paths that import the GitLab Enhanced module pa
 | `environments/supervisor/pkg/supervisor/` | Contains Go supervisor lifecycle files but no enclosing Go module manifest in the BDFS parent tree; runtime/build ownership remains unproven. |
 
 This establishes an important separation: the BDFS parent is not a Go module simply because it tracks Go files. The actual GitLab Enhanced build is owned by the pinned submodule, while parent-level Go additions require an explicit source-of-truth decision, module/build integration, tests, and versioned dependency contract before they can be considered production code. Do not copy these files into the submodule or change gitlinks as part of this audit.
+
+## Follow-up build and workflow findings
+
+- The active `hw-detect-ci.yml` file was a KPort-specific workflow template whose expected `CPU_ARCH` output is not produced by the BDFS hardware-detection scripts. It was moved to `docs/workflow-templates/hw-detect-ci.yml.md` and removed from the active workflow directory; it must be adapted and tested against the BDFS script contract before activation.
+- The active workflow set now retains current mainline CI, FHE-DTE, profile, and boot-image test coverage. The actionlint gate provisions pinned Go 1.25.0 before installing pinned actionlint.
+- The ShellCheck warning baseline was remediated without lowering severity or adding blanket suppressions (PR #196). The CLI/daemon/UAPI source repair and Go toolchain contract are consolidated in PR #201 and are undergoing fresh mainline CI validation.

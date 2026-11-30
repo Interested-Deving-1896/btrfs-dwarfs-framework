@@ -85,18 +85,22 @@ jobs:
           sha=$(git rev-parse --short HEAD)
           tag=$(git tag --points-at HEAD | grep -E '^v[0-9]' | head -1 || true)
           version="${tag:-${sha}}"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=${version}"
+            echo "sha=$(git rev-parse HEAD)"
+            echo "date=$(date -u +%Y-%m-%d)"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set output paths
         id: paths
         run: |
           mkdir -p sbom-output
-          echo "cyclonedx=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.cdx.json" >> "$GITHUB_OUTPUT"
-          echo "spdx=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.spdx.json" >> "$GITHUB_OUTPUT"
-          echo "augmented=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.augmented.cdx.json" >> "$GITHUB_OUTPUT"
-          echo "enriched=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.enriched.cdx.json" >> "$GITHUB_OUTPUT"
+          {
+            echo "cyclonedx=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.cdx.json"
+            echo "spdx=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.spdx.json"
+            echo "augmented=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.augmented.cdx.json"
+            echo "enriched=sbom-output/fork-sync-all-${{ steps.version.outputs.version }}.enriched.cdx.json"
+          } >> "$GITHUB_OUTPUT"
 
       # ── Stage 1: Generate ──────────────────────────────────────────────────
 
@@ -138,7 +142,13 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           SHA: ${{ steps.version.outputs.sha }}
           DATE: ${{ steps.version.outputs.date }}
+          INPUT_SBOM: ${{ steps.paths.outputs.cyclonedx }}
+          OUTPUT_SBOM: ${{ steps.paths.outputs.augmented }}
         run: |
+          if [[ "$INPUT_SBOM" == "$OUTPUT_SBOM" ]]; then
+            echo "::error::SBOM input and output paths must differ"
+            exit 1
+          fi
           sbomasm edit \
             --subject document \
             --name "fork-sync-all" \
@@ -147,9 +157,9 @@ jobs:
             --author "Tool: fork-sync-all generate-sbom.yml" \
             --repository "https://github.com/Interested-Deving-1896/fork-sync-all" \
             --license "GPL-3.0-only" \
-            "${{ steps.paths.outputs.cyclonedx }}" \
-            > "${{ steps.paths.outputs.augmented }}"
-          echo "Augmented SBOM: $(wc -c < "${{ steps.paths.outputs.augmented }}") bytes"
+            "$INPUT_SBOM" \
+            > "$OUTPUT_SBOM"
+          echo "Augmented SBOM: $(wc -c < "$OUTPUT_SBOM") bytes"
 
       # ── Stage 3: Enrich ────────────────────────────────────────────────────
 

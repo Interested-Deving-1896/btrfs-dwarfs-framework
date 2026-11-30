@@ -21,14 +21,7 @@ on:
         description: "Only sync repos from this GitLab subgroup"
         required: false
         default: ""
-        type: choice
-        options:
-          - ""
-          - penguins-eggs_deving
-          - immutable-filesystem_deving
-          - linux-kernel_filesystem_deving
-          - incus_deving
-          - ops
+        type: string
       rate_limit_rerun:
         description: "Set by rate-limit-rerun workflow — prevents re-trigger loops"
         required: false

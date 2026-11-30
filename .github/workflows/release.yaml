@@ -47,7 +47,10 @@ jobs:
           {
             echo "## Changes"
             echo ""
-            echo "$LOG" | sed 's/^/- /'
+            if [[ -n "$LOG" ]]; then
+              LOG="- ${LOG//$'\n'/$'\n'- }"
+            fi
+            echo "$LOG"
             echo ""
             echo "## Install"
             echo ""
