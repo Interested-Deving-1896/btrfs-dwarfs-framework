@@ -152,7 +152,6 @@ TELEMETRY_HITS=$(grep -rn "mixpanel\|segment\.com\|amplitude\.com\|hotjar\|ga\.j
     "${REPO_ROOT}/scripts/" "${REPO_ROOT}/.github/workflows/" 2>/dev/null \
     | grep -v "\.pyc\|eco-audit" \
     | wc -l | tr -dc '0-9' || echo "0")
-info "REST API loop references: ${REST_LOOP_COUNT}"
 TELEMETRY_HITS="${TELEMETRY_HITS:-0}"
 
 if [[ "${TELEMETRY_HITS}" -eq 0 ]]; then
@@ -182,6 +181,7 @@ GRAPHQL_COUNT=$(grep -rl "graphql\|api/graphql\|gh_api_graphql" \
     "${REPO_ROOT}/scripts/" "${REPO_ROOT}/.github/workflows/" 2>/dev/null | wc -l | tr -d ' ')
 REST_LOOP_COUNT=$(grep -rn "for.*in.*repos\|while.*repos\|gh api.*repos" \
     "${REPO_ROOT}/scripts/" 2>/dev/null | grep -v "graphql\|#" | wc -l | tr -d ' ' || echo "0")
+info "REST API loop references: ${REST_LOOP_COUNT}"
 
 # Check for concurrency groups (prevents queue pile-ups)
 CONCURRENCY_COUNT=$(grep -l "^concurrency:" "${REPO_ROOT}/.github/workflows/"*.yml 2>/dev/null | wc -l | tr -d ' ')
