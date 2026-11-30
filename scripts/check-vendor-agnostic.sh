@@ -45,7 +45,7 @@ fallbacks = [
         re.IGNORECASE,
     ),
     re.compile(
-        rf"\|\|\s*['\"][^'\"]*(?:{distro}|{mirror})[^'\"]*['\"]"
+        rf"\?\?\s*['\"][^'\"]*(?:{distro}|{mirror})[^'\"]*['\"]"
         re.IGNORECASE,
     ),
 ]
