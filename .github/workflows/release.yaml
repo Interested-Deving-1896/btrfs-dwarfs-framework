@@ -44,10 +44,47 @@ jobs:
             LOG=$(git log --oneline --no-merges)
           fi
           # Write to file for the release body
+          if [[ -n "$LOG" ]]; then
+            LOG="- ${LOG//
+            echo "## Install"
+            echo ""
+            echo '```bash'
+            echo "curl -fsSL https://github.com/${{ github.repository }}/archive/refs/tags/${{ steps.version.outputs.version }}.tar.gz | tar xz"
+            echo "cd incus-windows-toolkit-${{ steps.version.outputs.version }}"
+            echo "sudo make install"
+            echo '```'
+          } > release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          body_path: release-notes.md
+          files: |
+            incus-windows-toolkit-*.tar.gz
+            incus-windows-toolkit-*.tar.gz.sha256
+          generate_release_notes: false\n'/
+            echo "## Install"
+            echo ""
+            echo '```bash'
+            echo "curl -fsSL https://github.com/${{ github.repository }}/archive/refs/tags/${{ steps.version.outputs.version }}.tar.gz | tar xz"
+            echo "cd incus-windows-toolkit-${{ steps.version.outputs.version }}"
+            echo "sudo make install"
+            echo '```'
+          } > release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          body_path: release-notes.md
+          files: |
+            incus-windows-toolkit-*.tar.gz
+            incus-windows-toolkit-*.tar.gz.sha256
+          generate_release_notes: false\n'- }"
+          fi
           {
             echo "## Changes"
             echo ""
-            echo "$LOG" | sed 's/^/- /'
+            echo "$LOG"
             echo ""
             echo "## Install"
             echo ""
