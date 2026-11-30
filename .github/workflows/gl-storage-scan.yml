@@ -23,19 +23,19 @@ jobs:
             echo "Page ${PAGE}: ${COUNT} projects"
             if [ "${COUNT}" -eq 0 ]; then break; fi
             ALL_PROJECTS=$(echo "${ALL_PROJECTS}${BATCH}" | python3 -c "
-import sys, json
-data = sys.stdin.read()
-# Split on the boundary between the two JSON arrays
-import re
-arrays = re.findall(r'\[.*?\]', data, re.DOTALL)
-combined = []
-for a in arrays:
-    try:
-        combined.extend(json.loads(a))
-    except:
-        pass
-print(json.dumps(combined))
-")
+          import sys, json
+          data = sys.stdin.read()
+          # Split on the boundary between the two JSON arrays
+          import re
+          arrays = re.findall(r'\[.*?\]', data, re.DOTALL)
+          combined = []
+          for a in arrays:
+              try:
+                  combined.extend(json.loads(a))
+              except:
+                  pass
+          print(json.dumps(combined))
+          ")
             PAGE=$((PAGE + 1))
             if [ "${PAGE}" -gt 20 ]; then break; fi  # safety cap
           done
