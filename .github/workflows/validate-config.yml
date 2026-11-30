@@ -130,7 +130,7 @@ jobs:
   validate-gitlab-subgroups:
     name: Validate gitlab-subgroups.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -156,7 +156,7 @@ jobs:
   validate-live-chain-manifest:
     name: Validate live-chain admission manifest
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -180,7 +180,7 @@ jobs:
   validate-workflow-guards:
     name: Validate workflow guards and GitLab CI refs
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -213,7 +213,7 @@ jobs:
   validate-registered-imports:
     name: Validate registered-imports.json
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -237,7 +237,7 @@ jobs:
   validate-cost-profiles:
     name: Validate workflow-cost-profiles.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -261,7 +261,7 @@ jobs:
   validate-agent-budget:
     name: Validate agent-budget.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -285,7 +285,7 @@ jobs:
   validate-priority-tiers:
     name: Validate workflow-priority-tiers.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -309,7 +309,7 @@ jobs:
   validate-template-config:
     name: Validate template-manifest.yml and template-consumers.yml
     needs: fsa-check
-    if: needs.fsa-check.outputs.managed == 'true'
+    if: github.repository == 'Interested-Deving-1896/fork-sync-all'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -453,34 +453,11 @@ jobs:
             echo "::error::AgentShield did not produce a non-empty JSON report"
             exit 1
           }
-          # Parse report and fail closed if the scanner output is invalid.
-          python3 - << 'PYEOF'
-          import json, sys, os
-          report_path = "/tmp/agentshield-report.json"
-          if not os.path.exists(report_path) or os.path.getsize(report_path) == 0:
-              print("::error::AgentShield report missing or empty")
-              sys.exit(1)
-          try:
-              with open(report_path, encoding="utf-8") as stream:
-                  report = json.load(stream)
-          except Exception as e:
-              print(f"::error::AgentShield report could not be parsed: {e}")
-              sys.exit(1)
-          if not isinstance(report, dict) or not isinstance(report.get("findings"), list):
-              print("::error::AgentShield report has an unexpected schema (findings must be a list)")
-              sys.exit(1)
-          findings = report.get("findings", [])
-          criticals = [f for f in findings if f.get("severity") == "critical"]
-          grade = report.get("grade", "?")
-          score = report.get("score", "?")
-          print(f"AgentShield grade: {grade} ({score}/100)")
-          print(f"Total findings: {len(findings)} ({len(criticals)} critical)")
-          if criticals:
-              print("Critical findings:")
-              for f in criticals[:10]:
-                  print(f"  [{f.get('severity','?')}] {f.get('title','?')} — {f.get('file','?')}:{f.get('line','?')}")
-              sys.exit(1)
-          PYEOF
+          # Only exact, line-verified npm SHA-512 integrity false positives are
+          # classified as scanner noise. Every other critical finding fails closed.
+          python3 scripts/validate_agentshield_report.py \
+            --report /tmp/agentshield-report.json \
+            --lockfile package-lock.json
 
       - name: Upload AgentShield report
         if: ${{ always() && inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
