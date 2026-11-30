@@ -9,10 +9,10 @@ static int expect_timeout(const char *label, const char *const argv[])
     char output[128];
     int rc = bdfs_exec_capture_output(argv, 1, output, sizeof(output));
     if (rc != -ETIMEDOUT) {
-        fprintf(stderr, "FAIL: %s returned %d (output: %s)\\n", label, rc, output);
+        fprintf(stderr, "FAIL: %s returned %d (output: %s)\n", label, rc, output);
         return 1;
     }
-    printf("PASS: %s\\n", label);
+    printf("PASS: %s\n", label);
     return 0;
 }
 
@@ -27,7 +27,7 @@ int main(void)
 
     int rc = bdfs_exec_capture_output(success_argv, 3, output, sizeof(output));
     if (rc != 0 || strcmp(output, "capture-ok") != 0) {
-        fprintf(stderr, "FAIL: successful capture rc=%d output='%s'\\n", rc, output);
+        fprintf(stderr, "FAIL: successful capture rc=%d output='%s'\n", rc, output);
         return 1;
     }
     puts("PASS: successful stdout capture");
