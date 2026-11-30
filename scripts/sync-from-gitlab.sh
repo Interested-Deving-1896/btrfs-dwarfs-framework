@@ -182,6 +182,8 @@ sync_repo() {
   local gl_url="https://oauth2:${GITLAB_TOKEN}@gitlab.com/${gl_path}.git"
 
   local work_dir
+  local gh_url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_OWNER}/${gh_name}.git"
+
   work_dir=$(mktemp -d)
 
   info "  Cloning gitlab.com/${gl_path} ..."
