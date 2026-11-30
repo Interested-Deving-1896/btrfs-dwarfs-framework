@@ -131,7 +131,7 @@ jobs:
             "$REPO" "$UPSTREAM_REPO" "${CONTACT:-_not provided_}" "$TODAY" "$REPO" "$UPSTREAM_REPO" "$NEW_ENTRY" > /tmp/pr_body.txt
 
           # Open registration issue against upstream repo
-          PAYLOAD=$(python3 -c "import json,sys; b=open('/tmp/pr_body.txt').read(); print(json.dumps({'title':'OTA opt-in: $REPO','body':b,'labels':['ota-registration']}))")
+          PAYLOAD=$(REPO="$REPO" python3 -c "import json,sys,os; b=open('/tmp/pr_body.txt').read(); print(json.dumps({'title':'OTA opt-in: ' + os.environ['REPO'],'body':b,'labels':['ota-registration']}))")
           curl -s -X POST \
             -H "Authorization: token ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
