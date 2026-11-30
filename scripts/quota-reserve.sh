@@ -91,6 +91,7 @@ info "Quota below reserve floor by ${deficit} calls — scanning queued runs..."
 # Workflows are cancelled lowest-priority-first.
 # Tier 1 (CRITICAL) is never cancelled.
 
+# shellcheck disable=SC2034 # Tier map retained for the pending priority-aware cancellation selector.
 declare -A WORKFLOW_TIER
 # Tier 1 — CRITICAL (never cancelled)
 WORKFLOW_TIER["Rotate Secret Token"]=1
