@@ -48,9 +48,11 @@ jobs:
 
       - name: Determine scan target
         id: target
+        env:
+          VENDOR_DIR: ${{ inputs.vendor_dir }}
         run: |
-          if [[ -n "${{ inputs.vendor_dir }}" ]]; then
-            echo "dir=vendor/${{ inputs.vendor_dir }}" >> "$GITHUB_OUTPUT"
+          if [[ -n "$VENDOR_DIR" ]]; then
+            echo "dir=vendor/$VENDOR_DIR" >> "$GITHUB_OUTPUT"
           else
             echo "dir=vendor" >> "$GITHUB_OUTPUT"
           fi

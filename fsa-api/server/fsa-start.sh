@@ -66,18 +66,20 @@ with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
 print(str(c.get('consumer',{}).get('enabled', False)).lower())
 " 2>/dev/null || echo "false")
   if [[ "$_consumer_enabled" == "true" ]]; then
-    export CONSUMER_BRAND=$(python3 -c "
+    CONSUMER_BRAND=$(python3 -c "
 import yaml
 with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
     c = yaml.safe_load(f) or {}
 print(c.get('consumer',{}).get('brand',''))
-" 2>/dev/null)
-    export CONSUMER_PREFIX=$(python3 -c "
+    " 2>/dev/null) || CONSUMER_BRAND=""
+    export CONSUMER_BRAND
+    CONSUMER_PREFIX=$(python3 -c "
 import yaml
 with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
     c = yaml.safe_load(f) or {}
 print(c.get('consumer',{}).get('api_prefix',''))
-" 2>/dev/null)
+    " 2>/dev/null) || CONSUMER_PREFIX=""
+    export CONSUMER_PREFIX
   fi
 fi
 FSA_CONSUMER_CFG="${FSA_CONSUMER_CFG:-$FSA_API_ROOT/config/fsa-consumer.yml}"
