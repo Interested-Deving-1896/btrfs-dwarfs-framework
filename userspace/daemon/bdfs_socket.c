@@ -29,6 +29,7 @@
 #include <sys/stat.h>
 
 #include "bdfs_daemon.h"
+#include "btrfs_dwarfs/autosnap.h"
 #include "bdfs_policy.h"
 
 #define BDFS_SOCK_BACKLOG   8
@@ -447,7 +448,7 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 			goto send;
 		}
 
-		if (strncmp(snapshot_name, "autosnap-", 9) != 0) {
+		if (!bdfs_autosnap_name_valid(snapshot_name)) {
 			snprintf(resp, sizeof(resp),
 				 "{\"status\":-22,\"error\":"
 				 "\"snapshot_name must start with autosnap-\"}\n");
