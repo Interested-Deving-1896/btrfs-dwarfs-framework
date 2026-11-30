@@ -473,6 +473,8 @@ int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
 	}
 	if (pid == 0) {
 		int devnull;
+		if (setpgid(0, 0) < 0)
+			_exit(126);
 		close(pipefd[0]);
 		if (dup2(pipefd[1], STDOUT_FILENO) < 0)
 			_exit(126);
@@ -487,6 +489,14 @@ int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
 	}
 
 	close(pipefd[1]);
+	if (setpgid(pid, pid) < 0 && errno != EACCES && errno != ESRCH) {
+		int err = errno;
+		(void)kill(-pid, SIGKILL);
+		(void)kill(pid, SIGKILL);
+		(void)waitpid(pid, NULL, 0);
+		close(pipefd[0]);
+		return -err;
+	}
 	int flags = fcntl(pipefd[0], F_GETFL, 0);
 	if (flags >= 0)
 		(void)fcntl(pipefd[0], F_SETFL, flags | O_NONBLOCK);
@@ -497,8 +507,9 @@ int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
 		int pr = poll(&pfd, 1, 100);
 		if (pr < 0 && errno != EINTR) {
 			int err = errno;
-			kill(pid, SIGKILL);
-			waitpid(pid, NULL, 0);
+			(void)kill(-pid, SIGKILL);
+			(void)kill(pid, SIGKILL);
+			(void)waitpid(pid, NULL, 0);
 			close(pipefd[0]);
 			return -err;
 		}
@@ -540,9 +551,20 @@ int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
 			struct timespec now;
 			clock_gettime(CLOCK_MONOTONIC, &now);
 			long elapsed = (long)(now.tv_sec - start.tv_sec);
-			if (elapsed >= timeout_s && !exited) {
-				kill(pid, SIGKILL);
-				waitpid(pid, &status, 0);
+			/*
+			 * The direct child may exit while a descendant still holds the
+			 * pipe open. The deadline covers both child exit and EOF; kill
+			 * the dedicated process group so inherited writers cannot hang
+			 * the caller indefinitely.
+			 */
+			if (elapsed >= timeout_s && (!exited || !eof)) {
+				struct timespec grace = { 0, 100 * 1000000L };
+				(void)kill(-pid, SIGTERM);
+				(void)nanosleep(&grace, NULL);
+				(void)kill(-pid, SIGKILL);
+				(void)kill(pid, SIGKILL);
+				if (!exited)
+					(void)waitpid(pid, &status, 0);
 				close(pipefd[0]);
 				buf[used] = '\0';
 				return -ETIMEDOUT;
