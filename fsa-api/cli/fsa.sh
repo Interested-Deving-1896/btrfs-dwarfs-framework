@@ -88,12 +88,12 @@ _curl_download() {
 # ── Argument parsing ──────────────────────────────────────────────────────────
 POSITIONAL=()
 while [[ $# -gt 0 ]]; do
+  # shellcheck disable=SC2034 # DIRECT is parsed for compatibility; execution is tracked in issue #197.
   case "$1" in
     --api)      FSA_API_URL="$2"; shift 2 ;;
     --token)    FSA_AUTH="$2";    shift 2 ;;
     --dry-run)  DRY_RUN="true";   shift ;;
     --json)     JSON_RAW="true";  shift ;;
-    # shellcheck disable=SC2034 # Parsed for compatibility; direct execution is tracked in issue #197.
     --direct)   DIRECT="true";    shift ;;
     --help|-h)  _usage ;;
     *)          POSITIONAL+=("$1"); shift ;;
