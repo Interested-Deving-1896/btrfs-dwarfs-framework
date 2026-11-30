@@ -7,7 +7,11 @@ on:
         description: 'Action to perform'
         required: true
         default: 'build'
-        type: string
+        type: choice
+        options:
+          - build
+          - export
+          - update
           - dev-info     # print setup instructions only
       gitbook_space_url:
         description: 'Published gitbook.com space URL (for export action)'
