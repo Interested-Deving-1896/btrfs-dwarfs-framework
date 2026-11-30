@@ -17,6 +17,7 @@ on:
       branch:
         description: 'XanMod branch (MAIN/EDGE/LTS/RT)'
         required: false
+        type: string
         default: 'MAIN'
 
 jobs:
