@@ -58,6 +58,12 @@ add_executable(test_exec_wrappers test_exec_wrappers.c)
 target_compile_definitions(test_exec_wrappers PRIVATE BDFS_UNIT_TEST)
 add_test(NAME exec_wrappers COMMAND test_exec_wrappers)
 
+# ── test_exec_capture ─────────────────────────────────────────────────────
+# Exercises real child-process timeout and pipe-EOF handling without BTRFS.
+add_executable(test_exec_capture test_exec_capture.c ../../userspace/daemon/bdfs_exec.c)
+target_compile_definitions(test_exec_capture PRIVATE BDFS_UNIT_TEST BDFS_CMAKE_BUILD)
+add_test(NAME exec_capture COMMAND test_exec_capture)
+
 # ── test_copyup_job ──────────────────────────────────────────────────────────
 # Tests copy-up file copy logic and ioctl argument construction.
 add_executable(test_autosnap_name test_autosnap_name.c)
