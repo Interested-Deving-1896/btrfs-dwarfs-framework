@@ -3,6 +3,7 @@
 #define BDFS_AUTOSNAP_NAME_H
 
 #include <stdbool.h>
+#include <stddef.h>
 
 /*
  * Autosnapshot names are single BTRFS subvolume path components. The prefix
