@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 _INTEGRITY_RE = re.compile(
-    r'^\\s*"integrity"\\s*:\\s*"sha512-([A-Za-z0-9+/]+={0,2})",?\\s*$'
+    r'^\s*"integrity"\s*:\s*"sha512-([A-Za-z0-9+/]+={0,2})",?\s*$'
 )
 _FALSE_POSITIVE_TITLE = "Hardcoded Azure storage account key"
 
