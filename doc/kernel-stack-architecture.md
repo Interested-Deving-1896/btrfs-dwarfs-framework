@@ -60,7 +60,7 @@ The current BDFS `kernel/Makefile` invokes Kbuild directly using `KDIR` (default
 LKF already exposes `lkf kbuild module` with source, output, kernel build directory, architecture, compiler, LLVM and cross-compiler options. The intended integration is:
 
 1. Select a verified kernel build artifact and its matching headers/build tree.
-2. Pass its explicit `KDIR` and target architecture to LKF.
+2. Pass its explicit `KDIR` and target architecture to LKF; never rely on LKF's host-kernel/host-architecture defaults for cross-kernel or cross-architecture builds, and do not pass `--install` in CI.
 3. Build `kernel/btrfs_dwarfs` without installing or loading it.
 4. Validate module compilation, modpost, symbols, vermagic and required kernel configuration.
 5. Record the exact kernel source commit, config hash, toolchain, module hash and build provenance.
