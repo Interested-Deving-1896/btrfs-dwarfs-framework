@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "environment": {
+    "name": "example-debian-workspace",
+    "version": "1",
+    "target_os": "linux",
+    "target_distribution": "debian",
+    "target_release": "trixie",
+    "architecture": "x86_64",
+    "abi": "gnu"
+  },
+  "dependencies": [
+    {
+      "name": "example-tool",
+      "version": "1.0.0",
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "architecture": "x86_64",
+      "abi": "gnu",
+      "runtime_dependencies": [],
+      "install_mode": "package_manager",
+      "required": true
+    }
+  ]
+}
