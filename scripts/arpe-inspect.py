@@ -103,17 +103,18 @@ def inspect_project(source: Path, target: str) -> dict[str, Any]:
     crates: list[dict[str, Any]] = []
     git_dependencies: list[str] = []
 
-    for path in [root_manifest_path, *packages]:
+    for path in sorted(set([root_manifest_path, *packages])):
         rel = path.relative_to(root).as_posix()
         inputs.append({"path": rel, "sha256": sha256_file(path)})
         doc = root_manifest if path == root_manifest_path else read_toml(path)
         package = doc.get("package", {})
-        crates.append({
-            "manifest": rel,
-            "name": package.get("name") if isinstance(package, dict) else None,
-            "version": package.get("version") if isinstance(package, dict) else None,
-            "edition": package.get("edition") if isinstance(package, dict) else None,
-        })
+        if isinstance(package, dict) and package.get("name"):
+            crates.append({
+                "manifest": rel,
+                "name": package.get("name"),
+                "version": package.get("version"),
+                "edition": package.get("edition"),
+            })
         for dep_name, dep in dependency_tables(doc):
             if "git" in dep:
                 git_dependencies.append(dep_name)
