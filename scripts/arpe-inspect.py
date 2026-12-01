@@ -45,7 +45,7 @@ def workspace_manifests(root: Path, manifest: dict[str, Any]) -> list[Path]:
     if not isinstance(members, list) or not all(isinstance(x, str) for x in members):
         raise ValueError("[workspace].members must be an array of strings")
     candidates: set[Path] = set()
-    if (root / "package").get("name"):
+    if isinstance(manifest.get("package"), dict) and manifest["package"].get("name"):
         candidates.add(root / "Cargo.toml")
     for pattern in members:
         rel = Path(pattern)
