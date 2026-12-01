@@ -156,31 +156,16 @@ func TestEvictArtifactFile_NoBdfsArchiveDir(t *testing.T) {
 	}
 }
 
-// TestEvictArtifactFile_BdfsAbsent verifies that when BdfsArchiveDir is set
-// but bdfs is not on PATH, eviction falls back to plain os.Remove.
+// TestEvictArtifactFile_BdfsAbsent verifies that archive mode retains the
+// source when the bdfs executable is unavailable.
 func TestEvictArtifactFile_BdfsAbsent(t *testing.T) {
 	dir := t.TempDir()
 	f := filepath.Join(dir, "artifact.zip")
-	if err := os.WriteFile(f, []byte("payload"), 0644); err != nil {
-		t.Fatal(err)
-	}
-	archiveDir := filepath.Join(dir, "archives")
-
-	// Ensure bdfs is not findable by restricting PATH to an empty temp dir.
+	if err := os.WriteFile(f, []byte("payload"), 0644); err != nil { t.Fatal(err) }
 	emptyBin := t.TempDir()
 	t.Setenv("PATH", emptyBin)
-
-	ok := evictArtifactFile(f, archiveDir)
-	if !ok {
-		t.Fatal("evictArtifactFile returned false, expected true (fallback delete)")
-	}
-	if _, err := os.Stat(f); !os.IsNotExist(err) {
-		t.Error("expected file to be removed via fallback delete")
-	}
-	// Archive dir should not have been created — bdfs was never called.
-	if _, err := os.Stat(archiveDir); !os.IsNotExist(err) {
-		t.Error("archive dir should not exist when bdfs is absent")
-	}
+	if evictArtifactFile(f, filepath.Join(dir, "archives")) { t.Fatal("expected retry when bdfs is absent") }
+	if _, err := os.Stat(f); err != nil { t.Fatalf("source must be retained: %v", err) }
 }
 
 // TestEvictArtifactFile_BdfsSucceeds verifies that when a stub bdfs binary is
@@ -207,7 +192,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-mkdir -p "$(dirname "$IMAGE")"
+/bin/mkdir -p "$(/usr/bin/dirname "$IMAGE")"
 echo "stub-dwarfs" > "$IMAGE"
 exit 0
 `
@@ -236,33 +221,33 @@ exit 0
 	}
 }
 
-// TestEvictArtifactFile_BdfsFails verifies that when bdfs exits non-zero,
-// eviction falls back to plain os.Remove so the artifact is still cleaned up.
+// TestEvictArtifactFile_BdfsFails verifies that a failed archive operation
+// retains the source instead of falling back to destructive deletion.
 func TestEvictArtifactFile_BdfsFails(t *testing.T) {
 	dir := t.TempDir()
 	f := filepath.Join(dir, "artifact.zip")
-	if err := os.WriteFile(f, []byte("payload"), 0644); err != nil {
-		t.Fatal(err)
-	}
-	archiveDir := filepath.Join(dir, "archives")
-
-	// Stub bdfs that always fails.
+	if err := os.WriteFile(f, []byte("payload"), 0644); err != nil { t.Fatal(err) }
 	stubBin := t.TempDir()
 	stubPath := filepath.Join(stubBin, "bdfs")
-	if err := os.WriteFile(stubPath, []byte("#!/bin/sh\nexit 1\n"), 0755); err != nil {
-		t.Fatal(err)
-	}
+	if err := os.WriteFile(stubPath, []byte("#!/bin/sh\nexit 1\n"), 0755); err != nil { t.Fatal(err) }
 	t.Setenv("PATH", stubBin)
+	if evictArtifactFile(f, filepath.Join(dir, "archives")) { t.Fatal("expected retry when demote fails") }
+	if _, err := os.Stat(f); err != nil { t.Fatalf("source must be retained: %v", err) }
+}
 
-	ok := evictArtifactFile(f, archiveDir)
-	if !ok {
-		t.Fatal("evictArtifactFile returned false, expected true (fallback delete)")
-	}
-
-	// Original should still be removed via the fallback path.
-	if _, err := os.Stat(f); !os.IsNotExist(err) {
-		t.Error("expected artifact to be removed via fallback delete after bdfs failure")
-	}
+// A successful bdfs exit without a usable archive must not delete the source.
+func TestEvictArtifactFile_EmptyArchiveRetainsSource(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "artifact.zip")
+	if err := os.WriteFile(f, []byte("payload"), 0644); err != nil { t.Fatal(err) }
+	archiveDir := filepath.Join(dir, "archives")
+	stubBin := t.TempDir()
+	stubPath := filepath.Join(stubBin, "bdfs")
+	script := "#!/bin/sh\nwhile [ $# -gt 0 ]; do case \"$1\" in --image-name) shift; IMAGE=\"$1\";; esac; shift; done\n/bin/mkdir -p \"$(/usr/bin/dirname \"$IMAGE\")\"\n: > \"$IMAGE\"\n"
+	if err := os.WriteFile(stubPath, []byte(script), 0755); err != nil { t.Fatal(err) }
+	t.Setenv("PATH", stubBin)
+	if evictArtifactFile(f, archiveDir) { t.Fatal("empty archive must not permit source deletion") }
+	if _, err := os.Stat(f); err != nil { t.Fatalf("source must be retained: %v", err) }
 }
 
 // TestEvictExpiredArtifacts_WithBdfsArchiveDir exercises the full eviction
@@ -286,7 +271,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-mkdir -p "$(dirname "$IMAGE")"
+/bin/mkdir -p "$(/usr/bin/dirname "$IMAGE")"
 echo "stub-dwarfs" > "$IMAGE"
 exit 0
 `

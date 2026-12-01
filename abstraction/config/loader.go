@@ -326,7 +326,7 @@ type BandwidthConfig struct {
 
 	// BdfsArchiveDir, when non-empty, causes evicted artifacts to be compressed
 	// into DwarFS images in this directory rather than being permanently deleted.
-	// Requires bdfs to be installed on the host; falls back to plain deletion
+	// Requires bdfs to be installed on the host; retains the original artifact
 	// when bdfs is absent or the demote operation fails.
 	// Set via GITLAB_ENHANCED_BANDWIDTH_BDFS_ARCHIVE_DIR.
 	BdfsArchiveDir string `yaml:"bdfs_archive_dir"`
