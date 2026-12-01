@@ -1,0 +1,35 @@
+# BDFS-owned read-only API extension routes.
+# These routes are consumed by the FSA Multi-API Engine after the BDFS
+# consumer explicitly opts in. No write, import, activation or sync routes.
+# Adapter-level authentication is fail-closed; auth metadata is also exposed
+# for backends that enforce route-level bearer authentication.
+routes:
+  - path: /integrations
+    script: adapters/list.sh
+    method: GET
+    auth: true
+
+  - path: /integrations/inspect
+    script: adapters/inspect.sh
+    method: GET
+    auth: true
+
+  - path: /integrations/validate
+    script: adapters/validate.sh
+    method: GET
+    auth: true
+
+  - path: /integrations/provenance
+    script: adapters/provenance.sh
+    method: GET
+    auth: true
+
+  - path: /integrations/compatibility
+    script: adapters/compatibility.sh
+    method: GET
+    auth: true
+
+  - path: /integrations/status
+    script: adapters/status.sh
+    method: GET
+    auth: true
