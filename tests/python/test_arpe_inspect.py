@@ -45,6 +45,16 @@ class ArpeInspectTests(unittest.TestCase):
             self.assertFalse(first["publication_enabled"])
             self.assertEqual([item["name"] for item in first["crates"]], ["sample"])
 
+    def test_plan_is_independent_of_checkout_directory(self):
+        with tempfile.TemporaryDirectory() as first_tmp, tempfile.TemporaryDirectory() as second_tmp:
+            first_root = Path(first_tmp)
+            second_root = Path(second_tmp)
+            self.make_project(first_root)
+            self.make_project(second_root)
+            first = MODULE.inspect_project(first_root, "x86_64-unknown-linux-gnu")
+            second = MODULE.inspect_project(second_root, "x86_64-unknown-linux-gnu")
+            self.assertEqual(first, second)
+
     def test_missing_lockfile_and_toolchain_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
