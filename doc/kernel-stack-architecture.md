@@ -132,3 +132,86 @@ The distribution's known-good recovery kernel must remain available independentl
 - [XanMod provider export #27](https://github.com/Interested-Deving-1896/xanmod-unified-kernel/issues/27)
 
 This document is an architecture baseline. It is not a declaration that the complete stack is already integrated, compiled, installed or boot-verified.
+
+
+## 8. BDFS RootFS, package staging and kernel-artifact storage
+
+BDFS is the filesystem/storage and target-environment composition layer for this stack. It does not replace LKF's kernel build engine or LKM's kernel lifecycle manager.
+
+The intended artifact path is:
+
+```text
+Liquorix + XanMod pinned inputs
+          │
+          ▼
+       Liqxanmod ───────┐
+Liquorix standalone ───┼──> LKF kernel build / package outputs
+XanMod standalone ─────┘                 │
+                                        ▼
+                          verified kernel artifact set
+                                        │
+                       ┌────────────────┴────────────────┐
+                       ▼                                 ▼
+              LKM inventory/selection          BDFS module build
+              and lifecycle plan               via LKF Kbuild
+                       │                                 │
+                       └──────────────┬──────────────────┘
+                                      ▼
+                          compatibility/provenance gate
+                                      │
+                                      ▼
+                        disposable RootFS/package staging
+                                      │
+                         ┌────────────┴─────────────┐
+                         ▼                          ▼
+                 BTRFS writable staging      verified read-only
+                 + snapshots                 DwarFS archive
+                         │                          │
+                         └────────────┬─────────────┘
+                                      ▼
+                         BDFS blended namespace
+                                      │
+                                      ▼
+                     explicit image / boot integration
+```
+
+BDFS responsibilities in this flow:
+
+1. **Profile and policy:** use the Linux Kernel FHE and Linux Distribution FHE profiles to describe the target kernel, architecture, distro/release, package manager, RootFS, init system and filesystem layout. Keep kernel source trees, Kbuild output trees, package staging roots, installed RootFS trees and BTRFS subvolume topology as separate typed roots.
+2. **Artifact intake:** accept only immutable, identified artifacts and manifests from LKF/kernel product pipelines. Validate hashes, architecture, kernel release, headers, modules, config identity, ABI/vermagic, signing metadata and provenance before staging.
+3. **BDFS module compatibility:** build `kernel/btrfs_dwarfs` as an external module against the exact target kernel build tree and matching `Module.symvers`/headers. A successful compile is a build result, not proof of runtime compatibility or bootability.
+4. **Package staging:** assemble kernel image, modules, headers, firmware dependencies, initramfs inputs and BDFS userspace components in an isolated, disposable target RootFS. Use the distribution-specific package adapter and verify package ownership/path collisions before creating an image.
+5. **Storage lifecycle:** use a writable BTRFS subvolume for active staging and test mutations; snapshot before transformations; export verified, immutable build inputs or release artifacts to DwarFS for compact archival/distribution. Never demote or delete the active RootFS, active kernel, or the only recovery artifact as part of routine cleanup.
+6. **Namespace composition:** expose the staged RootFS and versioned artifacts through a BDFS blended namespace. Preserve a clear distinction between a read-only DwarFS lower layer and the writable BTRFS upper layer; never treat an archive as a writable active RootFS.
+7. **Deployment handoff:** BDFS produces a staged image/package and evidence bundle. LKM owns kernel inventory and lifecycle decisions; distro-specific boot tooling owns installation and boot-entry activation. These operations remain separate, explicit and reversible.
+
+### Tri-kernel policy composition
+
+The BDFS tri-kernel profile remains an ordered selection/recovery policy, not a merged source tree:
+
+- Primary: Liqxanmod.
+- Fallback 1: Liquorix Unified Kernel.
+- Fallback 2: XanMod Unified Kernel.
+
+Each role must retain its own immutable source identity, package identity, config/patch provenance, module compatibility evidence and boot validation state. BDFS may store and stage all three side by side, but it must not infer that one kernel can substitute for another when an artifact is missing or unverified. Preserve the distribution's independent known-good recovery kernel.
+
+### RootFS profile admission
+
+BDFS may remain the preferred/default RootFS framework, but a target profile is not supported merely because its schema validates. Admit each Debian, Devuan and Ubuntu release/architecture/deployment variant only after its package, init-system, usr-merge, module, initramfs, storage and disposable-VM tests pass. Desktop, server/cloud, Incus/container and immutable/bootc/OSTree profiles require separate evidence.
+
+The BDFS kernel blend module and its userspace fallback are separate runtime implementations. The userspace fallback must not be assumed to provide early-boot RootFS mounting or kernel-module-equivalent behavior without dedicated initramfs and boot tests.
+
+## 9. Target-kernel-safe initramfs integration
+
+The current `boot/initramfs/hooks/bdfs` checks for the module under `/lib/modules/$(uname -r)/extra/`. During an initramfs build for a kernel other than the one currently running, `uname -r` can identify the host kernel rather than the target image kernel. This can cause the hook to omit the BDFS module from the target initramfs or inspect the wrong module tree.
+
+Before enabling BDFS RootFS boot profiles:
+
+- resolve the target kernel release and module root using the supported initramfs-tools hook interface, not the host's `uname -r`;
+- fail clearly when the target module is absent, mismatched or has invalid vermagic instead of silently producing a boot image without a required module;
+- verify BTRFS, FUSE, BDFS module, DwarFS/FUSE tools, required firmware and BDFS root configuration in the generated initramfs;
+- build and inspect initramfs images for each exact target kernel in disposable environments;
+- test successful mount, interrupted mount, missing-module and recovery paths in disposable VMs;
+- keep initramfs generation, package installation, boot-entry changes and reboot as separate gated operations.
+
+This is a concrete integration blocker for any profile that requires the in-kernel BDFS blend layer during early boot.
