@@ -174,7 +174,7 @@ def inspect_project(source: Path, target: str) -> dict[str, Any]:
         "plan_only": True,
         "execution_enabled": False,
         "publication_enabled": False,
-        "source_root": str(root),
+        "source_root": ".",
         "target": target,
         "inputs": inputs,
         "input_set_sha256": input_digest,
