@@ -47,7 +47,7 @@ Components interact through shared configuration files, IPC mechanisms, and the 
 
 ## Integrations
 
-Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
+Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem. IES registrations are optional and contract-first; they do not imply a live runtime API or delegation.
 
 ### bdfs integration scripts
 
