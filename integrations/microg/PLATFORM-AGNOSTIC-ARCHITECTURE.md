@@ -19,6 +19,12 @@ The MicroG capability is discoverable from all of these BDFS surfaces:
 
 No parallel environment manager, userspace manager, package manager, release orchestrator or namespace implementation is introduced.
 
+## FSA release-pipeline integration boundary
+
+The current FSA `OTA Release` workflow is not, by itself, a general-purpose source-to-build release engine: it delivers configured OTA payloads to opted-in repositories listed in `config/ota-registry.yml`. Its current registry is empty on the inspected default branch. Therefore, the user's broader requirement—any Git project intentionally admitted through an FSA release pipeline—requires a dedicated FSA→BDFS handoff/admission contract or an extension to the appropriate FSA release engine. It must not be implemented by treating every repository in the OTA registry as a MicroG build target or by silently changing OTA delivery semantics.
+
+The handoff should carry a repository identity, immutable commit/tag, authorized target matrix, source/license/provenance evidence, requested release outputs and an explicit MicroG capability request. FSA should invoke BDFS only after repository admission and policy checks. BDFS should return a structured target-by-target result and evidence bundle for FSA to correlate. Repositories that are merely mirrored, synchronized or OTA consumers are not automatically admitted as MicroG build inputs.
+
 ## Capability resolution model
 
 Every request resolves to a target descriptor with at least:
