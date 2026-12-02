@@ -37,9 +37,14 @@ class CapabilityTests(unittest.TestCase):
         self.assertFalse(result["execution_performed"])
         self.assertEqual(result["qualification"],"declared-only")
 
-    def test_unknown_non_android_host_does_not_imply_support(self):
+    def test_host_without_android_runtime_is_unsupported(self):
         data=target()
         data["runtime"]={"kind":"none","qualified":False,"exposed_apis":[],"adapter_id":None}
+        self.assertEqual(self.resolve_data(data)["status"],"unsupported")
+
+    def test_declared_but_unqualified_runtime_requires_adapter_qualification(self):
+        data=target()
+        data["runtime"]["qualified"]=False
         self.assertEqual(self.resolve_data(data)["status"],"adapter-required")
 
     def test_missing_api_is_partial_and_stops_microg_path(self):
