@@ -97,12 +97,45 @@ def make_plan(manifest: dict[str, Any]) -> dict[str, Any]:
         review.append("target lineage or ABI is unknown; compatibility cannot be qualified")
     if any(row["id"].endswith("backend") for row in selected):
         review.append("selected location backend requires service, privacy, network, and license review")
+    namespace = {
+        "schema_version": "1.0",
+        "namespace_id": "microg-" + manifest["target_id"],
+        "target_id": manifest["target_id"],
+        "mount_model": "bdfs-blend",
+        "namespace_root": "var/lib/bdfs/namespaces/microg/" + manifest["target_id"],
+        "layers": [
+            {
+                "role": "upper",
+                "backend": "btrfs",
+                "access": "read-write",
+                "purpose": "target-local metadata, explicit overrides, and promoted writable state",
+            },
+            {
+                "role": "lower",
+                "backend": "dwarfs",
+                "access": "read-only",
+                "purpose": "verified immutable MicroG artifact sets only",
+            },
+        ],
+        "entries": [
+            {"path": "manifest.json", "kind": "target-manifest", "state": "declared"},
+            {"path": "plan.json", "kind": "component-plan", "state": "generated"},
+            {"path": "artifacts/", "kind": "artifact-directory", "state": "empty-until-verified"},
+            {"path": "evidence/", "kind": "evidence-directory", "state": "empty-until-verified"},
+        ],
+        "policy": {
+            "plan_only": True,
+            "allow_unverified_artifacts_in_lower": False,
+            "allow_safetynet_fix": False,
+        },
+    }
     payload = {
         "schema_version": "1.0",
         "plan_id": "bdfs-microg-" + hashlib.sha256(
             json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()[:16],
         "target_id": manifest["target_id"],
+        "namespace": namespace,
         "target": {
             "android_api_level": manifest["android_api_level"],
             "rom_lineage": manifest["rom_lineage"],
