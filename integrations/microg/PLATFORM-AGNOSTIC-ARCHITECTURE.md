@@ -49,6 +49,8 @@ The resolver returns one explicit status:
 
 Compatibility is determined per target and component, not by OS name alone. Architecture, runtime version, Android API level, service permissions, IPC, signing model and lifecycle support all matter.
 
+The first executable contract slice is `schemas/bdfs/microg-platform-target.schema.json` with `scripts/bdfs-microg-capability.py`. It accepts an explicit host/runtime/API declaration and four admission-policy booleans. It never probes a host or assumes compatibility from the OS name. Its statuses are fail-closed: failed provenance/license/security/source gates yield `blocked`; absent or unqualified runtime yields `adapter-required`; missing required APIs yields `partial`; and only a declared qualified runtime exposing every requested API yields `supported` (declared-only, still awaiting independent evidence). Every result remains `plan_only=true` and `executable=false`. The example is illustrative and is not evidence that Waydroid or Debian has been qualified by this repository.
+
 ## Execution and ownership flow
 
 1. FSA release pipeline identifies the Git project, immutable source revision, release intent and authorized target matrix. It passes a normalized, evidence-bearing request to BDFS; FSA remains the orchestrator, not the MicroG builder.
