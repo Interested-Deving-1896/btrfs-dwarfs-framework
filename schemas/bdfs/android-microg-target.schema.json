@@ -15,6 +15,7 @@
     "signing_model": { "enum": ["platform-signed", "signature-spoofing", "privileged-extension", "user-installed", "unknown"] },
     "components": {
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
