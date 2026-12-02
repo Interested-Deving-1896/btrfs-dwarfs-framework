@@ -32,7 +32,7 @@ def load_target(path: Path) -> dict[str, Any]:
     if host["form"] not in {"bare-metal", "image", "container", "vm", "device", "workspace"}:
         raise ValueError("unsupported host form")
     runtime = data["runtime"]
-    if not isinstance(runtime, dict) or set(runtime) != {"kind", "qualified", "exposed_apis", "adapter_id"}:
+    if not isinstance(runtime, dict) or not {"kind", "qualified", "exposed_apis", "adapter_id"}.issubset(runtime) or set(runtime) - {"kind", "qualified", "exposed_apis", "adapter_id", "android_api_level"}:
         raise ValueError("runtime must declare kind, qualified, exposed_apis, and adapter_id")
     if runtime["kind"] not in RUNTIME_KINDS or not isinstance(runtime["qualified"], bool):
         raise ValueError("invalid runtime kind or qualification flag")
