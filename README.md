@@ -319,3 +319,14 @@ for the underlying accessibility reference.
 <!-- AI:start:license -->
 [MIT](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
 <!-- AI:end:license -->
+
+
+### MicroG environment and userspace bindings
+
+The MicroG planner can bind a target to the declared BDFS environment and
+userspace directories and their owning engines. The read-only discovery
+contract is documented in
+[integrations/microg/ENVIRONMENT-AND-USERSPACE.md](integrations/microg/ENVIRONMENT-AND-USERSPACE.md)
+and validated through the MicroG environment manifest schema. Directory
+inspection is shallow, root-confined, and non-mutating; it does not invoke
+engine lifecycle actions, stage APKs, or mount a namespace.
