@@ -17,6 +17,17 @@ EOF
 output="$(bash "$CHECKER" "$TMP/valid.md" 2>&1)"
 grep -q "no issues found" <<< "$output"
 
+# The repository's rewrite-mode directive is workflow metadata, not a leaked
+# log line or a bare Markdown reference.
+cat > "$TMP/rewrite-directive.md" <<'EOF'
+[update-readmes]   Mode: rewrite — migrating to template structure...
+# Fixture
+
+[![Built with Ona](https://ona.com/build-with-ona.svg)](https://ona.com)
+EOF
+output="$(bash "$CHECKER" "$TMP/rewrite-directive.md" 2>&1)"
+grep -q "no issues found" <<< "$output"
+
 # Missing H1 is an error and must produce a non-zero exit.
 cat > "$TMP/missing-h1.md" <<'EOF'
 A document without a heading.
