@@ -19,6 +19,7 @@ SCHEMAS = {
     "distribution": ROOT / "schemas/bdfs/linux-distribution-profile.schema.json",
     "kernel": ROOT / "schemas/bdfs/linux-kernel-profile.schema.json",
     "tree": ROOT / "schemas/bdfs/directory-tree-manifest.schema.json",
+    "android-microg": ROOT / "schemas/bdfs/android-microg-target.schema.json",
 }
 
 
