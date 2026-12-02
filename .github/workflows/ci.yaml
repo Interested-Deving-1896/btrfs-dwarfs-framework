@@ -52,6 +52,9 @@ jobs:
       - name: Validate the tracked Incus runner profile
         run: python3 scripts/validate-incus-profile.py
 
+      - name: Validate the MicroG Android target example
+        run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg --document integrations/microg/target.example.json
+
   fhe-dte:
     name: FHE-DTE Contracts
     runs-on: ubuntu-latest
