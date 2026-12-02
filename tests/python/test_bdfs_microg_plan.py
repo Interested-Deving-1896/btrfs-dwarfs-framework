@@ -110,6 +110,10 @@ class MicroGPlanTests(unittest.TestCase):
         self.assertEqual(namespace["layers"][1]["backend"], "dwarfs")
         self.assertEqual(namespace["layers"][1]["access"], "read-only")
         self.assertFalse(namespace["policy"]["allow_unverified_artifacts_in_lower"])
+        long_target = manifest()
+        long_target["target_id"] = "x" * 64
+        long_namespace = MODULE.make_plan(long_target)["namespace"]
+        Draft202012Validator(schema).validate(long_namespace)
         self.assertEqual(
             {entry["state"] for entry in namespace["entries"] if entry["kind"] == "artifact-directory"},
             {"empty-until-verified"},
