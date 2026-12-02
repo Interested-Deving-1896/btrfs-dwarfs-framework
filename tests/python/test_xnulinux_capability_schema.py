@@ -2,7 +2,9 @@
 """Regression tests for the BDFS-owned xnulinux capability schema."""
 from __future__ import annotations
 
+import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +13,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = ROOT / "schemas/xnulinux-platform-capability.schema.json"
+VALIDATOR_SCRIPT = ROOT / "scripts/bdfs-validate-manifests.py"
+SPEC = importlib.util.spec_from_file_location("bdfs_validate_manifests", VALIDATOR_SCRIPT)
+assert SPEC and SPEC.loader
+VALIDATOR_MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(VALIDATOR_MODULE)
 
 
 def reference_profile() -> dict:
@@ -70,7 +77,11 @@ class XnuLinuxCapabilitySchemaTests(unittest.TestCase):
     def test_malformed_observation_timestamp_is_rejected(self) -> None:
         profile = reference_profile()
         profile["qualification"]["observed_at"] = "not-a-timestamp"
-        self.assertTrue(list(self.validator.iter_errors(profile)))
+        with tempfile.TemporaryDirectory() as directory:
+            document = Path(directory) / "profile.json"
+            document.write_text(json.dumps(profile), encoding="utf-8")
+            failures = VALIDATOR_MODULE.validate_document(document, "xnulinux")
+        self.assertTrue(any("invalid RFC 3339 date-time" in failure for failure in failures))
 
 
 if __name__ == "__main__":
