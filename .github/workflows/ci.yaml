@@ -47,6 +47,12 @@ jobs:
         run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg --document integrations/microg/target.example.json
       - name: Validate the MicroG blended namespace example
         run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg-namespace --document integrations/microg/namespace.example.json
+      - name: Validate the platform-agnostic MicroG target example
+        run: python3 scripts/bdfs-validate-manifests.py --schema-kind microg-platform-target --document integrations/microg/platform-target.example.json
+      - name: Test platform-agnostic MicroG capability resolution
+        run: python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_capability.py' -v
+      - name: Test the Android MicroG component planner
+        run: python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_plan.py' -v
       - name: Validate the MicroG environment and userspace binding
         run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg-environment --document integrations/microg/environment.example.json
       - name: Test read-only MicroG environment discovery
