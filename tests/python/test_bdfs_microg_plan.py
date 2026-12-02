@@ -92,6 +92,29 @@ class MicroGPlanTests(unittest.TestCase):
         self.assertEqual(plan["selected_components"][0]["id"], "gmscore")
         self.assertTrue(all(len(item["revision"]) == 40 for item in plan["selected_components"]))
 
+    def test_plan_includes_valid_bdfs_blended_namespace(self):
+        from jsonschema import Draft202012Validator
+
+        root = Path(__file__).resolve().parents[2]
+        schema = json.loads((root / "schemas/bdfs/android-microg-namespace.schema.json").read_text(encoding="utf-8"))
+        example = json.loads((root / "integrations/microg/namespace.example.json").read_text(encoding="utf-8"))
+        Draft202012Validator(schema).validate(example)
+
+        data = manifest()
+        plan = MODULE.make_plan(data)
+        namespace = plan["namespace"]
+        Draft202012Validator(schema).validate(namespace)
+        self.assertEqual(namespace["mount_model"], "bdfs-blend")
+        self.assertEqual(namespace["layers"][0]["backend"], "btrfs")
+        self.assertEqual(namespace["layers"][0]["access"], "read-write")
+        self.assertEqual(namespace["layers"][1]["backend"], "dwarfs")
+        self.assertEqual(namespace["layers"][1]["access"], "read-only")
+        self.assertFalse(namespace["policy"]["allow_unverified_artifacts_in_lower"])
+        self.assertEqual(
+            {entry["state"] for entry in namespace["entries"] if entry["kind"] == "artifact-directory"},
+            {"empty-until-verified"},
+        )
+
     def test_rejects_duplicate_component_and_boolean_api_level(self):
         data = manifest()
         data["components"].append(dict(data["components"][0]))
