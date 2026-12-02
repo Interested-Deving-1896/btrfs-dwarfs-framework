@@ -42,6 +42,49 @@ python3 scripts/bdfs-microg-plan.py \
 The target manifest pins every selected component to a full 40-character
 source revision. A repository name alone is not a reproducible source input.
 
+## BDFS blended-namespace integration
+
+Every MicroG target plan now carries a BDFS namespace descriptor. The default
+logical namespace root is:
+
+`var/lib/bdfs/namespaces/microg/<target_id>/`
+
+The namespace follows the existing BDFS blend contract rather than adding a
+second overlay implementation:
+
+| Blend layer | Backend | MicroG role |
+|---|---|---|
+| Writable upper | Btrfs | Target-local metadata, explicit overrides, and state promoted for modification |
+| Read-only lower | DwarFS | Immutable, verified MicroG artifact sets only |
+
+The namespace exposes four stable entries:
+
+- `manifest.json` — declared Android target and pinned component sources;
+- `plan.json` — deterministic MicroG component and namespace plan;
+- `artifacts/` — remains empty until APKs have been built, signature-checked,
+  and qualified for the target;
+- `evidence/` — build, signature, provenance, compatibility, and device-test
+  evidence, when actually collected.
+
+The contract is defined by
+`schemas/bdfs/android-microg-namespace.schema.json` and illustrated in
+`integrations/microg/namespace.example.json`. CI validates the example and
+the planner's generated namespace descriptor.
+
+**Important implementation boundary:** this PR defines and validates the
+namespace contract and emits it in the plan. It does not mount a BDFS blend,
+create a Btrfs subvolume, produce a DwarFS image, populate an APK artifact
+directory, or change an Android system image. The existing BDFS blend layer
+currently merges its Btrfs upper and DwarFS lower sources; wiring the new
+descriptor into a privileged runtime mount/staging adapter is a later
+integration milestone. Until then, artifact entries remain explicitly
+unpopulated and unverified.
+
+The Android ROM adapter must map qualified APKs into ROM-specific system or
+product partitions only after the ROM owner confirms the install paths,
+signing model, privileged permission allowlists, and target API compatibility.
+KPort remains the APK delivery/package owner.
+
 ## Target compatibility inputs
 
 The manifest records:
