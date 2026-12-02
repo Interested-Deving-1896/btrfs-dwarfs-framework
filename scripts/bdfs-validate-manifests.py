@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 try:
-    from jsonschema import Draft202012Validator
+    from jsonschema import Draft202012Validator, FormatChecker
 except ImportError as exc:
     raise SystemExit("jsonschema is required: python3 -m pip install jsonschema") from exc
 
@@ -30,7 +30,7 @@ def validate_document(document_path: Path, kind: str) -> list[str]:
         document = json.loads(document_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return [f"{document_path}: cannot read JSON: {exc}"]
-    validator = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
     return [
         f"{document_path}:{'/'.join(str(part) for part in error.absolute_path) or '<root>'}: {error.message}"
         for error in sorted(validator.iter_errors(document), key=lambda item: list(map(str, item.absolute_path)))
