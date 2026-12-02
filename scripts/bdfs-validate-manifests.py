@@ -17,6 +17,7 @@ SCHEMAS={
  "android-microg":ROOT/"schemas/bdfs/android-microg-target.schema.json",
  "android-microg-namespace":ROOT/"schemas/bdfs/android-microg-namespace.schema.json",
  "android-microg-environment":ROOT/"schemas/bdfs/android-microg-environment.schema.json",
+ "microg-platform-target":ROOT/"schemas/bdfs/microg-platform-target.schema.json",
 }
 def validate_document(document_path:Path,kind:str)->list[str]:
  schema_path=SCHEMAS[kind]
