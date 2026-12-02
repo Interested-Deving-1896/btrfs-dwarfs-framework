@@ -21,7 +21,7 @@
     },
     "namespace_id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,70}$"
     },
     "target_id": {
       "type": "string",
