@@ -59,8 +59,10 @@ def resolve(target: dict[str, Any]) -> dict[str, Any]:
     failed = sorted(k for k, ok in policy.items() if not ok)
     if failed:
         status, reason = "blocked", "admission policy gates failed: " + ", ".join(failed)
-    elif runtime["kind"] == "none" or not runtime["qualified"]:
-        status, reason = "adapter-required", "no qualified Android API runtime or adapter is declared"
+    elif runtime["kind"] == "none":
+        status, reason = "unsupported", "target declares no Android API runtime or compatible adapter"
+    elif not runtime["qualified"]:
+        status, reason = "adapter-required", "runtime is declared but has not been qualified for MicroG"
     else:
         missing = sorted(set(target["required_apis"]) - set(runtime["exposed_apis"]))
         if missing:
