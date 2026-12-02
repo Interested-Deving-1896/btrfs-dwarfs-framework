@@ -1,0 +1,24 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://bdfs.dev/schemas/android-microg-environment.schema.json",
+ "title":"BDFS MicroG Environment and Userspace Binding",
+ "description":"Read-only binding from a MicroG target to declared BDFS environment and userspace directories and their owning engines.",
+ "type":"object","additionalProperties":false,
+ "required":["schema_version","target_id","namespace_id","environment","userspace","discovery_policy"],
+ "properties":{
+  "schema_version":{"const":"1.0"},
+  "target_id":{"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{2,63}$"},
+  "namespace_id":{"type":"string","pattern":"^microg-[a-z0-9][a-z0-9._-]{2,63}$"},
+  "environment":{"type":"object","additionalProperties":false,"required":["id","directory","engine_id"],"properties":{
+   "id":{"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{1,63}$"},
+   "directory":{"$ref":"#/$defs/relativeDirectory"},
+   "engine_id":{"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{1,95}$"}}},
+  "userspace":{"type":"object","additionalProperties":false,"required":["id","directory","engine_id"],"properties":{
+   "id":{"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{1,63}$"},
+   "directory":{"$ref":"#/$defs/relativeDirectory"},
+   "engine_id":{"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{1,95}$"}}},
+  "discovery_policy":{"type":"object","additionalProperties":false,"required":["mode","recursive","follow_symlinks","mutations_allowed"],"properties":{
+   "mode":{"const":"read-only"},"recursive":{"const":false},"follow_symlinks":{"const":false},"mutations_allowed":{"const":false}}}
+ },
+ "$defs":{"relativeDirectory":{"type":"string","minLength":1,"pattern":"^(?!/)(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9._/-]+$"}}
+}
