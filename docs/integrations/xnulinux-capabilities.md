@@ -28,3 +28,25 @@ The profile is descriptive and advisory until a separate authorization decision 
 ## Initial reference profile
 
 The initial profile should describe the existing ARM64 host requirements from xnulinux documentation, including PAC/FEAT_PAuth, 4 KiB pages, Linux kernel/header identity and the documented RAM reservation. The Apple Silicon Linux VM/Venus and DGX Spark/CPU-rendering setups must be represented as distinct device profiles. Do not mark a generic GPU capability as qualified based on either profile.
+
+## BDFS read-only host inventory adapter
+
+BDFS now provides `scripts/bdfs-xnulinux-inventory.py`, the authoritative read-only Linux host inventory adapter for this contract:
+
+```sh
+python3 scripts/bdfs-xnulinux-inventory.py \
+  --source-revision "$XNULINUX_SOURCE_REVISION" \
+  --output /tmp/xnulinux-platform-profile.json
+```
+
+The adapter records host OS/kernel/page size, CPU architecture/features, memory counters, matching kernel-header presence, and device identities visible under sysfs (block, network, input and DRM/display classes). Device status is always `detected`; the profile qualification state is always `candidate`. It does not load modules, reserve memory, change kernel settings, or infer GPU usability from device presence.
+
+Validate the output with:
+
+```sh
+python3 scripts/bdfs-validate-manifests.py \
+  --schema-kind xnulinux \
+  --document /tmp/xnulinux-platform-profile.json
+```
+
+The adapter has regression tests that validate its output against this schema and assert that discovered devices are never marked tested. Hardware qualification remains a separate test/evidence process.
