@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "target_id": "example-lineageos-arm64",
+  "android_api_level": 35,
+  "rom_lineage": "lineageos",
+  "abi": "arm64-v8a",
+  "signing_model": "privileged-extension",
+  "components": [
+    {
+      "id": "gmscore",
+      "repository": "https://github.com/microg/GmsCore",
+      "revision": "0000000000000000000000000000000000000000",
+      "selected": true
+    },
+    {
+      "id": "unifiednlp",
+      "repository": "https://github.com/microg/UnifiedNlp",
+      "revision": "0000000000000000000000000000000000000000",
+      "selected": true
+    }
+  ]
+}
