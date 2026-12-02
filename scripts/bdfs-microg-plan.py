@@ -45,31 +45,36 @@ def load_manifest(path: Path) -> dict[str, Any]:
     api = data["android_api_level"]
     if isinstance(api, bool) or not isinstance(api, int) or api not in API_LEVELS:
         raise ValueError("android_api_level must be a positive integer")
-    if data["rom_lineage"] not in LINEAGES:
+    if not isinstance(data["rom_lineage"], str) or data["rom_lineage"] not in LINEAGES:
         raise ValueError("unsupported rom_lineage")
-    if data["abi"] not in ABIS:
+    if not isinstance(data["abi"], str) or data["abi"] not in ABIS:
         raise ValueError("unsupported abi")
-    if data["signing_model"] not in SIGNING_MODELS:
+    if not isinstance(data["signing_model"], str) or data["signing_model"] not in SIGNING_MODELS:
         raise ValueError("unsupported signing_model")
     components = data["components"]
     if not isinstance(components, list):
         raise ValueError("components must be an array")
     seen: set[str] = set()
+    gmscore_selected = False
     for item in components:
         if not isinstance(item, dict) or set(item) != {"id", "repository", "revision", "selected"}:
             raise ValueError("each component must contain exactly id, repository, revision, selected")
         component_id = item["id"]
-        if component_id not in COMPONENTS:
+        if not isinstance(component_id, str) or component_id not in COMPONENTS:
             raise ValueError(f"unsupported component: {component_id!r}")
         if component_id in seen:
             raise ValueError(f"duplicate component: {component_id}")
         seen.add(component_id)
-        if item["repository"] != COMPONENTS[component_id]:
+        if not isinstance(item["repository"], str) or item["repository"] != COMPONENTS[component_id]:
             raise ValueError(f"repository mismatch for {component_id}")
         if not isinstance(item["revision"], str) or not SHA1.fullmatch(item["revision"]):
             raise ValueError(f"{component_id} must be pinned to a full lowercase 40-character commit SHA")
         if not isinstance(item["selected"], bool):
             raise ValueError(f"{component_id}.selected must be boolean")
+        if component_id == "gmscore" and item["selected"]:
+            gmscore_selected = True
+    if not gmscore_selected:
+        raise ValueError("gmscore must be present and selected")
     return data
 
 
