@@ -32,8 +32,12 @@ def manifest():
 class MicroGPlanTests(unittest.TestCase):
     def test_plan_is_deterministic_and_non_executable(self):
         data = manifest()
-        first = MODULE.make_plan(MODULE.load_manifest_from_data(data)) if hasattr(MODULE, "load_manifest_from_data") else MODULE.make_plan(data)
-        second = MODULE.make_plan(data)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            loaded = MODULE.load_manifest(path)
+        first = MODULE.make_plan(loaded)
+        second = MODULE.make_plan(loaded)
         self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
         self.assertTrue(first["plan_only"])
         self.assertFalse(first["executable"])
@@ -71,6 +75,22 @@ class MicroGPlanTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             with self.assertRaises(ValueError):
                 MODULE.load_manifest(path)
+
+    def test_requires_selected_gmscore(self):
+        data = manifest()
+        data["components"][0]["selected"] = False
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                MODULE.load_manifest(path)
+
+    def test_example_manifest_is_valid_and_pinned(self):
+        example = Path(__file__).resolve().parents[2] / "integrations" / "microg" / "target.example.json"
+        loaded = MODULE.load_manifest(example)
+        plan = MODULE.make_plan(loaded)
+        self.assertEqual(plan["selected_components"][0]["id"], "gmscore")
+        self.assertTrue(all(len(item["revision"]) == 40 for item in plan["selected_components"]))
 
     def test_rejects_duplicate_component_and_boolean_api_level(self):
         data = manifest()
