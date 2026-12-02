@@ -55,8 +55,10 @@ jobs:
 
       - name: Check README.md
         run: |
+          set +e
           output=$(bash scripts/check-readme-render.sh README.md 2>&1)
           exit_code=$?
+          set -e
           echo "$output"
           if [[ "${{ inputs.fail_on_warnings || 'false' }}" == "true" ]]; then
             # Fail on warnings too: non-zero exit OR any ⚠ in output
