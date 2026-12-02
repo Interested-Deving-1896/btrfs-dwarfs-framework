@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "schemas" / "bdfs"
@@ -94,7 +94,7 @@ class KernelEngineContractSchemaTests(unittest.TestCase):
                 ],
             },
         }
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValidationError):
             Draft202012Validator(self.lkfm_schema).validate(document)
 
     def test_ageless_profile_requires_debian_kernel_lineage(self):
@@ -171,7 +171,7 @@ class KernelEngineContractSchemaTests(unittest.TestCase):
                 "production_migration_allowed": False,
             },
         }
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValidationError):
             Draft202012Validator(self.ageless_schema).validate(document)
 
 
