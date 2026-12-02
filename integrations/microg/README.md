@@ -1,7 +1,6 @@
-# MicroG Android Services Integration
+# MicroG Platform Capability Integration
 
-BDFS integration for declaratively planning microG components in Android-based
-userspace images and ROM build inputs.
+BDFS capability integration for planning MicroG across OS, distro, image, container, VM, device, environment, userspace, pipeline, and FSA-admitted source targets. Android userspace/ROM is the first concrete adapter; non-Android targets require an explicitly qualified Android runtime or adapter and are never assumed compatible.
 
 Primary upstream: [microG GmsCore](https://github.com/microg/GmsCore).
 The microG project describes GmsCore as a FLOSS framework that provides
@@ -21,7 +20,18 @@ See the [upstream project](https://github.com/microg/GmsCore) and its
   source revisions; it does not silently fork, rewrite, or vendor upstream
   source code.
 
-## Initial engine slice
+## Platform-agnostic capability resolver
+
+`scripts/bdfs-microg-capability.py` evaluates an explicit host/runtime/API declaration using `schemas/bdfs/microg-platform-target.schema.json`. It returns `supported`, `partial`, `adapter-required`, or `blocked` based on declared runtime qualification, API coverage, and source/license/provenance/security gates. Its `supported` result is only `declared-only`; independent build, signature, compatibility, and runtime evidence is still required. The resolver does not probe or modify the host and always emits `plan_only=true`, `executable=false`, and `execution_performed=false`.
+
+Validate the example and run the focused resolver tests:
+
+```sh
+python3 scripts/bdfs-validate-manifests.py --schema-kind microg-platform-target --document integrations/microg/platform-target.example.json
+python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_capability.py' -v
+```
+
+## Initial Android adapter engine slice
 
 `bdfs-microg-plan.py` validates a target manifest and emits a deterministic
 component plan. It is intentionally read-only:
