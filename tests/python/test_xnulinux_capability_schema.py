@@ -41,7 +41,7 @@ def reference_profile() -> dict:
             "xnu_reserved_bytes": 8589934592,
         },
         "xnulinux": {
-            "source_revision": "0123456789abcdef",
+            "source_revision": "0123456789abcdef0123456789abcdef01234567",
             "required_cpu_features": ["FEAT_PAuth"],
             "required_page_size_bytes": 4096,
         },
