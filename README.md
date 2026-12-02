@@ -58,6 +58,12 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 | [`integrations/incus-os/`](integrations/incus-os/) | `bdfs-incusos` | Create bdfs workspaces from a live IncusOS root, export as DwarFS, import DwarFS archives as Incus container/VM images, trigger in-place updates. |
 | [`integrations/devcontainer/`](integrations/devcontainer/) | `bdfs-devcontainer` | Snapshot running dev containers into bdfs workspaces, export/import via DwarFS for offline distribution, wrap `devcontainer up` with pre-snapshots. |
 
+### Ecosystem adapter proposals
+
+| Directory | Status | What it is intended to do |
+|---|---|---|
+| [integrations/penguins-eggs-integrations/](integrations/penguins-eggs-integrations/) | Planned; contract and implementation pending | Bridge BDFS to the versioned Penguins-eggs integrations catalogue through a read-only discovery/validation layer first, then explicitly enabled BDFS workspace, snapshot, and image workflows where contracts and tests prove safe compatibility. It does not execute arbitrary plugins or mutate live roots by default. |
+
 ### Upstream submodules
 
 These track upstream source repos and feed the GitLab mirror pipeline:
