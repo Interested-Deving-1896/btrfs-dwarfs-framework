@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "target_id": "debian12-waydroid-x86_64-example",
+  "host": {
+    "os": "Debian",
+    "release": "12",
+    "architecture": "x86_64",
+    "form": "container"
+  },
+  "runtime": {
+    "kind": "android-container",
+    "qualified": true,
+    "android_api_level": 35,
+    "exposed_apis": [
+      "location",
+      "package-manager",
+      "service-binding"
+    ],
+    "adapter_id": "waydroid-adapter"
+  },
+  "required_apis": [
+    "location",
+    "package-manager"
+  ],
+  "policy": {
+    "source_pinned": true,
+    "license_reviewed": true,
+    "provenance_verified": true,
+    "security_approved": true
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/microg-platform-target.schema.json",
+  "title": "BDFS MicroG Platform Target Capability",
+  "description": "Declarative, fail-closed capability input. Qualification is evidence-bearing and never inferred from OS identity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "target_id",
+    "host",
+    "runtime",
+    "required_apis",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "target_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "release",
+        "architecture",
+        "form"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "enum": [
+            "x86_64",
+            "x86",
+            "arm64",
+            "armv7",
+            "riscv64",
+            "other"
+          ]
+        },
+        "form": {
+          "enum": [
+            "bare-metal",
+            "image",
+            "container",
+            "vm",
+            "device",
+            "workspace"
+          ]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "qualified",
+        "exposed_apis",
+        "adapter_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "native-android",
+            "android-container",
+            "android-vm",
+            "compatibility-layer",
+            "qualified-adapter",
+            "none"
+          ]
+        },
+        "qualified": {
+          "type": "boolean"
+        },
+        "android_api_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "exposed_apis": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{1,63}$"
+          }
+        },
+        "adapter_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+        }
+      }
+    },
+    "required_apis": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9._-]{1,63}$"
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_pinned",
+        "license_reviewed",
+        "provenance_verified",
+        "security_approved"
+      ],
+      "properties": {
+        "source_pinned": {
+          "type": "boolean"
+        },
+        "license_reviewed": {
+          "type": "boolean"
+        },
+        "provenance_verified": {
+          "type": "boolean"
+        },
+        "security_approved": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

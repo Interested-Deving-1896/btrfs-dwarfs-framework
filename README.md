@@ -57,6 +57,7 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 | [`integrations/bootc/`](integrations/bootc/) | `bdfs-bootc` | Create bdfs workspaces from a live bootc root, pack them back into OCI images via podman, switch/upgrade the booted image, export root as DwarFS. |
 | [`integrations/incus-os/`](integrations/incus-os/) | `bdfs-incusos` | Create bdfs workspaces from a live IncusOS root, export as DwarFS, import DwarFS archives as Incus container/VM images, trigger in-place updates. |
 | [`integrations/devcontainer/`](integrations/devcontainer/) | `bdfs-devcontainer` | Snapshot running dev containers into bdfs workspaces, export/import via DwarFS for offline distribution, wrap `devcontainer up` with pre-snapshots. |
+| [`integrations/microg/`](integrations/microg/) | `bdfs-microg-plan.py` | Plan pinned MicroG components and emit a validated BDFS blended-namespace descriptor (Btrfs writable upper + verified-artifact-only DwarFS lower); APK delivery remains with KPort; no device mutations or runtime mounts are performed. |
 
 ### Upstream submodules
 
@@ -318,3 +319,14 @@ for the underlying accessibility reference.
 <!-- AI:start:license -->
 [MIT](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
 <!-- AI:end:license -->
+
+
+### MicroG environment and userspace bindings
+
+The MicroG planner can bind a target to the declared BDFS environment and
+userspace directories and their owning engines. The read-only discovery
+contract is documented in
+[integrations/microg/ENVIRONMENT-AND-USERSPACE.md](integrations/microg/ENVIRONMENT-AND-USERSPACE.md)
+and validated through the MicroG environment manifest schema. Directory
+inspection is shallow, root-confined, and non-mutating; it does not invoke
+engine lifecycle actions, stage APKs, or mount a namespace.

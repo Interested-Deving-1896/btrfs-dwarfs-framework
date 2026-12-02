@@ -15,10 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
       - name: Install shellcheck
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-
       - name: Run shellcheck
         run: find . -name '*.sh' -exec shellcheck -x -S error --exclude=SC1083 {} +
 
@@ -27,16 +25,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
       - name: Install test dependencies
         run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential
-
       - name: Run unit tests
         run: bash tests/run-unit-tests.sh
-
       - name: Test GitLab Enhanced Go toolchain guards
         run: bash tests/test-go-toolchain.sh
-
       - name: Test boot-image signature policy
         run: bash tests/shell/test_bdfs_image_update.sh
 
@@ -45,12 +39,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
       - name: Install profile validator dependency
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml
-
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml python3-jsonschema
       - name: Validate the tracked Incus runner profile
         run: python3 scripts/validate-incus-profile.py
+      - name: Validate the MicroG Android target example
+        run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg --document integrations/microg/target.example.json
+      - name: Validate the MicroG blended namespace example
+        run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg-namespace --document integrations/microg/namespace.example.json
+      - name: Validate the platform-agnostic MicroG target example
+        run: python3 scripts/bdfs-validate-manifests.py --schema-kind microg-platform-target --document integrations/microg/platform-target.example.json
+      - name: Test platform-agnostic MicroG capability resolution
+        run: python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_capability.py' -v
+      - name: Test the Android MicroG component planner
+        run: python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_plan.py' -v
+      - name: Validate the MicroG environment and userspace binding
+        run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg-environment --document integrations/microg/environment.example.json
+      - name: Test read-only MicroG environment discovery
+        run: python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_environment_plan.py' -v
 
   fhe-dte:
     name: FHE-DTE Contracts
@@ -58,17 +64,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-
       - name: Set up Python and JSON Schema validator
-        run: |
-          python3 -m pip install --disable-pip-version-check jsonschema
-
+        run: python3 -m pip install --disable-pip-version-check jsonschema
       - name: Test read-only tree inventory
         run: python3 -m unittest discover -s tests/python -v
-
       - name: Validate FHE and distribution profiles
         run: python3 scripts/bdfs-validate-manifests.py --profiles-root profiles
-
       - name: Inventory repository into a disposable manifest
         run: |
           temp_dir="$(mktemp -d)"

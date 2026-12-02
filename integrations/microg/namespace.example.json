@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "namespace_id": "microg-example-lineageos-arm64",
+  "target_id": "example-lineageos-arm64",
+  "mount_model": "bdfs-blend",
+  "namespace_root": "var/lib/bdfs/namespaces/microg/example-lineageos-arm64",
+  "layers": [
+    {
+      "role": "upper",
+      "backend": "btrfs",
+      "access": "read-write",
+      "purpose": "target-local metadata, explicit overrides, and promoted writable state"
+    },
+    {
+      "role": "lower",
+      "backend": "dwarfs",
+      "access": "read-only",
+      "purpose": "verified immutable MicroG artifact sets only"
+    }
+  ],
+  "entries": [
+    {
+      "path": "manifest.json",
+      "kind": "target-manifest",
+      "state": "declared"
+    },
+    {
+      "path": "plan.json",
+      "kind": "component-plan",
+      "state": "generated"
+    },
+    {
+      "path": "artifacts/",
+      "kind": "artifact-directory",
+      "state": "empty-until-verified"
+    },
+    {
+      "path": "evidence/",
+      "kind": "evidence-directory",
+      "state": "empty-until-verified"
+    }
+  ],
+  "policy": {
+    "plan_only": true,
+    "allow_unverified_artifacts_in_lower": false,
+    "allow_safetynet_fix": false
+  }
+}
