@@ -92,6 +92,9 @@ done
 # a space — the universal pattern used by info()/warn() across all scripts.
 # Examples: [update-readmes] ..., [warn] ..., [sync-template] ..., [INFO] ...
 for (( i=0; i<total_lines; i++ )); do
+  # The first-line update-readmes marker is a repository workflow directive,
+  # not leaked script output.
+  [[ "${lines[$i]}" =~ ^\[update-readmes\][[:space:]]+Mode: ]] && continue
   if [[ "${lines[$i]}" =~ ^\[[a-zA-Z][a-zA-Z0-9_-]*\][[:space:]] ]]; then
     ERRORS+=("line $(( i+1 )): leaked log line — script output written into file: ${lines[$i]:0:60}")
   fi
@@ -192,6 +195,8 @@ done
 for (( i=0; i<total_lines; i++ )); do
   [[ "${in_fence_map[$i]:-0}" == "1" ]] && continue
   line="${lines[$i]}"
+  # The update-readmes marker is workflow metadata, not a Markdown link.
+  [[ "$line" =~ ^\[update-readmes\][[:space:]]+Mode: ]] && continue
   # Skip HTML comment lines and AI marker lines
   [[ "$line" =~ ^[[:space:]]*\<\!-- ]] && continue
   # Skip reference-style link definitions: [id]: url
