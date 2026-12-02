@@ -1,6 +1,6 @@
 # MicroG Platform Capability Integration
 
-BDFS capability integration for planning MicroG across OS, distro, image, container, VM, device, environment, userspace, pipeline, and FSA-admitted source targets. Android userspace/ROM is the first concrete adapter; non-Android targets require an explicitly qualified Android runtime or adapter and are never assumed compatible.
+BDFS capability integration for planning MicroG across OS, distro, image, container, VM, device, environment, userspace, pipeline, and FSA-admitted source targets. The architectural goal is a platform-neutral MicroG capability core with explicit OS adapters. Android userspace/ROM is the first concrete adapter for Android framework/Play Services compatibility; native host capabilities must not require a complete Android runtime when a qualified native adapter exists.
 
 Primary upstream: [microG GmsCore](https://github.com/microg/GmsCore).
 The microG project describes GmsCore as a FLOSS framework that provides
@@ -8,21 +8,19 @@ compatibility services for applications designed for Google Play Services.
 See the [upstream project](https://github.com/microg/GmsCore) and its
 [installation documentation](https://github.com/microg/GmsCore/wiki).
 
+The [GmsCore runtime-agnostic architecture proposal](https://github.com/Interested-Deving-1896/GmsCore/pull/1) defines the intended neutral-core/adapter split and migration stages. It is currently a documentation proposal; it does not claim the existing Android code has already been refactored.
+
 ## Scope and ownership
 
-- **BDFS** owns target compatibility modelling, Android userspace composition,
-  image/rootfs build inputs, artifact verification, and provenance.
-- **KPort** owns APK/package delivery, package metadata, and package-manager
-  semantics. This integration must not create a second APK package manager.
-- **FSA** owns source/forge orchestration, authorization, workflow lifecycle,
-  and evidence correlation.
-- microG upstream repositories remain authoritative. BDFS records pinned
-  source revisions; it does not silently fork, rewrite, or vendor upstream
-  source code.
+- **GmsCore** owns reusable MicroG service/domain logic, neutral contracts and platform adapters.
+- **BDFS** owns target compatibility modelling, environment/userspace composition, image/rootfs build inputs, artifact verification and provenance.
+- **KPort** owns target-native package delivery and package-manager semantics. APK is Android-specific; it is not a universal package format.
+- **FSA** owns source/forge orchestration, explicit admission/authorization, workflow lifecycle and evidence correlation.
+- microG upstream repositories remain authoritative. BDFS records pinned source revisions; it does not silently fork, rewrite, or vendor upstream source code.
 
 ## Platform-agnostic capability resolver
 
-`scripts/bdfs-microg-capability.py` evaluates an explicit host/runtime/API declaration using `schemas/bdfs/microg-platform-target.schema.json`. It returns `supported`, `partial`, `adapter-required`, or `blocked` based on declared runtime qualification, API coverage, and source/license/provenance/security gates. Its `supported` result is only `declared-only`; independent build, signature, compatibility, and runtime evidence is still required. The resolver does not probe or modify the host and always emits `plan_only=true`, `executable=false`, and `execution_performed=false`.
+`scripts/bdfs-microg-capability.py` evaluates an explicit host/runtime/API declaration using `schemas/bdfs/microg-platform-target.schema.json`. It returns `supported`, `partial`, `adapter-required`, `unsupported`, or `blocked` based on declared capability, adapter/runtime qualification, API coverage, and source/license/provenance/security gates. A planning result is not independent acceptance evidence. The resolver does not probe or modify the host and always emits `plan_only=true`, `executable=false`, and `execution_performed=false`.
 
 Validate the example and run the focused resolver tests:
 
@@ -31,10 +29,9 @@ python3 scripts/bdfs-validate-manifests.py --schema-kind microg-platform-target 
 python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_capability.py' -v
 ```
 
-## Initial Android adapter engine slice
+## Initial Android compatibility adapter slice
 
-`bdfs-microg-plan.py` validates a target manifest and emits a deterministic
-component plan. It is intentionally read-only:
+`bdfs-microg-plan.py` validates an Android target manifest and emits a deterministic component plan. It is intentionally read-only:
 
 - no source checkout or network access;
 - no APK download, build, signing, installation, or device access;
@@ -69,12 +66,10 @@ second overlay implementation:
 
 The namespace exposes four stable entries:
 
-- `manifest.json` — declared Android target and pinned component sources;
+- `manifest.json` — declared target and pinned component sources;
 - `plan.json` — deterministic MicroG component and namespace plan;
-- `artifacts/` — remains empty until APKs have been built, signature-checked,
-  and qualified for the target;
-- `evidence/` — build, signature, provenance, compatibility, and device-test
-  evidence, when actually collected.
+- `artifacts/` — remains empty until artifacts have been built, signature-checked, and qualified for the target;
+- `evidence/` — build, signature, provenance, compatibility, and acceptance evidence, when actually collected.
 
 The contract is defined by
 `schemas/bdfs/android-microg-namespace.schema.json` and illustrated in
@@ -83,32 +78,18 @@ the planner's generated namespace descriptor.
 
 **Important implementation boundary:** this PR defines and validates the
 namespace contract and emits it in the plan. It does not mount a BDFS blend,
-create a Btrfs subvolume, produce a DwarFS image, populate an APK artifact
-directory, or change an Android system image. The existing BDFS blend layer
-currently merges its Btrfs upper and DwarFS lower sources; wiring the new
-descriptor into a privileged runtime mount/staging adapter is a later
-integration milestone. Until then, artifact entries remain explicitly
-unpopulated and unverified.
+create a Btrfs subvolume, produce a DwarFS image, populate an artifact
+directory, or change an Android system image. Wiring the descriptor into a
+privileged runtime mount/staging adapter is a later integration milestone.
+Until then, artifact entries remain explicitly unpopulated and unverified.
 
-The Android ROM adapter must map qualified APKs into ROM-specific system or
-product partitions only after the ROM owner confirms the install paths,
-signing model, privileged permission allowlists, and target API compatibility.
-KPort remains the APK delivery/package owner.
+KPort remains the package delivery owner. An Android ROM adapter may map
+qualified APKs into ROM-specific partitions only after the ROM owner confirms
+install paths, signing model, privileged permission allowlists, and API compatibility.
 
 ## Target compatibility inputs
 
-The manifest records:
-
-- Android API level;
-- ROM lineage (AOSP, LineageOS, GrapheneOS, CalyxOS, other, or unknown);
-- Android ABI;
-- signing/privilege model;
-- selected microG components, exact upstream repository, and source revision.
-
-The planner deliberately does not infer compatibility from a ROM name or ABI.
-A valid plan is not proof that a component builds, installs, boots, or works on
-a physical device. Those states require separately collected and verified
-build, package-signature, boot, and device-test evidence.
+The manifest records the host OS/distribution/release/architecture and target form, as well as any requested Android API/runtime compatibility surface. The planner does not infer compatibility from a ROM name, OS name or ABI. A valid plan is not proof that a component builds, installs, boots, or works on a physical device. Those states require separately collected and verified build, package-signature, host/runtime and acceptance-test evidence.
 
 ## Component selection
 
