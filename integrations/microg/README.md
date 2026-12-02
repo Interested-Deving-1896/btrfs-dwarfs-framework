@@ -1,0 +1,100 @@
+# MicroG Android Services Integration
+
+BDFS integration for declaratively planning microG components in Android-based
+userspace images and ROM build inputs.
+
+Primary upstream: [microG GmsCore](https://github.com/microg/GmsCore).
+The microG project describes GmsCore as a FLOSS framework that provides
+compatibility services for applications designed for Google Play Services.
+See the [upstream project](https://github.com/microg/GmsCore) and its
+[installation documentation](https://github.com/microg/GmsCore/wiki).
+
+## Scope and ownership
+
+- **BDFS** owns target compatibility modelling, Android userspace composition,
+  image/rootfs build inputs, artifact verification, and provenance.
+- **KPort** owns APK/package delivery, package metadata, and package-manager
+  semantics. This integration must not create a second APK package manager.
+- **FSA** owns source/forge orchestration, authorization, workflow lifecycle,
+  and evidence correlation.
+- microG upstream repositories remain authoritative. BDFS records pinned
+  source revisions; it does not silently fork, rewrite, or vendor upstream
+  source code.
+
+## Initial engine slice
+
+`bdfs-microg-plan.py` validates a target manifest and emits a deterministic
+component plan. It is intentionally read-only:
+
+- no source checkout or network access;
+- no APK download, build, signing, installation, or device access;
+- no bootloader, root, keystore, TEE, or firmware changes;
+- no attestation manipulation;
+- every output sets `plan_only=true` and `executable=false`.
+
+Example:
+
+```sh
+python3 scripts/bdfs-microg-plan.py \
+  --manifest integrations/microg/target.example.json
+```
+
+The target manifest pins every selected component to a full 40-character
+source revision. A repository name alone is not a reproducible source input.
+
+## Target compatibility inputs
+
+The manifest records:
+
+- Android API level;
+- ROM lineage (AOSP, LineageOS, GrapheneOS, CalyxOS, other, or unknown);
+- Android ABI;
+- signing/privilege model;
+- selected microG components, exact upstream repository, and source revision.
+
+The planner deliberately does not infer compatibility from a ROM name or ABI.
+A valid plan is not proof that a component builds, installs, boots, or works on
+a physical device. Those states require separately collected and verified
+build, package-signature, boot, and device-test evidence.
+
+## Component selection
+
+The first catalogue covers GmsCore, UnifiedNlp, GsfProxy, and selected
+location/geocoder backends. UnifiedNlp backends are optional and independently
+selected; choosing one may introduce external-service, privacy, network, and
+licensing considerations. Do not assume a backend is installed or that a
+proprietary location service is available.
+
+The upstream microG organization contains repositories with different
+maintenance states. Archived or deprecated repositories must not be treated
+as supported simply because they remain discoverable. Re-check upstream
+release and maintenance status before qualifying a target.
+
+## SafetyNet / Play Integrity reference
+
+[Interested-Deving-1896/safetynet-fix](https://github.com/Interested-Deving-1896/safetynet-fix)
+is a fork of legacy SafetyNet workaround code, not a microG component. Its
+repository metadata reports its last push in 2021; its README describes
+Android 8–11-era modifications intended to defeat hardware-backed SafetyNet
+attestation. It is excluded from the component catalogue and must never be
+automatically built, bundled, installed, or invoked by this engine.
+
+This integration does not implement or operationalize bypasses of SafetyNet,
+Play Integrity, hardware-backed key attestation, app/device integrity checks,
+or other trust controls. It may report compatibility limitations and
+attestation results honestly, but must not falsify or circumvent them.
+MicroG integration does not guarantee compatibility with every
+Google-dependent application or any device-integrity verdict.
+
+## Validation
+
+Run the focused tests with:
+
+```sh
+python3 -m unittest discover -s tests/python -p 'test_bdfs_microg_plan.py' -v
+```
+
+The schema is at
+`schemas/bdfs/android-microg-target.schema.json`. The planner applies
+fail-closed structural and semantic checks; unsupported components,
+repository mismatches, duplicate IDs, and unpinned revisions are rejected.
