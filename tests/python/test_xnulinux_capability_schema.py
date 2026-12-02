@@ -6,7 +6,7 @@ import json
 import unittest
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,7 +51,7 @@ class XnuLinuxCapabilitySchemaTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         cls.validator = Draft202012Validator(
-            schema, format_checker=Draft202012Validator.FORMAT_CHECKER
+            schema, format_checker=FormatChecker()
         )
 
     def test_synthetic_candidate_profile_is_valid(self) -> None:
