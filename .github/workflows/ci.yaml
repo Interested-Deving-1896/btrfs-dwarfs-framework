@@ -55,6 +55,9 @@ jobs:
       - name: Validate the MicroG Android target example
         run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg --document integrations/microg/target.example.json
 
+      - name: Validate the MicroG blended namespace example
+        run: python3 scripts/bdfs-validate-manifests.py --schema-kind android-microg-namespace --document integrations/microg/namespace.example.json
+
   fhe-dte:
     name: FHE-DTE Contracts
     runs-on: ubuntu-latest
