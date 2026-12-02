@@ -95,8 +95,8 @@ def kernel_headers(release: str) -> str:
 
 def source_revision(explicit: str | None) -> str:
     if explicit:
-        if len(explicit) < 7 or not re.fullmatch(r"[0-9a-fA-F]+", explicit):
-            raise SystemExit("--source-revision must be a hexadecimal Git revision of at least 7 characters")
+        if not re.fullmatch(r"[0-9a-f]{40}", explicit):
+            raise SystemExit("--source-revision must be a full lowercase 40-character Git SHA")
         return explicit
     try:
         return subprocess.check_output(
