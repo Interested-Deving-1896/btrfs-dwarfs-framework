@@ -1,6 +1,21 @@
 {
- "schema_version":"1.0","target_id":"lineage-arm64-example","namespace_id":"microg-lineage-arm64-example",
- "environment":{"id":"android-rom-build","directory":"environments/android/lineageos","engine_id":"bdfs-environment-engine"},
- "userspace":{"id":"lineage-system-userspace","directory":"userspaces/android/lineageos/arm64-v8a","engine_id":"bdfs-userspace-engine"},
- "discovery_policy":{"mode":"read-only","recursive":false,"follow_symlinks":false,"mutations_allowed":false}
+  "schema_version": "1.0",
+  "target_id": "example-lineageos-arm64",
+  "namespace_id": "microg-example-lineageos-arm64",
+  "environment": {
+    "id": "android-rom-build",
+    "directory": "environments/android/lineageos",
+    "engine_id": "bdfs-environment-engine"
+  },
+  "userspace": {
+    "id": "lineage-system-userspace",
+    "directory": "userspaces/android/lineageos/arm64-v8a",
+    "engine_id": "bdfs-userspace-engine"
+  },
+  "discovery_policy": {
+    "mode": "read-only",
+    "recursive": false,
+    "follow_symlinks": false,
+    "mutations_allowed": false
+  }
 }
