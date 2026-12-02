@@ -62,7 +62,7 @@
       "additionalProperties": false,
       "required": ["source_revision", "required_cpu_features", "required_page_size_bytes"],
       "properties": {
-        "source_revision": { "type": "string", "minLength": 7 },
+        "source_revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
         "required_cpu_features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "required_page_size_bytes": { "type": "integer", "minimum": 1 },
         "toolchain": { "type": "object", "additionalProperties": { "type": "string" } },
