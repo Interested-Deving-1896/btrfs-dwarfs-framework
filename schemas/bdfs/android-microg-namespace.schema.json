@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/android-microg-namespace.schema.json",
+  "title": "BDFS MicroG Blended Namespace Contract",
+  "description": "Declares the BDFS blended-namespace view for one Android/MicroG target. It describes metadata and artifact eligibility; it does not mount filesystems or assert artifacts exist.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "namespace_id",
+    "target_id",
+    "mount_model",
+    "namespace_root",
+    "layers",
+    "entries",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "namespace_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+    },
+    "target_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+    },
+    "mount_model": {
+      "const": "bdfs-blend"
+    },
+    "namespace_root": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$)).+$"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "backend",
+          "access",
+          "purpose"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "upper",
+              "lower"
+            ]
+          },
+          "backend": {
+            "enum": [
+              "btrfs",
+              "dwarfs"
+            ]
+          },
+          "access": {
+            "enum": [
+              "read-write",
+              "read-only"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind",
+          "state"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$)).+$"
+          },
+          "kind": {
+            "enum": [
+              "target-manifest",
+              "component-plan",
+              "artifact-directory",
+              "evidence-directory"
+            ]
+          },
+          "state": {
+            "enum": [
+              "declared",
+              "generated",
+              "empty-until-verified"
+            ]
+          },
+          "component_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_only",
+        "allow_unverified_artifacts_in_lower",
+        "allow_safetynet_fix"
+      ],
+      "properties": {
+        "plan_only": {
+          "const": true
+        },
+        "allow_unverified_artifacts_in_lower": {
+          "const": false
+        },
+        "allow_safetynet_fix": {
+          "const": false
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "layers": {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "const": "upper"
+              },
+              "backend": {
+                "const": "btrfs"
+              },
+              "access": {
+                "const": "read-write"
+              }
+            },
+            "required": [
+              "role",
+              "backend",
+              "access"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "layers": {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "const": "lower"
+              },
+              "backend": {
+                "const": "dwarfs"
+              },
+              "access": {
+                "const": "read-only"
+              }
+            },
+            "required": [
+              "role",
+              "backend",
+              "access"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "entries": {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "target-manifest"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "entries": {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "component-plan"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "entries": {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "artifact-directory"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "entries": {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "evidence-directory"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
