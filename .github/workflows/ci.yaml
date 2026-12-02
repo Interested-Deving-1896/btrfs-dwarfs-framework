@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Install profile validator dependency
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml python3-jsonschema
 
       - name: Validate the tracked Incus runner profile
         run: python3 scripts/validate-incus-profile.py
