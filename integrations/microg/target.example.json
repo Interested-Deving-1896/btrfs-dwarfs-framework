@@ -9,13 +9,13 @@
     {
       "id": "gmscore",
       "repository": "https://github.com/microg/GmsCore",
-      "revision": "0000000000000000000000000000000000000000",
+      "revision": "8d60ac18ed44aea00f6d1cbc302edcc59c4a5ab3",
       "selected": true
     },
     {
       "id": "unifiednlp",
       "repository": "https://github.com/microg/UnifiedNlp",
-      "revision": "0000000000000000000000000000000000000000",
+      "revision": "38a857f034d688fe19bcf41030d31478d90668a0",
       "selected": true
     }
   ]
