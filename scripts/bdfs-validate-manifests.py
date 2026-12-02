@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Validate BDFS FHE/DTE profile documents and generated tree manifests."""
+"""Validate BDFS FHE/DTE and xnulinux platform capability profiles."""
 from __future__ import annotations
 
 import argparse
@@ -19,6 +19,7 @@ SCHEMAS = {
     "distribution": ROOT / "schemas/bdfs/linux-distribution-profile.schema.json",
     "kernel": ROOT / "schemas/bdfs/linux-kernel-profile.schema.json",
     "tree": ROOT / "schemas/bdfs/directory-tree-manifest.schema.json",
+    "xnulinux": ROOT / "schemas/xnulinux-platform-capability.schema.json",
 }
 
 
@@ -29,7 +30,7 @@ def validate_document(document_path: Path, kind: str) -> list[str]:
         document = json.loads(document_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return [f"{document_path}: cannot read JSON: {exc}"]
-    validator = Draft202012Validator(schema)
+    validator = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
     return [
         f"{document_path}:{'/'.join(str(part) for part in error.absolute_path) or '<root>'}: {error.message}"
         for error in sorted(validator.iter_errors(document), key=lambda item: list(map(str, item.absolute_path)))
@@ -38,7 +39,7 @@ def validate_document(document_path: Path, kind: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profiles-root", type=Path, help="validate JSON profiles under filesystem/, distribution/ and kernel/")
+    parser.add_argument("--profiles-root", type=Path, help="validate JSON profiles under filesystem/, distribution/, kernel/ and xnulinux/")
     parser.add_argument("--schema-kind", choices=sorted(SCHEMAS), help="schema kind for one manifest/document")
     parser.add_argument("--document", type=Path, help="one JSON document to validate")
     args = parser.parse_args(argv)
@@ -50,7 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     failures: list[str] = []
     checked = 0
     if args.profiles_root:
-        for folder, kind in (("filesystem", "filesystem"), ("distribution", "distribution"), ("kernel", "kernel")):
+        for folder, kind in (
+            ("filesystem", "filesystem"),
+            ("distribution", "distribution"),
+            ("kernel", "kernel"),
+            ("xnulinux", "xnulinux"),
+        ):
             directory = args.profiles_root / folder
             if not directory.exists():
                 continue
