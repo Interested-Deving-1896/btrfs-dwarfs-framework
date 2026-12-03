@@ -35,8 +35,6 @@ cmake -S "${REPO_ROOT}/userspace" -B "${BUILD_DIR}" \
 # assumptions no longer match the daemon/CLI interfaces. Build and execute only
 # the four self-contained targets that compile against the current tree; track
 # repair of the legacy UUID/compression/job-allocation tests separately.
-cmake --build "${BUILD_DIR}" --parallel --target \
-    test_policy_engine test_socket_dispatch test_exec_wrappers test_copyup_job \\
-    test_peer_auth bdfs_socket_peer_auth_compile
+cmake --build "${BUILD_DIR}" --parallel --target test_policy_engine test_socket_dispatch test_exec_wrappers test_copyup_job test_peer_auth bdfs_socket_peer_auth_compile
 ctest --test-dir "${BUILD_DIR}" --output-on-failure \
     -R '^(policy_engine|socket_dispatch|exec_wrappers|copyup_job|peer_auth)$'
