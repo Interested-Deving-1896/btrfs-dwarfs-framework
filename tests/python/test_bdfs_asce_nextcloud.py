@@ -48,10 +48,24 @@ class NextcloudDiscoveryTests(unittest.TestCase):
             "https://user:pass@cloud.example.test",
             "https://cloud.example.test/?token=x",
             "https://cloud.example.test/a/../b",
+            "https://cloud.example.test/a/%2e%2e/b",
+            "https://cloud.example.test/a%2fb",
+            "https://cloud.example.test/a%5Cb",
+            "https://cloud.example.test/a%25%32%65%25%32%65/b",
+            "https://cloud.example.test/a/%zz",
+            "https://cloud.example.test:",
+            "https://cloud.example.test\\\\evil",
+            "https://bad host.example.test",
         ):
             with self.subTest(endpoint=endpoint):
                 with self.assertRaises(MODULE.NextcloudDiscoveryError):
                     MODULE.validate_endpoint(endpoint)
+
+    def test_endpoint_accepts_safe_subpath_and_normalizes_trailing_slash(self):
+        self.assertEqual(
+            MODULE.validate_endpoint("https://cloud.example.test/nextcloud/"),
+            "https://cloud.example.test/nextcloud",
+        )
 
     def test_discovery_is_single_unauthenticated_status_request(self):
         payload = json.dumps({
