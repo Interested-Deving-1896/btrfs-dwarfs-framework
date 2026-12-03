@@ -15,12 +15,15 @@ class AsePlanTests(unittest.TestCase):
     def test_example_is_blocked_and_never_executes(self):
         result = plan(self.target)
         self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["errors"], [])
         self.assertTrue(result["plan_only"])
         self.assertFalse(result["executable"])
         self.assertFalse(result["profile_download_or_mutation_performed"])
 
     def test_placeholder_revision_is_rejected(self):
-        result = plan(self.target)
+        target = copy.deepcopy(self.target)
+        target["adapters"][0]["revision"] = "0" * 40
+        result = plan(target)
         self.assertTrue(any("placeholder" in error for error in result["errors"]))
 
     def test_duplicate_adapter_ids_are_rejected(self):
@@ -32,7 +35,6 @@ class AsePlanTests(unittest.TestCase):
     def test_qualified_capability_requires_evidence(self):
         target = copy.deepcopy(self.target)
         adapter = target["adapters"][0]
-        adapter["revision"] = "a" * 40
         adapter["qualification"] = "qualified"
         result = plan(target)
         self.assertTrue(any("requires evidence" in error for error in result["errors"]))
@@ -48,16 +50,16 @@ class AsePlanTests(unittest.TestCase):
         result = plan(target)
         self.assertTrue(any("external secret provider" in error for error in result["errors"]))
 
-    def test_all_gates_and_qualified_adapters_still_require_evidence(self):
+    def test_all_gates_and_qualified_adapters_still_do_not_execute(self):
         target = copy.deepcopy(self.target)
         target["policy"] = {key: True for key in target["policy"]}
         for adapter in target["adapters"]:
-            adapter["revision"] = "b" * 40
             adapter["qualification"] = "qualified"
             adapter["evidence"] = ["https://example.invalid/evidence"]
         result = plan(target)
         self.assertEqual(result["status"], "supported")
         self.assertFalse(result["executable"])
+        self.assertFalse(result["execution_performed"])
 
 
 if __name__ == "__main__":
