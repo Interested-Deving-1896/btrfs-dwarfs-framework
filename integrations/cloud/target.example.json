@@ -9,14 +9,12 @@
   },
   "adapters": [
     {
-      "id": "nextcloud-files",
+      "id": "nextcloud-discovery",
       "kind": "collaboration-files",
-      "source": "Interested-Deving-1896/nextcloud-inotify",
-      "revision": "bd3c7a34cd977aa3febe22a7c909157743ba3b92",
+      "source": "Interested-Deving-1896/btrfs-dwarfs-framework:scripts/bdfs-asce-nextcloud.py",
+      "revision": "dec37bb8a4699be1dfa9c9ab1f4d4bfd2fc92240",
       "capabilities": [
-        "files",
-        "events",
-        "metadata"
+        "discovery"
       ],
       "qualification": "declared",
       "endpoint": null,
