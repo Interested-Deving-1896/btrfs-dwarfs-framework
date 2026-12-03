@@ -33,7 +33,20 @@ Unknown, unimplemented or untested behavior must be reported as unsupported/unkn
 
 Connect to a user-operated Nextcloud server for files, folders, metadata and explicitly enabled collaboration capabilities. This adapter is independent from IPFS and from the historical `files_external_ipfs` app.
 
-### Protocol boundary
+### Implemented discovery slice
+
+`scripts/bdfs-asce-nextcloud.py` currently performs only unauthenticated HTTPS `GET /status.php` discovery:
+
+- HTTPS is mandatory; URL credentials, query strings, fragments and dot-segment paths are rejected.
+- TLS certificate verification remains enabled using Python's default HTTPS context.
+- Redirects are rejected rather than followed.
+- Timeout and response size are bounded; JSON and installed/version fields are validated.
+- No authentication, user enumeration, WebDAV, OCS, app discovery, file metadata or content access is implemented.
+- Tests use a mocked transport and synthetic responses; no live server was contacted.
+
+This is a discovery prototype, not a qualified Nextcloud files adapter.
+
+### Protocol boundary for future work
 
 - Negotiate and record the server version before relying on version-sensitive behavior.
 - Use documented server interfaces such as WebDAV for file operations and OCS APIs for supported application/administration capabilities.
@@ -47,7 +60,7 @@ Connect to a user-operated Nextcloud server for files, folders, metadata and exp
 
 | Tier | Capabilities | Initial status |
 |---|---|---|
-| Discovery | server identity/version, endpoint health, advertised capabilities | Contract only |
+| Discovery | server identity/version from public status endpoint | Implemented prototype; mock-tested, not qualified |
 | Metadata read | bounded directory listing, metadata, ETag/change tokens | Contract only |
 | Content read | explicit file download with bounded scope and integrity verification | Disabled pending authorization |
 | Content write | upload/create/replace | Disabled pending authorization |
