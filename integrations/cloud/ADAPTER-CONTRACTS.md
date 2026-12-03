@@ -72,6 +72,8 @@ Interact with an explicitly configured, operator-controlled Kubo node. Kubo is a
 
 ### Endpoint trust
 
+The first implementation, `scripts/bdfs-asce-kubo.py`, is intentionally narrower than this future contract: it accepts only explicit loopback IP-literal HTTP endpoints and implements only version/identity discovery. It is not a general remote-node adapter.
+
 - Default to a loopback endpoint or a separately configured private management network.
 - Reject public IP addresses, public gateways and untrusted remote RPC endpoints by default.
 - Never expose the Kubo RPC API to the public Internet.
@@ -84,7 +86,8 @@ Interact with an explicitly configured, operator-controlled Kubo node. Kubo is a
 
 | Tier | Operations | Initial status |
 |---|---|---|
-| Discovery | version, node identity, bounded repository statistics | Contract only |
+| Discovery | version and node identity via loopback-only prototype | Implemented prototype; mock-tested, not qualified |
+| Discovery (extended) | bounded repository statistics | Contract only |
 | Read metadata | inspect known CID metadata and local pin state | Contract only |
 | Read content | retrieve exact CID with byte/depth limits and integrity verification | Disabled pending authorization |
 | Add/publish | add content, announce/provider discovery | Disabled; public disclosure risk |
