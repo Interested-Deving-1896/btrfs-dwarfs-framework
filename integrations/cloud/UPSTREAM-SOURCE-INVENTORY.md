@@ -60,6 +60,28 @@ The user supplied [ipfs](https://github.com/ipfs) and a fork [Interested-Deving-
 
 IPFS is a protocol/ecosystem, not a single storage provider. Persistence depends on pinning/replication and operator arrangements. Content addressing is not encryption or authorization. Public gateways and public DHT/provider records can disclose metadata. Pinning and unpinning are state-changing operations requiring explicit authorization.
 
+## Focused source review (2026-12-03)
+
+This review inspected repository metadata, default-branch contents and project READMEs. It is a source-triage result, not a full security audit.
+
+| Candidate | Observed evidence | ASCE disposition |
+|---|---|---|
+| `Interested-Deving-1896/nextcloud-inotify` | Fork; no GitHub license detected; last pushed 2025-12-17; README describes Ubuntu 22.04, Linux inotify, a third-party Python watcher and an `occ files:scan` shell hook. | **Not admitted.** Useful event-trigger prototype only. Missing license blocks reuse until clarified. Must audit watcher privilege, shell argument handling, path canonicalization, symlink behavior, event loss/overflow, log exposure and reconciliation before any adapter. inotify events are advisory, not authoritative state. |
+| `Interested-Deving-1896/files_external_ipfs` | Fork; AGPL-3.0; last pushed 2020-05-04; README says files may be public unless a private IPFS swarm is configured and notes historical write-support limitations for old js-ipfs/go-ipfs versions. | **Not admitted.** Historical Nextcloud app candidate only. Revalidate Nextcloud app API compatibility, IPFS client/API versions, private-network assumptions, pin/unpin semantics, public metadata leakage, deletion and maintenance status. AGPL obligations must be reviewed before reuse/distribution. |
+| `Interested-Deving-1896/federated-virtual-filesystem` | Repository README is an architectural master plan proposing FastAPI, PostgreSQL, OpenSearch, Kafka, Redis/Celery and S3/Google Drive/Nextcloud adapters. It describes planned phases and example interfaces; presence of the design document is not proof those services or adapters exist. | **Research blueprint, not qualified implementation.** Treat architecture as a design input only. Verify actual backend/frontend source, tests, migrations, deployment artifacts, authentication, credential handling and provider adapters before depending on it. Do not deploy the proposed stack or treat its provider claims as operational. |
+| `Interested-Deving-1896/spacedrive` | Fork; AGPL-3.0; repository metadata shows last push 2025-03-24. | **Conditional research candidate.** Pin and compare fork to upstream; review release status, build reproducibility, supported platforms, sync model, encryption, recovery and AGPL obligations. Do not make it a required runtime dependency. |
+| `cluster-labs/ipfscloud-web` | MIT-licensed repository; last push 2019-05-18. README explicitly says the project is being restructured and points to `cluster-labs/grafia`; documented upload widget uploads user-selected content to the platform and exposes content hash/size. | **Not admitted as a storage backend.** Legacy UI/reference project only. The upload workflow is a data-publication boundary, not a provider-neutral storage API. Investigate Grafia separately if still relevant; do not send data to IpfsCloud or assume its service remains operational. |
+| `ipfs/kubo` | Official IPFS repository; active repository metadata and Go implementation described as daemon, CLI, HTTP Gateway and RPC API. | **Primary protocol implementation candidate, not yet qualified.** Build an isolated local-node adapter around a pinned release/API version. Require explicit local endpoint trust, API bind restrictions, authentication/network isolation, pin policy, resource limits and test vectors. No public gateway or remote daemon is implicitly trusted. |
+
+### Source-triage decisions
+
+1. Prioritize a **local Kubo adapter contract** as the first executable adapter boundary, initially read-only and endpoint-configured. Keep pin/unpin and content publication as separately authorized operations.
+2. Treat Nextcloud as a separate collaboration/files adapter using supported server APIs (for example WebDAV/OCS after version negotiation); do not route through the historical `files_external_ipfs` app by default.
+3. Do not make `nextcloud-inotify` authoritative. If reused later, its only role is to trigger a bounded rescan/reconciliation queue.
+4. Do not import or deploy the federated VFS design wholesale. Reuse only individually reviewed interfaces and components.
+5. Keep Spacedrive optional and Cluster Labs IpfsCloud out of the production dependency graph pending renewed upstream and security evidence.
+6. No source in this review has passed the full ASCE qualification lifecycle. No provider credentials, live accounts, private data, uploads, downloads, federation, pinning, replication, migration or deployment were used.
+
 ## Source admission gates
 
 For every candidate:
