@@ -59,6 +59,8 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 | [`integrations/devcontainer/`](integrations/devcontainer/) | `bdfs-devcontainer` | Snapshot running dev containers into bdfs workspaces, export/import via DwarFS for offline distribution, wrap `devcontainer up` with pre-snapshots. |
 | [`integrations/communication/`](integrations/communication/) | `bdfs-asce-plan` (planning contract) | Agnostic Sovereign Communication Engine: provider-neutral capability planning for SIP/VoIP, E2EE messaging, carrier/mobile services, LoRa mesh and overlay networking. Initial contract is read-only; no live network, account, radio or message operations. |
 
+See the [ASCE upstream source inventory](integrations/communication/UPSTREAM-SOURCE-INVENTORY.md) for candidate repositories and source-admission requirements.
+
 ### Upstream submodules
 
 These track upstream source repos and feed the GitLab mirror pipeline:
