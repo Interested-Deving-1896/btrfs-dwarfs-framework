@@ -37,7 +37,7 @@ Connect to a user-operated Nextcloud server for files, folders, metadata and exp
 
 `scripts/bdfs-asce-nextcloud.py` currently performs only unauthenticated HTTPS `GET /status.php` discovery:
 
-- HTTPS is mandatory; URL credentials, query strings, fragments and dot-segment paths are rejected.
+- HTTPS is mandatory; URL credentials, query strings, fragments, malformed authorities, control characters, backslashes, malformed percent-encoding, encoded traversal/separator characters and dot-segment paths are rejected.
 - TLS certificate verification remains enabled using Python's default HTTPS context.
 - Redirects are rejected rather than followed.
 - Timeout and response size are bounded; JSON and installed/version fields are validated.
