@@ -1,15 +1,7 @@
 {
   "schema_version": 1,
   "target": "example-unqualified-esim-target",
-  "required_capabilities": [
-    "euicc.discovery",
-    "profile.download",
-    "profile.install",
-    "profile.enable",
-    "profile.disable",
-    "profile.delete",
-    "connectivity.provider_catalogue"
-  ],
+  "required_capabilities": ["euicc.discovery", "profile.download", "profile.install", "profile.enable", "profile.disable", "profile.delete", "connectivity.provider_catalogue"],
   "policy": {
     "source_admission": false,
     "operator_authorization": false,
@@ -24,7 +16,7 @@
       "id": "android-removable-euicc-reference",
       "provider": "esim-on-sim",
       "source": "https://github.com/Interested-Deving-1896/esim-on-sim",
-      "revision": "0000000000000000000000000000000000000000",
+      "revision": "9eef1821ee27b2e637c5113f2b61e10ee25479cb",
       "specification_family": "gsma-sgp22",
       "capabilities": ["euicc.discovery", "profile.download", "profile.install", "profile.enable", "profile.disable", "profile.delete"],
       "targets": ["android"],
@@ -36,7 +28,7 @@
       "id": "optiga-connect-iot-reference",
       "provider": "optiga-connect-iot",
       "source": "https://github.com/Interested-Deving-1896/optiga-connect-iot",
-      "revision": "0000000000000000000000000000000000000000",
+      "revision": "586c0f8f2a617d79a5514610a32f4f0ff9afaf96",
       "specification_family": "gsma-sgp32",
       "capabilities": ["euicc.discovery"],
       "targets": ["embedded-linux", "iot"],
