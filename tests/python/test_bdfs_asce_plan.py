@@ -16,8 +16,6 @@ class AscePlanTests(unittest.TestCase):
         self.target = json.loads(
             (ROOT / "integrations/cloud/target.example.json").read_text()
         )
-        for adapter in self.target["adapters"]:
-            adapter["revision"] = "0123456789abcdef0123456789abcdef01234567"
 
     def test_plan_is_strictly_read_only(self):
         plan = MODULE.build_plan(self.target)
@@ -35,10 +33,18 @@ class AscePlanTests(unittest.TestCase):
         plan = MODULE.build_plan(self.target)
         self.assertTrue(all(not item["qualified"] for item in plan["adapters"]))
 
-    def test_placeholder_revision_rejected(self):
-        self.target["adapters"][0]["revision"] = "REPLACE_WITH_COMMIT"
-        with self.assertRaisesRegex(ValueError, "immutable commit"):
-            MODULE.build_plan(self.target)
+    def test_placeholder_and_non_commit_revisions_rejected(self):
+        for revision in ("REPLACE_WITH_COMMIT", "main", "v1.2.3", "0123"):
+            with self.subTest(revision=revision):
+                self.target["adapters"][0]["revision"] = revision
+                with self.assertRaisesRegex(ValueError, "immutable 40- or 64-character Git commit"):
+                    MODULE.build_plan(self.target)
+
+    def test_accepts_sha1_and_sha256_commit_revisions(self):
+        self.target["adapters"][0]["revision"] = "a" * 40
+        self.assertTrue(MODULE.build_plan(self.target)["plan_only"])
+        self.target["adapters"][0]["revision"] = "b" * 64
+        self.assertTrue(MODULE.build_plan(self.target)["plan_only"])
 
     def test_duplicate_adapter_id_rejected(self):
         self.target["adapters"][1]["id"] = self.target["adapters"][0]["id"]
@@ -51,6 +57,22 @@ class AscePlanTests(unittest.TestCase):
             MODULE.build_plan(self.target)
         self.target["adapters"][0]["secret_ref"] = "vault://asce/provider/token"
         self.assertTrue(MODULE.build_plan(self.target)["plan_only"])
+
+    def test_policy_requests_never_enable_execution(self):
+        self.target["policy"]["allow_read"] = True
+        self.target["policy"]["allow_network"] = True
+        plan = MODULE.build_plan(self.target)
+        self.assertTrue(plan["operation_gates"]["read"]["requested_by_policy"])
+        self.assertEqual(
+            plan["operation_gates"]["read"]["status"],
+            "blocked-execution-not-implemented",
+        )
+        self.assertFalse(plan["operation_gates"]["read"]["execution_available"])
+        self.assertEqual(
+            plan["operation_gates"]["write"]["status"],
+            "disabled-by-policy",
+        )
+        self.assertFalse(plan["executable"])
 
     def test_qualified_label_does_not_enable_execution(self):
         self.target["adapters"][0]["qualification"] = "qualified"
