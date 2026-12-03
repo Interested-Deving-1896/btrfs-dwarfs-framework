@@ -21,6 +21,9 @@ concurrency:
   group: update-book-index
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   update:
     name: Regenerate book pages + index
@@ -29,7 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          token: ${{ secrets.SYNC_TOKEN }}
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
