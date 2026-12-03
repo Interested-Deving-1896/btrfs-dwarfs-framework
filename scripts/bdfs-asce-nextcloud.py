@@ -57,6 +57,8 @@ def validate_endpoint(endpoint):
         raise NextcloudDiscoveryError("endpoint path contains malformed percent-encoding")
     if re.search(r"%(?:2e|2f|5c|25)", path, re.IGNORECASE):
         raise NextcloudDiscoveryError("endpoint path contains encoded traversal or separator characters")
+    if re.search(r"%(?:0[0-9a-f]|1[0-9a-f]|7f)", path, re.IGNORECASE):
+        raise NextcloudDiscoveryError("endpoint path contains encoded control characters")
     if any(part in (".", "..") for part in path.split("/")):
         raise NextcloudDiscoveryError("endpoint path must not contain dot segments")
     try:
