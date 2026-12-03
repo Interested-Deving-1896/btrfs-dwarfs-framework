@@ -1,70 +1,30 @@
-name: Rotate Secret Token
+name: Rotate Secret Token (secure handoff required)
 
-# Paste a new token value to update any named secret in this repo.
-# Platform-agnostic: works for GitHub PATs, GitLab PATs, Bitbucket app
-# passwords, Gitea tokens, or any other credential stored as a secret here.
-#
-# The token value is passed as a workflow input and is never logged —
-# GitHub Actions masks any value that matches a secret, and the script
-# pipes the value directly into `gh secret set` without echoing it.
-#
-# After updating, the workflow validates the new token against its platform
-# (where supported) and prints the expiry date if detectable.
+# SECURITY HOLD:
+# The former workflow accepted raw token values as workflow_dispatch inputs.
+# Workflow inputs are not a secret store and masking cannot undo request
+# metadata exposure. This workflow intentionally performs no credential work.
 
 on:
   workflow_dispatch:
-    inputs:
-      secret_name:
-        description: 'Secret to update'
-        required: true
-        type: choice
-        options:
-          - SYNC_TOKEN
-          - GITLAB_SYNC_TOKEN
-          - GH_SYNC_TOKEN
-          - BITBUCKET_TOKEN
-          - GITEA_TOKEN
-          - ADD_MIRROR_REPO_SYNC
-      token_value:
-        description: 'New token value (input is masked in logs)'
-        required: true
-        type: string
-      validate:
-        description: 'Validate token against its platform API after update'
-        required: false
-        type: boolean
-        default: true
 
-run-name: "rotate ${{ inputs.secret_name }}"
+run-name: "Rotation blocked: secure handoff is not configured"
 
 permissions:
-  contents: read   # Checkout only; secret writes are authorised by SYNC_TOKEN's OAuth scopes
-
-# ── Security note ─────────────────────────────────────────────────────────────
-# token_value is a workflow input, not a pre-existing secret, so GitHub does
-# not automatically mask it in logs. The script never echoes the value — it
-# pipes it via stdin to `gh secret set --body` and immediately overwrites the
-# shell variable. The updated secret is then masked for all subsequent steps.
+  contents: read
 
 jobs:
-  rotate:
+  secure-handoff-required:
+    name: Block unsafe token-input rotation
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 1
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Update secret and validate
-        env:
-          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
-          SECRET_NAME: ${{ inputs.secret_name }}
-          TOKEN_VALUE: ${{ inputs.token_value }}
-          VALIDATE: ${{ inputs.validate }}
-          REPO: ${{ github.repository }}
-        run: bash scripts/rotate-token.sh
-      - name: Write summary
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-          INPUTS_JSON: ${{ toJSON(inputs) }}
-        run: bash scripts/write-summary.sh
+      - name: Explain required security prerequisites
+        shell: bash
+        run: |
+          echo "::error::Credential rotation is intentionally blocked."
+          echo "No credential value was accepted, read, transmitted, or changed."
+          echo "Use a separately authenticated secret-manager broker only after"
+          echo "least-privilege authorization, redaction, denial, recovery,"
+          echo "consumer canary, rollback, and post-cutover verification tests pass."
+          exit 1
