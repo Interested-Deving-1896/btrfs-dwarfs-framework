@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "name": "kde-frameworkintegration",
+  "display_name": "KDE Framework Integration",
+  "kind": "upstream-build-integration",
+  "upstream": {
+    "repository": "https://github.com/KDE/frameworkintegration",
+    "preferred_mirror": "https://invent.kde.org/frameworks/frameworkintegration",
+    "ref": "master",
+    "commit": "7cb3ed9b314536a85a3f92b05472af6c2fd326cb",
+    "version": "6.33.0"
+  },
+  "user_fork": {
+    "repository": "https://github.com/Interested-Deving-1896/frameworkintegration",
+    "observed_commit": "b53aa0f3929d2b71761b1b8f2a735e9486026e38",
+    "status": "behind-upstream-at-review",
+    "policy": "Do not use this fork as the build source until it is synchronized and reviewed."
+  },
+  "build": {
+    "system": "CMake",
+    "minimum_cmake": "3.30",
+    "extra_cmake_modules": "6.32.0",
+    "qt": "6.10.0",
+    "kde_frameworks_dependency_floor": "6.32.0",
+    "components": [
+      "KF6Style",
+      "FrameworkIntegrationPlugin",
+      "KPackage install handlers"
+    ],
+    "optional_features": {
+      "BUILD_KPACKAGE_INSTALL_HANDLERS": true,
+      "PackageKitQt6": "optional",
+      "AppStreamQt": "optional"
+    }
+  },
+  "license": {
+    "policy": "Preserve upstream LICENSES/ and per-file SPDX/copyright notices. Do not assign one blanket license to every source file.",
+    "observed_license_files": [
+      "CC0-1.0",
+      "LGPL-2.0-only",
+      "LGPL-2.0-or-later",
+      "LGPL-3.0-only",
+      "LicenseRef-KDE-Accepted-LGPL"
+    ],
+    "review_required": true
+  },
+  "target": {
+    "operating_system": "Linux",
+    "integration_scope": "Optional KDE Plasma desktop integration for Qt 6 applications in BDFS-managed root filesystems.",
+    "default_enabled": false,
+    "runtime_required_for_bdfs_core": false
+  },
+  "qualification": {
+    "source_pinned": true,
+    "build_verified": false,
+    "package_verified": false,
+    "runtime_verified": false,
+    "security_reviewed": false,
+    "operator_authorized": false,
+    "status": "source-pinned-only"
+  }
+}
