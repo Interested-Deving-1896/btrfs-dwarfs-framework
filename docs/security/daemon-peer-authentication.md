@@ -9,7 +9,9 @@ untrusted application API.
 
 ## Current default policy
 
-- The daemon creates the control socket with mode 0600.
+- The daemon creates the control socket with mode 0600. The kernel control
+  device is separately registered as a misc device with mode 0600, so direct
+  `/dev/bdfs_ctl` ioctl access is root-only by default as well.
 - Each accepted connection is authenticated with Linux SO_PEERCRED.
 - The peer UID must equal the daemon's effective UID. The default systemd
   service runs as root, so the default deployment is root-peer-only.
