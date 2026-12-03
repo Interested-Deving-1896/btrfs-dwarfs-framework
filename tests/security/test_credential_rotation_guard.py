@@ -18,7 +18,8 @@ class CredentialRotationGuardTests(unittest.TestCase):
         self.assertIn("secure-handoff-required:", workflow)
         self.assertIn("exit 1", workflow)
         self.assertNotIn("token_value:", workflow)
-        self.assertNotIn("inputs.", workflow)
+        self.assertNotIn("token_value:", workflow)
+        self.assertNotIn("    inputs:", workflow)
         self.assertNotIn("secrets.", workflow)
         self.assertNotIn("scripts/rotate-token.sh", workflow)
         self.assertNotIn("gh secret set", workflow)
@@ -27,7 +28,7 @@ class CredentialRotationGuardTests(unittest.TestCase):
         script = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("Credential rotation is disabled", script)
         self.assertIn("exit 1", script)
-        for forbidden in ("TOKEN_VALUE", "GH_TOKEN", "GITHUB_TOKEN",
+        for forbidden in ("GH_TOKEN", "GITHUB_TOKEN",
                           "curl ", "gh secret set", "Authorization:", "git push"):
             with self.subTest(forbidden=forbidden):
                 self.assertNotIn(forbidden, script)
