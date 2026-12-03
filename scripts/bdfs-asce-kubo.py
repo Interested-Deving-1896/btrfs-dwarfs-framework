@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Read-only, loopback-only Kubo RPC discovery for BDFS ASCE.
 
-Only /api/v0/version and /api/v0/id are queried. No content, pin, config,
-peer, routing or repository mutation endpoints are exposed by this module.
+Discovery calls /api/v0/version and /api/v0/id. Optional repository inspection
+calls /api/v0/repo/stat and returns only bounded aggregate counters. No content,
+pin, config, peer, routing or repository mutation endpoints are exposed.
 """
 import ipaddress
 import json
@@ -76,10 +77,14 @@ def _rpc_json(base_url, method, timeout):
     return payload
 
 
-def discover(endpoint, timeout=DEFAULT_TIMEOUT):
-    """Return bounded node identity/version metadata; never access user content."""
+def _validate_timeout(timeout):
     if not 0 < timeout <= 10:
         raise KuboDiscoveryError("timeout must be greater than 0 and at most 10 seconds")
+
+
+def discover(endpoint, timeout=DEFAULT_TIMEOUT):
+    """Return bounded node identity/version metadata; never access user content."""
+    _validate_timeout(timeout)
     base_url = validate_endpoint(endpoint)
     version = _rpc_json(base_url, "version", timeout)
     identity = _rpc_json(base_url, "id", timeout)
@@ -100,3 +105,36 @@ def discover(endpoint, timeout=DEFAULT_TIMEOUT):
         "pin_state_accessed": False,
         "configuration_accessed": False,
     }
+
+
+def inspect_repository(endpoint, timeout=DEFAULT_TIMEOUT):
+    """Return aggregate repo counters only; never expose the local repo path."""
+    _validate_timeout(timeout)
+    base_url = validate_endpoint(endpoint)
+    stats = _rpc_json(base_url, "repo/stat", timeout)
+    counters = {}
+    for field in ("RepoSize", "StorageMax", "NumObjects"):
+        value = stats.get(field)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise KuboDiscoveryError(f"Kubo repo/stat response has invalid {field}")
+        counters[field.lower()] = value
+    repo_version = stats.get("Version")
+    if repo_version is not None and (
+        not isinstance(repo_version, str) or len(repo_version) > 128
+    ):
+        raise KuboDiscoveryError("Kubo repo/stat response has invalid Version")
+    result = {
+        "adapter": "bdfs.asce.kubo-local",
+        "endpoint": base_url,
+        "read_only": True,
+        "operations": ["repo/stat"],
+        "repository_statistics": counters,
+        "repository_path_exposed": False,
+        "content_accessed": False,
+        "pin_state_accessed": False,
+        "configuration_accessed": False,
+        "peer_data_accessed": False,
+    }
+    if repo_version:
+        result["repository_version"] = repo_version
+    return result
