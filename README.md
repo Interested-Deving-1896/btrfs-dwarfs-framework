@@ -58,6 +58,8 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 | [`integrations/incus-os/`](integrations/incus-os/) | `bdfs-incusos` | Create bdfs workspaces from a live IncusOS root, export as DwarFS, import DwarFS archives as Incus container/VM images, trigger in-place updates. |
 | [`integrations/devcontainer/`](integrations/devcontainer/) | `bdfs-devcontainer` | Snapshot running dev containers into bdfs workspaces, export/import via DwarFS for offline distribution, wrap `devcontainer up` with pre-snapshots. |
 
+| [`integrations/agnostic-sovereign-network-engine/`](integrations/agnostic-sovereign-network-engine/) | `asne` | Optional provider-neutral cloud, overlay, edge, decentralized-content and network-security adapter framework; plan-only and unqualified until adapters pass review. |
+
 ### Upstream submodules
 
 These track upstream source repos and feed the GitLab mirror pipeline:
