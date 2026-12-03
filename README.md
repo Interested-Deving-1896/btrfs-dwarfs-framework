@@ -57,6 +57,7 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 | [`integrations/bootc/`](integrations/bootc/) | `bdfs-bootc` | Create bdfs workspaces from a live bootc root, pack them back into OCI images via podman, switch/upgrade the booted image, export root as DwarFS. |
 | [`integrations/incus-os/`](integrations/incus-os/) | `bdfs-incusos` | Create bdfs workspaces from a live IncusOS root, export as DwarFS, import DwarFS archives as Incus container/VM images, trigger in-place updates. |
 | [`integrations/devcontainer/`](integrations/devcontainer/) | `bdfs-devcontainer` | Snapshot running dev containers into bdfs workspaces, export/import via DwarFS for offline distribution, wrap `devcontainer up` with pre-snapshots. |
+| [`integrations/esim/`](integrations/esim/) | `bdfs-ase-plan` | Plan provider-neutral eSIM/eUICC adapter composition and qualification; read-only contract, no profile provisioning or radio operations. |
 
 ### Upstream submodules
 
