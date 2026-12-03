@@ -122,8 +122,8 @@ class IESConsumerTests(unittest.TestCase):
                 }
             }
         }
-        with patch.object(IES, "discover", return_value=({}, {})), \\
-             patch.object(IES, "request_json", return_value=result), \\
+        with patch.object(IES, "discover", return_value=({}, {})), \
+             patch.object(IES, "request_json", return_value=result), \
              patch.object(IES, "incus_readback", return_value=metadata):
             accepted = IES.inspect("/run/ies/runtime.sock", "/var/lib/incus/unix.socket",
                                    "default", "guest", 5000)
@@ -131,8 +131,8 @@ class IESConsumerTests(unittest.TestCase):
 
         changed = dict(metadata)
         changed["status"] = "Stopped"
-        with patch.object(IES, "discover", return_value=({}, {})), \\
-             patch.object(IES, "request_json", return_value=result), \\
+        with patch.object(IES, "discover", return_value=({}, {})), \
+             patch.object(IES, "request_json", return_value=result), \
              patch.object(IES, "incus_readback", return_value=changed):
             with self.assertRaises(IES.ConsumerError):
                 IES.inspect("/run/ies/runtime.sock", "/var/lib/incus/unix.socket",
