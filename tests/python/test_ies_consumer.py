@@ -92,6 +92,52 @@ class IESConsumerTests(unittest.TestCase):
             "name": "guest", "status": "Running", "status_code": 103
         })
 
+
+    def test_inspect_requires_provider_and_independent_incus_readback_to_match(self):
+        import uuid
+        from unittest.mock import patch
+
+        metadata = {
+            "name": "guest", "status": "Running", "status_code": 103,
+            "type": "container", "architecture": "x86_64",
+            "config": {"secret": "never returned"}
+        }
+        request_id = str(uuid.uuid4())
+        result = {
+            "contract_version": "1.0.0",
+            "request_id": request_id,
+            "operation_id": "instances.inspect",
+            "state": "succeeded",
+            "result": IES.safe_metadata(metadata),
+            "evidence": {
+                "provider_id": "incus-local",
+                "request_id": request_id,
+                "operation_id": "instances.inspect",
+                "resource": {"kind": "instance", "reference": "default/guest"},
+                "result_digest": IES.canonical_digest(metadata),
+                "observed_at": stamp(timedelta(seconds=-1)),
+                "verification": {
+                    "method": "incus-api-readback",
+                    "verified_at": stamp(timedelta(seconds=-1))
+                }
+            }
+        }
+        with patch.object(IES, "discover", return_value=({}, {})), \\
+             patch.object(IES, "request_json", return_value=result), \\
+             patch.object(IES, "incus_readback", return_value=metadata):
+            accepted = IES.inspect("/run/ies/runtime.sock", "/var/lib/incus/unix.socket",
+                                   "default", "guest", 5000)
+        self.assertEqual(accepted, result)
+
+        changed = dict(metadata)
+        changed["status"] = "Stopped"
+        with patch.object(IES, "discover", return_value=({}, {})), \\
+             patch.object(IES, "request_json", return_value=result), \\
+             patch.object(IES, "incus_readback", return_value=changed):
+            with self.assertRaises(IES.ConsumerError):
+                IES.inspect("/run/ies/runtime.sock", "/var/lib/incus/unix.socket",
+                            "default", "guest", 5000)
+
     def test_digest_is_deterministic(self):
         self.assertEqual(
             IES.canonical_digest({"a": 1, "b": 2}),
