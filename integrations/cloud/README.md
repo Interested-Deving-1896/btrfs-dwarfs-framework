@@ -17,7 +17,7 @@ The Agnostic Sovereign Cloud Engine (ASCE) defines a provider-neutral BDFS contr
 
 ## Candidate source inventory
 
-See [UPSTREAM-SOURCE-INVENTORY.md](UPSTREAM-SOURCE-INVENTORY.md). Candidate repositories are not automatically trusted, admitted, installed or enabled. Pin exact commits, review licenses and provenance, inspect security posture and test each adapter against a defined target before qualification.
+See [UPSTREAM-SOURCE-INVENTORY.md](UPSTREAM-SOURCE-INVENTORY.md) for the repository discovery snapshot and focused source-triage findings. Candidate repositories are not automatically trusted, admitted, installed or enabled. Pin exact commits, review licenses and provenance, inspect security posture and test each adapter against a defined target before qualification.
 
 The Interested-Deving-1896 Nextcloud-related repository search currently identifies these projects:
 
@@ -40,6 +40,17 @@ Adapters declare capabilities such as:
 
 Capabilities are not interchangeable. For example, IPFS pinning is not equivalent to a Nextcloud retention policy; a content identifier is not an access-control token; federation is not backup; replication is not an independently verified backup.
 
+## Adapter contracts
+
+See [ADAPTER-CONTRACTS.md](ADAPTER-CONTRACTS.md) for the shared adapter interface, Nextcloud protocol boundary, local Kubo endpoint trust model, operation tiers, cross-provider transfer requirements and qualification gates.
+
+Initial adapter priority is:
+1. A local Kubo adapter with endpoint identity/version discovery and bounded read-only inspection.
+2. A separate Nextcloud adapter using supported, version-negotiated server APIs.
+3. Optional Spacedrive integration only after fork-delta and lifecycle review.
+
+No candidate is considered qualified merely because a contract is documented.
+
 ## Security and data safety
 
 - Default to plan-only; no provider account creation, OAuth consent, credential exchange, data upload/download, deletion, sharing, ACL changes, federation, pin/unpin, replication, migration or deployment occurs during planning.
@@ -59,4 +70,4 @@ Qualification is scoped to adapter × capability × protocol/API version × prov
 
 ## Current implementation status
 
-The initial ASCE planner validates a target manifest and emits a deterministic, read-only plan. It deliberately does not connect to providers or perform data-plane/control-plane operations. Production adapters, live OAuth flows, data migration and deployment require separate implementation, sandbox evidence and explicit authorization.
+The initial ASCE planner validates a target manifest and emits a deterministic, read-only plan. The source inventory now records focused source-triage findings, and adapter contracts define safe Nextcloud and local Kubo integration boundaries. No provider adapter has yet passed implementation and qualification tests; the documented adapter tiers remain contracts only. No provider connections, accounts or user data have been accessed.
