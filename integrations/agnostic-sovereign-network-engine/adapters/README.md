@@ -7,12 +7,10 @@ inventory client. It uses Python's standard library and the official
 ## Use
 
 Inject a narrowly scoped Linode API token through the environment; do not put
-it in command-line arguments, source files, logs, snapshots or configuration:
-
-```sh
-export LINODE_API_TOKEN='(inject from your secret manager)'
-python -c 'from integrations.agnostic_sovereign_network_engine.adapters.linode_inventory import inspect_instances; print(inspect_instances())'
-```
+it in command-line arguments, source files, logs, snapshots or configuration.
+Load the adapter module from this integration directory and call
+`inspect_instances()`; it accepts an optional token argument for controlled
+runtime injection and otherwise reads `LINODE_API_TOKEN`.
 
 The adapter performs only `GET /linode/instances`, follows bounded page
 numbers (maximum five pages of 100), uses a 10-second request timeout, and
