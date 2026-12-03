@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SECURITY HOLD: direct credential rotation is intentionally disabled.
 #
-# The previous entry point read raw values from TOKEN_VALUE and wrote them to
+# The previous entry point read raw values from the environment and wrote them to
 # repository Actions secrets. Do not restore direct PAT input or secret writes.
 # No broker, independent bootstrap identity, consumer inventory, or verified
 # cutover/rollback path is currently connected to this entry point.
