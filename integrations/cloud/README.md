@@ -45,9 +45,11 @@ Capabilities are not interchangeable. For example, IPFS pinning is not equivalen
 See [ADAPTER-CONTRACTS.md](ADAPTER-CONTRACTS.md) for the shared adapter interface, Nextcloud protocol boundary, local Kubo endpoint trust model, operation tiers, cross-provider transfer requirements and qualification gates.
 
 Initial adapter priority is:
-1. A local Kubo adapter with endpoint identity/version discovery and bounded read-only inspection.
-2. A separate Nextcloud adapter using supported, version-negotiated server APIs.
+1. A local Kubo discovery adapter, followed by separately scoped read-only repository/pin metadata inspection.
+2. A separate Nextcloud adapter: public discovery first, then version-negotiated, least-privilege WebDAV/OCS metadata access.
 3. Optional Spacedrive integration only after fork-delta and lifecycle review.
+
+The Nextcloud ecosystem also contains distinct optional layers: a PHP in-process Flysystem bridge, a Linux FUSE frontend, a two-way tag-metadata synchronizer, and a Nextcloud IPFS/Filecoin external-storage app. These must remain separate capability modules; none is implicitly a general-purpose cloud provider. The source inventory records their licenses, activity, limitations and admission blockers.
 
 No candidate is considered qualified merely because a contract is documented.
 
@@ -73,7 +75,7 @@ Qualification is scoped to adapter × capability × protocol/API version × prov
 The ASCE planner validates a target manifest and emits a deterministic, read-only plan.
 
 - **Kubo:** `scripts/bdfs-asce-kubo.py` accepts only explicit loopback IP-literal HTTP endpoints and calls only read-only `/api/v0/version` and `/api/v0/id` RPC methods. Redirects and ambient proxies are disabled; responses and timeouts are bounded. Mock-server tests cover the endpoint allowlist and exact request boundary. This is a local discovery prototype, not a qualified adapter.
-- **Nextcloud:** `scripts/bdfs-asce-nextcloud.py` performs one unauthenticated HTTPS `GET /status.php` to discover installation/version metadata. It rejects URL credentials and redirects, uses the platform's default TLS certificate verification, and bounds response size and timeout. Tests use a mocked transport; no real Nextcloud server, account, credentials or user data were accessed. This is discovery only—not WebDAV listing, OCS access or a files adapter.
+- **Nextcloud:** `scripts/bdfs-asce-nextcloud.py` performs one unauthenticated HTTPS `GET /status.php` to discover installation/version metadata. It rejects URL credentials and redirects, bypasses ambient HTTP/HTTPS proxies, uses the platform's default TLS certificate verification, and bounds response size and timeout. Tests use a mocked transport; no real Nextcloud server, account, credentials or user data were accessed. This is discovery only—not WebDAV listing, OCS access or a files adapter.
 - **Spacedrive, cross-provider transfer, federation and production provisioning:** contract/research work only.
 
 The ASCE Contract workflow validates the schema, example manifest, planner and adapter unit tests. Passing CI is implementation evidence, not provider qualification or permission to access a real account.
