@@ -51,6 +51,8 @@ class NextcloudDiscoveryTests(unittest.TestCase):
             "https://cloud.example.test/a/%2e%2e/b",
             "https://cloud.example.test/a%2fb",
             "https://cloud.example.test/a%5Cb",
+            "https://cloud.example.test/a%00b",
+            "https://cloud.example.test/a%7fb",
             "https://cloud.example.test/a%25%32%65%25%32%65/b",
             "https://cloud.example.test/a/%zz",
             "https://cloud.example.test:",
