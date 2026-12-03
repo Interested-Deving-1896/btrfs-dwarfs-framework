@@ -14,6 +14,8 @@
  *             { "status": -<errno>, "error": "<message>" }\n
  */
 
+#define _GNU_SOURCE
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,6 +33,7 @@
 #include "bdfs_daemon.h"
 #include "btrfs_dwarfs/autosnap.h"
 #include "bdfs_policy.h"
+#include "bdfs_peer_auth.h"
 
 #define BDFS_SOCK_BACKLOG   8
 #define BDFS_SOCK_BUFSIZE   65536
@@ -71,7 +74,14 @@ int bdfs_socket_init(struct bdfs_daemon *d)
 		return -errno;
 	}
 
-	chmod(d->cfg.socket_path, 0660);
+	/* Privileged daemon control socket: owner-only filesystem access. */
+	if (chmod(d->cfg.socket_path, 0600) < 0) {
+		int saved_errno = errno;
+		syslog(LOG_ERR, "bdfs: socket chmod %s: %m", d->cfg.socket_path);
+		unlink(d->cfg.socket_path);
+		close(fd);
+		return -saved_errno;
+	}
 
 	if (listen(fd, BDFS_SOCK_BACKLOG) < 0) {
 		syslog(LOG_ERR, "bdfs: socket listen: %m");
@@ -94,6 +104,24 @@ static void bdfs_handle_client(struct bdfs_daemon *d, int client_fd)
 	char resp[BDFS_SOCK_BUFSIZE];
 	ssize_t n;
 	int status = 0;
+	struct ucred peer = {0};
+	socklen_t peer_len = sizeof(peer);
+
+	/*
+	 * Do not trust socket permissions alone. SO_PEERCRED supplies the
+	 * kernel-authenticated peer identity; only the daemon UID is allowed.
+	 */
+	if (getsockopt(client_fd, SOL_SOCKET, SO_PEERCRED, &peer, &peer_len) < 0 ||
+	    peer_len != sizeof(peer)) {
+		syslog(LOG_WARNING, "bdfs: unable to authenticate CLI socket peer: %m");
+		goto out;
+	}
+	if (!bdfs_peer_uid_authorized(peer.uid, geteuid())) {
+		syslog(LOG_WARNING,
+		       "bdfs: rejected CLI socket peer uid=%lu (daemon euid=%lu)",
+		       (unsigned long)peer.uid, (unsigned long)geteuid());
+		goto out;
+	}
 
 	n = recv(client_fd, req, sizeof(req) - 1, 0);
 	if (n <= 0)

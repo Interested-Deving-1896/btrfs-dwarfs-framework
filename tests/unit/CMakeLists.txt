@@ -52,6 +52,17 @@ add_executable(test_socket_dispatch test_socket_dispatch.c)
 target_compile_definitions(test_socket_dispatch PRIVATE BDFS_UNIT_TEST)
 add_test(NAME socket_dispatch COMMAND test_socket_dispatch)
 
+# ── test_peer_auth ───────────────────────────────────────────────────────────
+# Verifies kernel-provided SO_PEERCRED handling and same-UID authorization.
+add_executable(test_peer_auth test_peer_auth.c)
+target_compile_definitions(test_peer_auth PRIVATE BDFS_UNIT_TEST)
+add_test(NAME peer_auth COMMAND test_peer_auth)
+
+# Compile the production socket server in the unprivileged unit-test build so
+# the SO_PEERCRED enforcement path is checked by the same compiler toolchain.
+add_library(bdfs_socket_peer_auth_compile OBJECT ../../userspace/daemon/bdfs_socket.c)
+target_compile_definitions(bdfs_socket_peer_auth_compile PRIVATE BDFS_UNIT_TEST BDFS_CMAKE_BUILD)
+
 # ── test_exec_wrappers ───────────────────────────────────────────────────────
 # Tests argv construction for mkdwarfs, btrfs-send, btrfs-receive, etc.
 add_executable(test_exec_wrappers test_exec_wrappers.c)
