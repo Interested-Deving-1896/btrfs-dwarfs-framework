@@ -53,6 +53,7 @@ class AsePlanTests(unittest.TestCase):
     def test_all_gates_and_qualified_adapters_still_do_not_execute(self):
         target = copy.deepcopy(self.target)
         target["policy"] = {key: True for key in target["policy"]}
+        target["required_capabilities"] = sorted({cap for adapter in target["adapters"] for cap in adapter["capabilities"]})
         for adapter in target["adapters"]:
             adapter["qualification"] = "qualified"
             adapter["evidence"] = ["https://example.invalid/evidence"]
