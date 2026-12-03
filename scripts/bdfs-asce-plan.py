@@ -7,6 +7,21 @@ import sys
 from pathlib import Path
 
 PLACEHOLDER = re.compile(r"^(REPLACE_|TODO$|UNKNOWN$)", re.IGNORECASE)
+IMMUTABLE_REVISION = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$", re.IGNORECASE)
+POLICY_OPERATIONS = {
+    "allow_network": "network",
+    "allow_authentication": "authentication",
+    "allow_read": "read",
+    "allow_write": "write",
+    "allow_delete": "delete",
+    "allow_share": "share",
+    "allow_federation": "federation",
+    "allow_pin": "pin",
+    "allow_unpin": "unpin",
+    "allow_replication": "replication",
+    "allow_migration": "migration",
+    "allow_deployment": "deployment",
+}
 
 
 def build_plan(target):
@@ -15,12 +30,27 @@ def build_plan(target):
     if len(ids) != len(set(ids)):
         raise ValueError("adapter ids must be unique")
     for item in adapters:
-        if PLACEHOLDER.match(item["revision"]):
-            raise ValueError(f"{item['id']}: revision must be an immutable commit")
-        if item["secret_ref"] is not None and not re.match(
-            r"^(vault|keyring|secret-manager)://\S+$", item["secret_ref"]
+        revision = item["revision"]
+        if PLACEHOLDER.match(revision) or not IMMUTABLE_REVISION.fullmatch(revision):
+            raise ValueError(f"{item['id']}: revision must be an immutable 40- or 64-character Git commit")
+        secret_ref = item["secret_ref"]
+        if secret_ref is not None and not re.match(
+            r"^(vault|keyring|secret-manager)://\S+$", secret_ref
         ):
             raise ValueError(f"{item['id']}: secret_ref must be an external reference")
+    policy = target["policy"]
+    operation_gates = {
+        operation: {
+            "requested_by_policy": policy[key],
+            "execution_available": False,
+            "status": (
+                "blocked-execution-not-implemented"
+                if policy[key]
+                else "disabled-by-policy"
+            ),
+        }
+        for key, operation in POLICY_OPERATIONS.items()
+    }
     return {
         "engine": target["engine"],
         "target": target["target"]["name"],
@@ -37,6 +67,8 @@ def build_plan(target):
             }
             for item in adapters
         ],
+        "policy_requested": dict(sorted(policy.items())),
+        "operation_gates": operation_gates,
         "plan_only": True,
         "executable": False,
         "execution_performed": False,
