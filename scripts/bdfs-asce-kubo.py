@@ -54,7 +54,8 @@ def _rpc_json(base_url, method, timeout):
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         method="POST",
     )
-    opener = urllib.request.build_opener(_NoRedirect)
+    # Do not let ambient HTTP_PROXY/HTTPS_PROXY settings route local RPC off-host.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
     try:
         with opener.open(request, timeout=timeout) as response:
             if response.status != 200:
