@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "engine": "bdfs.agnostic-sovereign-cloud",
+  "target": {
+    "name": "example-local-first-cloud",
+    "os": "linux",
+    "architecture": "amd64",
+    "deployment": "self-hosted"
+  },
+  "adapters": [
+    {
+      "id": "nextcloud-files",
+      "kind": "collaboration-files",
+      "source": "Interested-Deving-1896/nextcloud-inotify",
+      "revision": "REPLACE_WITH_IMMUTABLE_COMMIT",
+      "capabilities": ["files", "events", "metadata"],
+      "qualification": "declared",
+      "endpoint": null,
+      "secret_ref": null
+    },
+    {
+      "id": "ipfs-kubo",
+      "kind": "content-addressed-network",
+      "source": "ipfs/kubo",
+      "revision": "REPLACE_WITH_IMMUTABLE_COMMIT",
+      "capabilities": ["content_addressing", "pinning", "integrity_verification"],
+      "qualification": "declared",
+      "endpoint": null,
+      "secret_ref": null
+    },
+    {
+      "id": "spacedrive-vdfs",
+      "kind": "local-first-filesystem",
+      "source": "Interested-Deving-1896/spacedrive",
+      "revision": "REPLACE_WITH_IMMUTABLE_COMMIT",
+      "capabilities": ["local_index", "offline_access", "import_export"],
+      "qualification": "declared",
+      "endpoint": null,
+      "secret_ref": null
+    }
+  ],
+  "policy": {
+    "allow_network": false,
+    "allow_authentication": false,
+    "allow_read": false,
+    "allow_write": false,
+    "allow_delete": false,
+    "allow_share": false,
+    "allow_federation": false,
+    "allow_pin": false,
+    "allow_unpin": false,
+    "allow_replication": false,
+    "allow_migration": false,
+    "allow_deployment": false
+  }
+}
