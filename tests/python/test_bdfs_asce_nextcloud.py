@@ -81,7 +81,7 @@ class NextcloudDiscoveryTests(unittest.TestCase):
         self.assertEqual(len(build_opener.call_args.args), 2)
         self.assertIsInstance(build_opener.call_args.args[0], MODULE.urllib.request.ProxyHandler)
         self.assertEqual(build_opener.call_args.args[0].proxies, {})
-        self.assertIsInstance(build_opener.call_args.args[1], MODULE._NoRedirect)
+        self.assertIs(build_opener.call_args.args[1], MODULE._NoRedirect)
         self.assertEqual(result["version"], "31.0.4.1")
         self.assertFalse(result["authenticated"])
         self.assertFalse(result["user_content_accessed"])
