@@ -86,7 +86,7 @@ Interact with an explicitly configured, operator-controlled Kubo node. Kubo is a
 
 ### Endpoint trust
 
-The first implementation, `scripts/bdfs-asce-kubo.py`, is intentionally narrower than this future contract: it accepts only explicit loopback IP-literal HTTP endpoints and implements only version/identity discovery. It is not a general remote-node adapter.
+The implementation, `scripts/bdfs-asce-kubo.py`, accepts only explicit loopback IP-literal HTTP endpoints. It supports version/identity discovery and an opt-in `inspect_repository()` call to Kubo `repo/stat`; that call returns only non-negative aggregate counters and an optional bounded repository-format version, discarding `RepoPath`. Both paths are read-only and mock-tested, not qualified. This is not a general remote-node adapter.
 
 - Default to a loopback endpoint or a separately configured private management network.
 - Reject public IP addresses, public gateways and untrusted remote RPC endpoints by default.
@@ -101,7 +101,7 @@ The first implementation, `scripts/bdfs-asce-kubo.py`, is intentionally narrower
 | Tier | Operations | Initial status |
 |---|---|---|
 | Discovery | version and node identity via loopback-only prototype | Implemented prototype; mock-tested, not qualified |
-| Discovery (extended) | bounded repository statistics | Contract only |
+| Discovery (extended) | `repo/stat` aggregate counters (`RepoSize`, `StorageMax`, `NumObjects`, optional repository format version); local path is discarded | Implemented read-only prototype; mock-tested, not qualified |
 | Read metadata | inspect known CID metadata and local pin state | Contract only |
 | Read content | retrieve exact CID with byte/depth limits and integrity verification | Disabled pending authorization |
 | Add/publish | add content, announce/provider discovery | Disabled; public disclosure risk |
