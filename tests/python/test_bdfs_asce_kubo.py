@@ -22,6 +22,14 @@ class KuboHandler(BaseHTTPRequestHandler):
             payload = {"Version": "0.30.0"}
         elif self.path == "/api/v0/id":
             payload = {"ID": "12D3KooWTestPeer"}
+        elif self.path == "/api/v0/repo/stat":
+            payload = {
+                "RepoSize": 1024,
+                "StorageMax": 4096,
+                "NumObjects": 7,
+                "RepoPath": "/private/home/.ipfs",
+                "Version": "fs-repo@16",
+            }
         else:
             self.send_error(404)
             return
@@ -63,6 +71,28 @@ class KuboDiscoveryTests(unittest.TestCase):
             KuboHandler.requests_seen,
             ["/api/v0/version", "/api/v0/id"],
         )
+
+    def test_repository_inspection_returns_only_aggregate_counters(self):
+        result = MODULE.inspect_repository(self.endpoint)
+        self.assertEqual(
+            result["repository_statistics"],
+            {"reposize": 1024, "storagemax": 4096, "numobjects": 7},
+        )
+        self.assertEqual(result["repository_version"], "fs-repo@16")
+        self.assertFalse(result["repository_path_exposed"])
+        self.assertNotIn("RepoPath", json.dumps(result))
+        self.assertEqual(KuboHandler.requests_seen, ["/api/v0/repo/stat"])
+
+    def test_repository_inspection_rejects_invalid_counters(self):
+        original = MODULE._rpc_json
+        try:
+            MODULE._rpc_json = lambda *_args: {
+                "RepoSize": True, "StorageMax": 4096, "NumObjects": 7
+            }
+            with self.assertRaisesRegex(MODULE.KuboDiscoveryError, "RepoSize"):
+                MODULE.inspect_repository(self.endpoint)
+        finally:
+            MODULE._rpc_json = original
 
     def test_rejects_non_loopback_hosts(self):
         for endpoint in (
