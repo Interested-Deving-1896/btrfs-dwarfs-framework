@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "target": "example-unqualified-esim-target",
+  "required_capabilities": [
+    "euicc.discovery",
+    "profile.download",
+    "profile.install",
+    "profile.enable",
+    "profile.disable",
+    "profile.delete",
+    "connectivity.provider_catalogue"
+  ],
+  "policy": {
+    "source_admission": false,
+    "operator_authorization": false,
+    "device_authorization": false,
+    "profile_mutation": false,
+    "purchase_or_activation": false,
+    "radio_or_network_attachment": false,
+    "secret_reference_provider_configured": false
+  },
+  "adapters": [
+    {
+      "id": "android-removable-euicc-reference",
+      "provider": "esim-on-sim",
+      "source": "https://github.com/Interested-Deving-1896/esim-on-sim",
+      "revision": "0000000000000000000000000000000000000000",
+      "specification_family": "gsma-sgp22",
+      "capabilities": ["euicc.discovery", "profile.download", "profile.install", "profile.enable", "profile.disable", "profile.delete"],
+      "targets": ["android"],
+      "qualification": "declared",
+      "evidence": [],
+      "secret_refs": []
+    },
+    {
+      "id": "optiga-connect-iot-reference",
+      "provider": "optiga-connect-iot",
+      "source": "https://github.com/Interested-Deving-1896/optiga-connect-iot",
+      "revision": "0000000000000000000000000000000000000000",
+      "specification_family": "gsma-sgp32",
+      "capabilities": ["euicc.discovery"],
+      "targets": ["embedded-linux", "iot"],
+      "qualification": "declared",
+      "evidence": [],
+      "secret_refs": []
+    }
+  ]
+}
