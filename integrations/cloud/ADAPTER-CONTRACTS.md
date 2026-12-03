@@ -40,6 +40,7 @@ Connect to a user-operated Nextcloud server for files, folders, metadata and exp
 - HTTPS is mandatory; URL credentials, query strings, fragments, malformed authorities, control characters, backslashes, malformed percent-encoding, encoded traversal/separator/control characters and dot-segment paths are rejected.
 - TLS certificate verification remains enabled using Python's default HTTPS context.
 - Redirects are rejected rather than followed.
+- Ambient HTTP/HTTPS proxy environment settings are bypassed so the explicitly configured endpoint is contacted directly.
 - Timeout and response size are bounded; JSON and installed/version fields are validated.
 - No authentication, user enumeration, WebDAV, OCS, app discovery, file metadata or content access is implemented.
 - Tests use a mocked transport and synthetic responses; no live server was contacted.
