@@ -1,11 +1,19 @@
+import importlib.util
 import json
 import unittest
+from pathlib import Path
 
-from integrations.agnostic_sovereign_network_engine.adapters.linode_inventory import (
-    API_ROOT,
-    LinodeInventoryError,
-    inspect_instances,
+MODULE_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "integrations" / "agnostic-sovereign-network-engine"
+    / "adapters" / "linode_inventory.py"
 )
+SPEC = importlib.util.spec_from_file_location("asne_linode_inventory", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+API_ROOT = MODULE.API_ROOT
+LinodeInventoryError = MODULE.LinodeInventoryError
+inspect_instances = MODULE.inspect_instances
 
 
 class FakeResponse:
