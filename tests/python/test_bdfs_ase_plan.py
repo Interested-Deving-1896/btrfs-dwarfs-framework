@@ -1,11 +1,14 @@
 import copy
 import json
 import unittest
-import sys
+import importlib.util
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from bdfs_ase_plan import plan
+PLANNER = Path(__file__).resolve().parents[2] / "scripts" / "bdfs-ase-plan.py"
+SPEC = importlib.util.spec_from_file_location("bdfs_ase_plan", PLANNER)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+plan = MODULE.plan
 
 EXAMPLE = Path("integrations/esim/target.example.json")
 
