@@ -83,7 +83,8 @@ def discover(endpoint, timeout=DEFAULT_TIMEOUT):
         headers={"Accept": "application/json", "User-Agent": "BDFS-ASCE-Nextcloud-Discovery/1"},
         method="GET",
     )
-    opener = urllib.request.build_opener(_NoRedirect)
+    # Do not route an explicitly configured provider endpoint through ambient proxy variables.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
     try:
         with opener.open(request, timeout=timeout) as response:
             if response.status != 200:
