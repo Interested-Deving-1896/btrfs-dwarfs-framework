@@ -76,8 +76,12 @@ class NextcloudDiscoveryTests(unittest.TestCase):
             "productname": "Nextcloud",
         }).encode()
         opener = FakeOpener(payload)
-        with patch.object(MODULE.urllib.request, "build_opener", return_value=opener):
+        with patch.object(MODULE.urllib.request, "build_opener", return_value=opener) as build_opener:
             result = MODULE.discover("https://cloud.example.test/nextcloud")
+        self.assertEqual(len(build_opener.call_args.args), 2)
+        self.assertIsInstance(build_opener.call_args.args[0], MODULE.urllib.request.ProxyHandler)
+        self.assertEqual(build_opener.call_args.args[0].proxies, {})
+        self.assertIsInstance(build_opener.call_args.args[1], MODULE._NoRedirect)
         self.assertEqual(result["version"], "31.0.4.1")
         self.assertFalse(result["authenticated"])
         self.assertFalse(result["user_content_accessed"])
