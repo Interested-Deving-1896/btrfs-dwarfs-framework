@@ -1,8 +1,8 @@
 name: Rotate Secret Token (secure handoff required)
 
 # SECURITY HOLD:
-# The former workflow accepted raw token values as workflow_dispatch inputs.
-# Workflow inputs are not a secret store and masking cannot undo request
+# The former workflow accepted raw token values as manual dispatch parameters.
+# Manual parameters are not a secret store and masking cannot undo request
 # metadata exposure. This workflow intentionally performs no credential work.
 
 on:
