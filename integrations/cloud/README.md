@@ -74,7 +74,7 @@ Qualification is scoped to adapter × capability × protocol/API version × prov
 
 The ASCE planner validates a target manifest and emits a deterministic, read-only plan.
 
-- **Kubo:** `scripts/bdfs-asce-kubo.py` accepts only explicit loopback IP-literal HTTP endpoints and calls only read-only `/api/v0/version` and `/api/v0/id` RPC methods. Redirects and ambient proxies are disabled; responses and timeouts are bounded. Mock-server tests cover the endpoint allowlist and exact request boundary. This is a local discovery prototype, not a qualified adapter.
+- **Kubo:** `scripts/bdfs-asce-kubo.py` accepts only explicit loopback IP-literal HTTP endpoints. It supports read-only `/api/v0/version` and `/api/v0/id` discovery plus opt-in `/api/v0/repo/stat` aggregate counters (`RepoSize`, `StorageMax`, `NumObjects`, optional repository format version). The repository path is discarded. Redirects and ambient proxies are disabled; responses and timeouts are bounded. Mock-server tests cover the endpoint allowlist, exact request boundary and counter validation. This is a local inspection prototype, not a qualified adapter.
 - **Nextcloud:** `scripts/bdfs-asce-nextcloud.py` performs one unauthenticated HTTPS `GET /status.php` to discover installation/version metadata. It rejects URL credentials and redirects, bypasses ambient HTTP/HTTPS proxies, uses the platform's default TLS certificate verification, and bounds response size and timeout. Tests use a mocked transport; no real Nextcloud server, account, credentials or user data were accessed. This is discovery only—not WebDAV listing, OCS access or a files adapter.
 - **Spacedrive, cross-provider transfer, federation and production provisioning:** contract/research work only.
 
