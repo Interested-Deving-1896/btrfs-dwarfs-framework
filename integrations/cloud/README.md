@@ -70,4 +70,10 @@ Qualification is scoped to adapter × capability × protocol/API version × prov
 
 ## Current implementation status
 
-The ASCE planner validates a target manifest and emits a deterministic, read-only plan. A first Kubo discovery utility is implemented in `scripts/bdfs-asce-kubo.py`: it accepts only explicit loopback IP-literal HTTP endpoints and calls only the read-only `/api/v0/version` and `/api/v0/id` RPC methods, with redirects disabled, bounded responses and short timeouts. It does not access content, pins, configuration or peers. Mock-server tests cover its allowlist and request boundary. This is a local discovery prototype, not a qualified provider adapter; no remote endpoints, credentials, accounts or user data have been accessed. Nextcloud, Spacedrive and cross-provider transfer remain contract/research work.
+The ASCE planner validates a target manifest and emits a deterministic, read-only plan.
+
+- **Kubo:** `scripts/bdfs-asce-kubo.py` accepts only explicit loopback IP-literal HTTP endpoints and calls only read-only `/api/v0/version` and `/api/v0/id` RPC methods. Redirects and ambient proxies are disabled; responses and timeouts are bounded. Mock-server tests cover the endpoint allowlist and exact request boundary. This is a local discovery prototype, not a qualified adapter.
+- **Nextcloud:** `scripts/bdfs-asce-nextcloud.py` performs one unauthenticated HTTPS `GET /status.php` to discover installation/version metadata. It rejects URL credentials and redirects, uses the platform's default TLS certificate verification, and bounds response size and timeout. Tests use a mocked transport; no real Nextcloud server, account, credentials or user data were accessed. This is discovery only—not WebDAV listing, OCS access or a files adapter.
+- **Spacedrive, cross-provider transfer, federation and production provisioning:** contract/research work only.
+
+The ASCE Contract workflow validates the schema, example manifest, planner and adapter unit tests. Passing CI is implementation evidence, not provider qualification or permission to access a real account.
