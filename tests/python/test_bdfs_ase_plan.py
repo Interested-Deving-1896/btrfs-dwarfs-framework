@@ -1,0 +1,64 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from scripts.bdfs_ase_plan import plan
+
+EXAMPLE = Path("integrations/esim/target.example.json")
+
+
+class AsePlanTests(unittest.TestCase):
+    def setUp(self):
+        self.target = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+
+    def test_example_is_blocked_and_never_executes(self):
+        result = plan(self.target)
+        self.assertEqual(result["status"], "blocked")
+        self.assertTrue(result["plan_only"])
+        self.assertFalse(result["executable"])
+        self.assertFalse(result["profile_download_or_mutation_performed"])
+
+    def test_placeholder_revision_is_rejected(self):
+        result = plan(self.target)
+        self.assertTrue(any("placeholder" in error for error in result["errors"]))
+
+    def test_duplicate_adapter_ids_are_rejected(self):
+        target = copy.deepcopy(self.target)
+        target["adapters"].append(copy.deepcopy(target["adapters"][0]))
+        result = plan(target)
+        self.assertTrue(any("duplicate adapter id" in error for error in result["errors"]))
+
+    def test_qualified_capability_requires_evidence(self):
+        target = copy.deepcopy(self.target)
+        adapter = target["adapters"][0]
+        adapter["revision"] = "a" * 40
+        adapter["qualification"] = "qualified"
+        result = plan(target)
+        self.assertTrue(any("requires evidence" in error for error in result["errors"]))
+
+    def test_declared_capability_is_not_qualified(self):
+        result = plan(self.target)
+        self.assertIn("profile.install", result["declared_but_unqualified_capabilities"])
+        self.assertNotIn("profile.install", result["qualified_capabilities"])
+
+    def test_secret_refs_must_be_external(self):
+        target = copy.deepcopy(self.target)
+        target["adapters"][0]["secret_refs"] = ["plain-text-secret"]
+        result = plan(target)
+        self.assertTrue(any("external secret provider" in error for error in result["errors"]))
+
+    def test_all_gates_and_qualified_adapters_still_require_evidence(self):
+        target = copy.deepcopy(self.target)
+        target["policy"] = {key: True for key in target["policy"]}
+        for adapter in target["adapters"]:
+            adapter["revision"] = "b" * 40
+            adapter["qualification"] = "qualified"
+            adapter["evidence"] = ["https://example.invalid/evidence"]
+        result = plan(target)
+        self.assertEqual(result["status"], "supported")
+        self.assertFalse(result["executable"])
+
+
+if __name__ == "__main__":
+    unittest.main()
