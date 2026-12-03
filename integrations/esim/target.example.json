@@ -29,7 +29,7 @@
       "provider": "optiga-connect-iot",
       "source": "https://github.com/Interested-Deving-1896/optiga-connect-iot",
       "revision": "586c0f8f2a617d79a5514610a32f4f0ff9afaf96",
-      "specification_family": "gsma-sgp32",
+      "specification_family": "not-applicable",
       "capabilities": ["euicc.discovery"],
       "targets": ["embedded-linux", "iot"],
       "qualification": "declared",
