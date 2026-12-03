@@ -44,9 +44,12 @@ def validate_endpoint(endpoint):
             ascii_host = hostname.encode("idna").decode("ascii")
         except UnicodeError as exc:
             raise NextcloudDiscoveryError("endpoint hostname is invalid") from exc
-        if len(ascii_host) > 253 or not re.fullmatch(
-            r"(?i)(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*",
-            ascii_host,
+        labels = ascii_host.rstrip(".").split(".")
+        label_pattern = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
+        if (
+            len(ascii_host) > 253
+            or not labels
+            or any(not label or len(label) > 63 or not label_pattern.fullmatch(label) for label in labels)
         ):
             raise NextcloudDiscoveryError("endpoint hostname is invalid")
     path = parsed.path
