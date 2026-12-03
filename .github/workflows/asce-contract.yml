@@ -5,15 +5,15 @@ on:
     paths:
       - 'integrations/cloud/**'
       - 'schemas/bdfs/agnostic-sovereign-cloud-target.schema.json'
-      - 'scripts/bdfs-asce-plan.py'
-      - 'tests/python/test_bdfs_asce_plan.py'
+      - 'scripts/bdfs-asce-*.py'
+      - 'tests/python/test_bdfs_asce_*.py'
       - '.github/workflows/asce-contract.yml'
   pull_request:
     paths:
       - 'integrations/cloud/**'
       - 'schemas/bdfs/agnostic-sovereign-cloud-target.schema.json'
-      - 'scripts/bdfs-asce-plan.py'
-      - 'tests/python/test_bdfs_asce_plan.py'
+      - 'scripts/bdfs-asce-*.py'
+      - 'tests/python/test_bdfs_asce_*.py'
       - '.github/workflows/asce-contract.yml'
   workflow_dispatch:
 
@@ -35,7 +35,7 @@ jobs:
       - name: Validate ASCE target schema and example
         run: |
           python -c "import json; from jsonschema import Draft202012Validator; s=json.load(open('schemas/bdfs/agnostic-sovereign-cloud-target.schema.json')); d=json.load(open('integrations/cloud/target.example.json')); Draft202012Validator.check_schema(s); Draft202012Validator(s).validate(d)"
-      - name: Run ASCE planner tests
-        run: python -m unittest discover -s tests/python -p 'test_bdfs_asce_plan.py' -v
+      - name: Run all ASCE unit tests
+        run: python -m unittest discover -s tests/python -p 'test_bdfs_asce_*.py' -v
       - name: Run ASCE planning example
         run: python scripts/bdfs-asce-plan.py --target integrations/cloud/target.example.json
