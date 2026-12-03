@@ -4,7 +4,9 @@
 This prototype performs one bounded HTTPS GET. It does not authenticate,
 enumerate users/files/apps, or read or mutate user content.
 """
+import ipaddress
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -30,7 +32,29 @@ def validate_endpoint(endpoint):
         raise NextcloudDiscoveryError("credentials in endpoint URLs are forbidden")
     if parsed.query or parsed.fragment:
         raise NextcloudDiscoveryError("endpoint URL must not include query or fragment")
-    if any(part in (".", "..") for part in parsed.path.split("/")):
+    if any(ord(char) < 32 or ord(char) == 127 for char in endpoint) or "\\" in endpoint:
+        raise NextcloudDiscoveryError("endpoint URL must not contain control characters or backslashes")
+    if "%" in parsed.netloc:
+        raise NextcloudDiscoveryError("percent-encoding is forbidden in the endpoint authority")
+    hostname = parsed.hostname
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        try:
+            ascii_host = hostname.encode("idna").decode("ascii")
+        except UnicodeError as exc:
+            raise NextcloudDiscoveryError("endpoint hostname is invalid") from exc
+        if len(ascii_host) > 253 or not re.fullmatch(
+            r"(?i)(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*",
+            ascii_host,
+        ):
+            raise NextcloudDiscoveryError("endpoint hostname is invalid")
+    path = parsed.path
+    if re.search(r"%(?![0-9a-fA-F]{2})", path):
+        raise NextcloudDiscoveryError("endpoint path contains malformed percent-encoding")
+    if re.search(r"%(?:2e|2f|5c|25)", path, re.IGNORECASE):
+        raise NextcloudDiscoveryError("endpoint path contains encoded traversal or separator characters")
+    if any(part in (".", "..") for part in path.split("/")):
         raise NextcloudDiscoveryError("endpoint path must not contain dot segments")
     try:
         port = parsed.port
@@ -38,7 +62,9 @@ def validate_endpoint(endpoint):
         raise NextcloudDiscoveryError("endpoint port is invalid") from exc
     if port is not None and not 1 <= port <= 65535:
         raise NextcloudDiscoveryError("endpoint port is invalid")
-    path = parsed.path.rstrip("/")
+    if parsed.netloc.endswith(":"):
+        raise NextcloudDiscoveryError("endpoint port is invalid")
+    path = path.rstrip("/")
     return urllib.parse.urlunsplit(("https", parsed.netloc, path, "", ""))
 
 
