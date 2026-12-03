@@ -67,6 +67,7 @@ These track upstream source repos and feed the GitLab mirror pipeline:
 | `integrations/ostree-upstream/` | [ostreedev/ostree](https://github.com/ostreedev/ostree) | OSTree — OS and container binary deployment |
 | `integrations/bootc-upstream/` | [bootc-dev/bootc](https://github.com/bootc-dev/bootc) | bootc — OCI-container-as-OS tooling |
 | `integrations/incus-os-upstream/` | [lxc/incus-os](https://github.com/lxc/incus-os) | IncusOS — immutable OS for running Incus |
+| [`integrations/frameworkintegration/`](integrations/frameworkintegration/) | [KDE/frameworkintegration](https://github.com/KDE/frameworkintegration) | KDE Framework Integration — Qt 6 / Plasma workspace integration; source pinned and qualification pending |
 | `integrations/ashos/` | [openos-project/ashos](https://gitlab.com/openos-project/linux-kernel_filesystem_deving/ashos) | AshOS immutable distro |
 | `integrations/btrfs-assistant/` | [openos-project/btrfs-assistant](https://gitlab.com/openos-project/linux-kernel_filesystem_deving/btrfs-assistant) | BTRFS management GUI |
 | `integrations/btr-fs-git/` | [openos-project/btr-fs-git](https://gitlab.com/openos-project/linux-kernel_filesystem_deving/btr-fs-git) | Git-on-BTRFS tooling |
