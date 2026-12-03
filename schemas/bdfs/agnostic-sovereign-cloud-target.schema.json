@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.invalid/schemas/agnostic-sovereign-cloud-target.schema.json",
+  "title": "BDFS Agnostic Sovereign Cloud Engine target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "engine",
+    "target",
+    "adapters",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "engine": {
+      "const": "bdfs.agnostic-sovereign-cloud"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "os",
+        "architecture",
+        "deployment"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deployment": {
+          "enum": [
+            "self-hosted",
+            "managed",
+            "hybrid",
+            "local-only"
+          ]
+        }
+      }
+    },
+    "adapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "revision",
+          "capabilities",
+          "qualification",
+          "endpoint",
+          "secret_ref"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "kind": {
+            "enum": [
+              "collaboration-files",
+              "content-addressed-network",
+              "local-first-filesystem",
+              "object-storage",
+              "federation",
+              "identity",
+              "backup"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$"
+          },
+          "capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "files",
+                "folders",
+                "metadata",
+                "versioning",
+                "snapshots",
+                "sharing",
+                "federation",
+                "sync",
+                "events",
+                "identity",
+                "authorization",
+                "object_storage",
+                "content_addressing",
+                "pinning",
+                "replication",
+                "local_index",
+                "offline_access",
+                "import_export",
+                "integrity_verification",
+                "discovery"
+              ]
+            }
+          },
+          "qualification": {
+            "enum": [
+              "declared",
+              "source-pinned",
+              "built",
+              "installed",
+              "endpoint-verified",
+              "protocol-validated",
+              "security-reviewed",
+              "interoperability-tested",
+              "recovery-tested",
+              "operator-authorized",
+              "qualified"
+            ]
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "secret_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(vault|keyring|secret-manager)://[^\\s]+$"
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allow_network",
+        "allow_authentication",
+        "allow_read",
+        "allow_write",
+        "allow_delete",
+        "allow_share",
+        "allow_federation",
+        "allow_pin",
+        "allow_unpin",
+        "allow_replication",
+        "allow_migration",
+        "allow_deployment"
+      ],
+      "properties": {
+        "allow_network": {
+          "type": "boolean"
+        },
+        "allow_authentication": {
+          "type": "boolean"
+        },
+        "allow_read": {
+          "type": "boolean"
+        },
+        "allow_write": {
+          "type": "boolean"
+        },
+        "allow_delete": {
+          "type": "boolean"
+        },
+        "allow_share": {
+          "type": "boolean"
+        },
+        "allow_federation": {
+          "type": "boolean"
+        },
+        "allow_pin": {
+          "type": "boolean"
+        },
+        "allow_unpin": {
+          "type": "boolean"
+        },
+        "allow_replication": {
+          "type": "boolean"
+        },
+        "allow_migration": {
+          "type": "boolean"
+        },
+        "allow_deployment": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "engine": "bdfs.agnostic-sovereign-cloud",
+  "target": {
+    "name": "example-local-first-cloud",
+    "os": "linux",
+    "architecture": "amd64",
+    "deployment": "self-hosted"
+  },
+  "adapters": [
+    {
+      "id": "nextcloud-discovery",
+      "kind": "collaboration-files",
+      "source": "Interested-Deving-1896/btrfs-dwarfs-framework:scripts/bdfs-asce-nextcloud.py",
+      "revision": "dec37bb8a4699be1dfa9c9ab1f4d4bfd2fc92240",
+      "capabilities": [
+        "discovery"
+      ],
+      "qualification": "declared",
+      "endpoint": null,
+      "secret_ref": null
+    },
+    {
+      "id": "ipfs-kubo",
+      "kind": "content-addressed-network",
+      "source": "ipfs/kubo",
+      "revision": "8d5e17c3c12149831a3936ea711a51f54f3afead",
+      "capabilities": [
+        "content_addressing",
+        "pinning",
+        "integrity_verification"
+      ],
+      "qualification": "declared",
+      "endpoint": null,
+      "secret_ref": null
+    },
+    {
+      "id": "spacedrive-vdfs",
+      "kind": "local-first-filesystem",
+      "source": "Interested-Deving-1896/spacedrive",
+      "revision": "2c68d0582192801a2280a35d4f67065dedc415f2",
+      "capabilities": [
+        "local_index",
+        "offline_access",
+        "import_export"
+      ],
+      "qualification": "declared",
+      "endpoint": null,
+      "secret_ref": null
+    }
+  ],
+  "policy": {
+    "allow_network": false,
+    "allow_authentication": false,
+    "allow_read": false,
+    "allow_write": false,
+    "allow_delete": false,
+    "allow_share": false,
+    "allow_federation": false,
+    "allow_pin": false,
+    "allow_unpin": false,
+    "allow_replication": false,
+    "allow_migration": false,
+    "allow_deployment": false
+  }
+}

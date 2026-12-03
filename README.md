@@ -53,6 +53,7 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 
 | Directory | CLI | What it does |
 |---|---|---|
+| [`integrations/cloud/`](integrations/cloud/) | `bdfs-asce-plan` | Agnostic Sovereign Cloud Engine: provider-neutral Nextcloud, IPFS, local-first VDFS and federated-storage capability contracts; read-only planning only. |
 | [`integrations/ostree/`](integrations/ostree/) | `bdfs-ostree` | Commit bdfs workspaces to an OSTree repo, deploy as next boot target, round-trip through DwarFS images. Includes systemd units for auto-pruning old deployments. |
 | [`integrations/bootc/`](integrations/bootc/) | `bdfs-bootc` | Create bdfs workspaces from a live bootc root, pack them back into OCI images via podman, switch/upgrade the booted image, export root as DwarFS. |
 | [`integrations/incus-os/`](integrations/incus-os/) | `bdfs-incusos` | Create bdfs workspaces from a live IncusOS root, export as DwarFS, import DwarFS archives as Incus container/VM images, trigger in-place updates. |
