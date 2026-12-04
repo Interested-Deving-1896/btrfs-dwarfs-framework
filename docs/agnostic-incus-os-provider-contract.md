@@ -166,3 +166,10 @@ a declarative environment registry and resolver backed only by actual
 buildable/verified environments, followed by a separately tested export
 adapter. It must not silently wrap the current chroot workspace or privileged
 container runner as a bootable VM image.
+
+The BDFS branch now publishes the explicit, fail-closed capability registry at
+integrations/agnostic-incus/provider-capabilities.json. Its environments list
+is intentionally empty until a real environment builder and verified export
+path are implemented. IES AIE planning should consume this registry and
+return unavailable for KDE Neon rather than infer support from the presence
+of BDFS workspace or Incus integration scripts.
