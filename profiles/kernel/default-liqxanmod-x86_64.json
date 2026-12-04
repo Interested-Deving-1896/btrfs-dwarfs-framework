@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schemas/bdfs/linux-kernel-profile.schema.json",
+  "$schema": "https://bdfs.dev/schemas/linux-kernel-profile.schema.json",
   "schema_version": "1.0",
   "profile_id": "liqxanmod.default.x86_64",
   "family": "downstream",
