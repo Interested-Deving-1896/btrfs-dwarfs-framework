@@ -173,3 +173,17 @@ is intentionally empty until a real environment builder and verified export
 path are implemented. IES AIE planning should consume this registry and
 return unavailable for KDE Neon rather than infer support from the presence
 of BDFS workspace or Incus integration scripts.
+
+## Existing BDFS roadmap linkage
+
+Do not create a parallel distribution userspace engine for AIE. Extend the
+existing BDFS Debian/Devuan/Ubuntu multi-architecture userspace work tracked
+by issue #29. The AIE-specific addition is the verified environment-to-VM
+artifact/export qualification and immutable environment evidence.
+
+Coordinate the Incus boundary with existing issues #105 (Incus Image Server
+and Incus Engine Subsystem registrations) and #108 (verified Incus artifact
+feeder). Those work items already define the separation between BDFS artifact
+staging, Incus image distribution, and Incus lifecycle. The AIE provider
+registry added here is only the fail-closed capability declaration; it does
+not replace those implementation tracks.
