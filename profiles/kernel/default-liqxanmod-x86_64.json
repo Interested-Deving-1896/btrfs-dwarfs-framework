@@ -1,0 +1,36 @@
+{
+  "$schema": "https://bdfs.dev/schemas/linux-kernel-profile.schema.json",
+  "schema_version": "1.0",
+  "profile_id": "liqxanmod.default.x86_64",
+  "family": "downstream",
+  "version": "main@b8beae53ad4cc916fc765574eb42b2cb70c6b317",
+  "architecture": "x86_64",
+  "source": {
+    "root": "https://github.com/Interested-Deving-1896/liqxanmod.git",
+    "revision": "b8beae53ad4cc916fc765574eb42b2cb70c6b317",
+    "patch_series": [],
+    "config_fragments": [
+      "configs/base/x86-64-v1.config",
+      "configs/features/xanmod.config",
+      "configs/features/liquorix.config",
+      "configs/features/hybrid.config"
+    ]
+  },
+  "build": {
+    "system": "kbuild",
+    "output_root": "build/kernel/liqxanmod/x86_64",
+    "out_of_tree": false,
+    "toolchain": "target-specific toolchain required"
+  },
+  "artifacts": {
+    "modules": "build/kernel/liqxanmod/x86_64/modules",
+    "headers": "build/kernel/liqxanmod/x86_64/headers",
+    "debug_symbols": "build/kernel/liqxanmod/x86_64/debug",
+    "boot_artifacts": "build/kernel/liqxanmod/x86_64/boot",
+    "package_format": "unpackaged-kbuild-artifacts"
+  },
+  "delegation": {
+    "build_engine": "LKF",
+    "lifecycle_engine": "LKM"
+  }
+}
