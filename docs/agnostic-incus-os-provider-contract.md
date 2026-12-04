@@ -135,3 +135,34 @@ The BDFS adapter may reuse its BDFS workspace and DwarFS export/import
 capabilities behind a separately validated artifact interface. Incus
 image/instance lifecycle remains in the shared AIE provider boundary, with
 project selection and host authorization supplied by trusted provider policy.
+
+## Current implementation inventory and gaps
+
+The current repository code does not yet provide a general OS environment
+builder/resolver for Ubuntu Noble or other distributions. The implemented
+bdfs dev command is a filesystem workspace manager: it creates BTRFS,
+overlayfs or DwarFS-backed writable views of an already-existing root and
+uses chroot for interactive execution. It does not create a distribution
+rootfs, resolve package repositories, or qualify an OS image for Incus boot.
+
+The current integrations/incus-os helper wraps workspace creation and DwarFS
+export/import. Its Incus image import uses the configured Incus CLI context
+and an alias; it is not a run-scoped AIE lifecycle adapter.
+
+The existing ci/runner-host-setup.md and ci/incus-profile-bdfs.yaml describe a
+separate privileged-container test runner. They explicitly initialize Incus,
+use a privileged profile, pass through /dev and FUSE, and refer to the default
+storage pool. These instructions are operator-managed legacy CI setup, not a
+safe AIE bootstrap contract. They must not be invoked automatically, reused
+as the KDE Neon VM profile, or treated as evidence of a disposable isolated
+project.
+
+Consequently, BDFS environment resolution and a verified Ubuntu Noble
+environment/export path remain implementation gaps. Until those are built
+and pass conformance, BDFS must report the KDE Neon environment as unavailable;
+the consumer descriptor's requested userspace/capabilities do not prove that
+BDFS or an Incus host can provide them. The next BDFS implementation slice is
+a declarative environment registry and resolver backed only by actual
+buildable/verified environments, followed by a separately tested export
+adapter. It must not silently wrap the current chroot workspace or privileged
+container runner as a bootable VM image.
