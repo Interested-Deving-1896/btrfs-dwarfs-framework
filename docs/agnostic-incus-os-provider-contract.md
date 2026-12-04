@@ -120,3 +120,18 @@ Before extracting code from any source repository, record its immutable commit, 
 ## Current status
 
 This document defines the architecture and implementation contract. It does not claim that all operating systems, image formats or BDFS environment engines are already implemented. Current executable support must be derived from repository code, declared capabilities and passing conformance tests.
+
+## Existing IncusOS helper boundary
+
+The existing integrations/incus-os/bdfs-incusos.sh is an IncusOS image/workspace
+utility, not an AIE disposable workload executor. Its import path invokes the
+Incus CLI image-import operation and its usage examples launch by alias; it does
+not implement a run-scoped project policy, request idempotency, leases, bounded
+per-job lifecycle, structured operation evidence or guaranteed cleanup of a
+test instance. It must therefore not be used as the AIE lifecycle controller
+or called with untrusted CI-supplied aliases/endpoints.
+
+The BDFS adapter may reuse its BDFS workspace and DwarFS export/import
+capabilities behind a separately validated artifact interface. Incus
+image/instance lifecycle remains in the shared AIE provider boundary, with
+project selection and host authorization supplied by trusted provider policy.
