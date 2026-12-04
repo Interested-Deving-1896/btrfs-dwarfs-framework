@@ -1,7 +1,12 @@
 """Offline policy tests for the read-only Incus artifact intake gate."""
 import hashlib
 import importlib.util
+import io
+import json
+import subprocess
+import tarfile
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 
@@ -84,6 +89,40 @@ class IntakePolicyTests(unittest.TestCase):
     def test_rejects_secret_bearing_artifact(self):
         errors = self.validate(lambda m: m["security"].update(containsSecrets=True))
         self.assertTrue(any("containsSecrets" in e for e in errors))
+
+
+    def test_cli_accepts_valid_archive_end_to_end(self):
+        import yaml
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            payload_path = root / "rootfs.tar"
+            with tarfile.open(payload_path, "w") as archive:
+                info = tarfile.TarInfo("etc/os-release")
+                data = b'ID=ubuntu\nVERSION_ID="24.04"\n'
+                info.size = len(data)
+                archive.addfile(info, io.BytesIO(data))
+            payload = payload_path.read_bytes()
+            manifest = manifest_for(payload)
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            registry_path = root / "components.yml"
+            registry_bytes = yaml.safe_dump(REGISTRY, sort_keys=False).encode("utf-8")
+            registry_path.write_bytes(registry_bytes)
+            lock_path = root / "registry-lock.json"
+            lock = dict(LOCK, sha256=hashlib.sha256(registry_bytes).hexdigest())
+            lock_path.write_text(json.dumps(lock), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "validate-incus-artifact-intake.py"),
+                 str(manifest_path), "--registry", str(registry_path),
+                 "--registry-lock", str(lock_path), "--payload", str(payload_path)],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["result"], "eligible-for-separate-intake-review")
+            self.assertFalse(report["side_effects"])
+            self.assertFalse(report["imported"])
+            self.assertFalse(report["deployed"])
 
 if __name__ == "__main__":
     unittest.main()
