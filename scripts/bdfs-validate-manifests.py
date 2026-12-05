@@ -11,7 +11,7 @@ from pathlib import Path
 
 try:
     from jsonschema import Draft202012Validator, FormatChecker
-from referencing import Registry, Resource
+    from referencing import Registry, Resource
 except ImportError as exc:
     raise SystemExit("jsonschema is required: python3 -m pip install jsonschema") from exc
 
