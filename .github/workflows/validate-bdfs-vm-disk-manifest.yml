@@ -1,0 +1,36 @@
+name: Validate BDFS VM disk manifest builder
+
+on:
+  pull_request:
+    paths:
+      - scripts/create-bdfs-vm-disk-manifest.py
+      - tests/test_bdfs_vm_disk_manifest.py
+      - doc/schemas/bdfs-artifact-manifest.schema.json
+      - .github/workflows/validate-bdfs-vm-disk-manifest.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/create-bdfs-vm-disk-manifest.py
+      - tests/test_bdfs_vm_disk_manifest.py
+      - doc/schemas/bdfs-artifact-manifest.schema.json
+      - .github/workflows/validate-bdfs-vm-disk-manifest.yml
+
+permissions:
+  contents: read
+
+jobs:
+  vm-disk-manifest:
+    name: Validate VM disk manifest builder
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install schema validator
+        run: python -m pip install jsonschema
+      - name: Compile builder and tests
+        run: python -m py_compile scripts/create-bdfs-vm-disk-manifest.py tests/test_bdfs_vm_disk_manifest.py
+      - name: Run manifest builder tests
+        run: python -m unittest discover -s tests -p 'test_bdfs_vm_disk_manifest.py' -v
