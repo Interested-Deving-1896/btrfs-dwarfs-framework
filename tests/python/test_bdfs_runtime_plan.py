@@ -34,7 +34,9 @@ def runtime(runtime_id, profile="full-linux", revision="abcdef0123456", **overri
 
 def document():
     source = runtime("runtime-a", revision="source123")
-    target = runtime("runtime-b", profile="userspace-fuse", revision="target123",\n                     kernel_family="linux", kernel_abi="6.12-bdfs",\n                     artifact_sha256="a" * 64)
+    target = runtime("runtime-b", profile="userspace-fuse", revision="target123",
+                     kernel_family="linux", kernel_abi="6.12-bdfs",
+                     artifact_sha256="a" * 64)
     return {
         "schema_version": "1.0", "operation_id": "bdfs-op-001",
         "max_parallelism": 2, "max_hops": 3,
