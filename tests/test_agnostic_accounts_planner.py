@@ -21,4 +21,13 @@ class Tests(unittest.TestCase):
  def test_unknown_frontend(self):
   d=self.data(); d["links"][0]["frontend_ids"]=["missing"]
   with self.assertRaises(mod.PlanError): mod.build_plan(d)
+ def test_unhashable_capability_rejected_cleanly(self):
+  d=self.data(); d["providers"][0]["capabilities"]=[[]]
+  with self.assertRaises(mod.PlanError): mod.build_plan(d)
+ def test_unhashable_frontend_provider_reference_rejected(self):
+  d=self.data(); d["frontends"][0]["provider_ids"]=[[]]
+  with self.assertRaises(mod.PlanError): mod.build_plan(d)
+ def test_unhashable_link_frontend_reference_rejected(self):
+  d=self.data(); d["links"][0]["frontend_ids"]=[[]]
+  with self.assertRaises(mod.PlanError): mod.build_plan(d)
 if __name__=="__main__": unittest.main()
