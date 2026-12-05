@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BDFS AAME Provider Descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "provider_id",
+    "provider_kind",
+    "trust_state",
+    "capabilities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "provider_kind": {
+      "enum": [
+        "local-system",
+        "kde-frontend",
+        "nextcloud-frontend",
+        "cloud-service",
+        "data-center-service"
+      ]
+    },
+    "trust_state": {
+      "enum": [
+        "unverified",
+        "reviewed",
+        "qualified",
+        "blocked"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 32,
+      "items": {
+        "enum": [
+          "account-discovery",
+          "account-linking",
+          "profile-read",
+          "profile-write",
+          "oauth-browser-flow",
+          "session-reference",
+          "file-access",
+          "calendar-access",
+          "contacts-access",
+          "remote-web-ui",
+          "local-ui"
+        ]
+      }
+    },
+    "credential_store": {
+      "enum": [
+        "system-keyring-reference",
+        "provider-managed-reference",
+        "none"
+      ]
+    }
+  }
+}
