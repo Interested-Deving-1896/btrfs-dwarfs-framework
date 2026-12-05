@@ -25,6 +25,16 @@ class TreeInventoryTests(unittest.TestCase):
             file_entry = next(entry for entry in result["entries"] if entry["path"] == "a.txt")
             self.assertEqual(file_entry["sha256"], hashlib.sha256(b"alpha").hexdigest())
             self.assertEqual(file_entry["size"], 5)
+            self.assertEqual(file_entry["content_digest"], {
+                "schema_version": "1.0",
+                "algorithm": "sha-256",
+                "encoding": "hex-lower",
+                "scope": "file",
+                "canonicalization": "raw-bytes-v1",
+                "subject": "a.txt",
+                "value": hashlib.sha256(b"alpha").hexdigest(),
+                "size_bytes": 5,
+            })
 
     def test_symlink_is_recorded_but_not_followed(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:

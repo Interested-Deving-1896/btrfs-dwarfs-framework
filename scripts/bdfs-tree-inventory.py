@@ -77,7 +77,23 @@ def inventory(root: Path, root_kind: str, manifest_id: str, profile_id: str | No
                     visit(path, rel_parts)
                 continue
             elif stat.S_ISREG(info.st_mode):
-                base.update(type="file", size=int(info.st_size), sha256=sha256_file(path, info))
+                digest = sha256_file(path, info)
+                size = int(info.st_size)
+                base.update(
+                    type="file",
+                    size=size,
+                    sha256=digest,
+                    content_digest={
+                        "schema_version": "1.0",
+                        "algorithm": "sha-256",
+                        "encoding": "hex-lower",
+                        "scope": "file",
+                        "canonicalization": "raw-bytes-v1",
+                        "subject": rel,
+                        "value": digest,
+                        "size_bytes": size,
+                    },
+                )
             else:
                 base.update(type="special")
             entries.append(base)
