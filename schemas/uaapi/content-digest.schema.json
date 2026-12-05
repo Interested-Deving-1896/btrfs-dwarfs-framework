@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/schema/content-digest.schema.json",
+  "$id": "https://bdfs.dev/schemas/uaapi/content-digest.schema.json",
   "title": "UAAPI Content Digest Record",
   "description": "Typed content-integrity evidence. A digest does not establish authenticity, provenance, authorization, ownership, or trust.",
   "type": "object",
