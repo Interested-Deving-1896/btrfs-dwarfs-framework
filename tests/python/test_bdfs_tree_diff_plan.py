@@ -73,6 +73,33 @@ class TreeDiffPlanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.load_manifest(path)
 
+    def test_load_manifest_rejects_typed_digest_mismatch(self):
+        digest = "a" * 64
+        document = manifest("typed-tree", [
+            {
+                "path": "etc/config",
+                "type": "file",
+                "mode": "0644",
+                "size": 1,
+                "sha256": digest,
+                "content_digest": {
+                    "schema_version": "1.0",
+                    "algorithm": "sha-256",
+                    "encoding": "hex-lower",
+                    "scope": "file",
+                    "canonicalization": "raw-bytes-v1",
+                    "subject": "etc/config",
+                    "value": "b" * 64,
+                    "size_bytes": 1,
+                },
+            }
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.json"
+            path.write_text(json.dumps(document))
+            with self.assertRaises(ValueError):
+                MODULE.load_manifest(path)
+
     def test_rejects_mismatched_root_kinds_and_profiles(self):
         base = manifest("one", [])
         with self.assertRaises(ValueError):
