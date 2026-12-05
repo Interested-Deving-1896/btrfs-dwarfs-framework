@@ -104,3 +104,18 @@ This is an adapter contract and integration plan. It does not install or initial
 - [BDFS privileged profile](ci/incus-profile-bdfs.yaml)
 - [BDFS IncusOS integration](integrations/incus-os/bdfs-incusos.sh)
 - [FSA AIE contract](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/DOCS/agnostic-incus-engine.md)
+
+## Shared contract implementation status (2026-12-05)
+
+The common target and lifecycle conformance work is being developed in IES so FSA and BDFS adapters do not drift or create separate state machines.
+
+- [IES PR #19](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/19) defines the versioned OS-agnostic target descriptor, schema/validator and side-effect-free capability planner.
+- [IES PR #20](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/20) adds the deterministic in-memory lifecycle conformance fake.
+- [IES PR #21](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/21) adds restart/checkpoint behavior and secret redaction.
+- [IES PR #22](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/22) validates checkpoint invariants.
+- [IES PR #23](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/23) covers cancellation while cleanup is already failed.
+- [IES PR #17](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/17) and its provider/consumer work define a separate read-only runtime discovery/inspection contract. It is not the AIE image/test lifecycle API.
+
+These are draft, unmerged changes. The AIE lifecycle implementation currently exercised is an in-memory fake, not a live Incus provider. This BDFS PR remains the adapter architecture slice; it does not yet implement the BDFS resolver/namespace source, Incus image import/export, execution adapter or cleanup backend.
+
+BDFS must continue to report unavailable when the requested environment/userspace or verified Incus image artifact is not actually present. The existing privileged BTRFS/FUSE profile remains disabled by default and must not be selected by arbitrary pipeline metadata. The eventual BDFS adapter must use the shared IES target and lifecycle contracts, preserve BDFS workspace/filesystem/artifact ownership, and prove cleanup/readback against a designated disposable Incus host/project before operational enablement.
