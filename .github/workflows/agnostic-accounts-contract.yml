@@ -1,0 +1,53 @@
+name: Agnostic Accounts Management Engine Contract
+on:
+  pull_request:
+    paths:
+      - 'schemas/agnostic-accounts-*.schema.json'
+      - 'examples/agnostic-accounts/**'
+      - 'scripts/agnostic-accounts-planner.py'
+      - 'tests/test_agnostic_accounts_planner.py'
+      - 'DOCS/agnostic-accounts-management-engine.md'
+      - '.github/workflows/agnostic-accounts-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'schemas/agnostic-accounts-*.schema.json'
+      - 'examples/agnostic-accounts/**'
+      - 'scripts/agnostic-accounts-planner.py'
+      - 'tests/test_agnostic_accounts_planner.py'
+      - 'DOCS/agnostic-accounts-management-engine.md'
+      - '.github/workflows/agnostic-accounts-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema
+      - name: Validate schemas and example
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          provider = json.loads(Path('schemas/agnostic-accounts-provider.schema.json').read_text())
+          link = json.loads(Path('schemas/agnostic-accounts-link.schema.json').read_text())
+          fixture = json.loads(Path('examples/agnostic-accounts/providers.json').read_text())
+          Draft202012Validator.check_schema(provider)
+          Draft202012Validator.check_schema(link)
+          for item in fixture['providers']:
+              Draft202012Validator(provider).validate(item)
+          for item in fixture['links']:
+              Draft202012Validator(link).validate(item)
+          print('AAME schemas and fixture records validated')
+          PY
+      - name: Run offline tests
+        run: python3 -m unittest discover -s tests -p 'test_agnostic_accounts_*.py' -v
+      - name: Execute example planner
+        run: python3 scripts/agnostic-accounts-planner.py examples/agnostic-accounts/providers.json
