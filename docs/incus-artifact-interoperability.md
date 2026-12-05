@@ -33,6 +33,21 @@ BDFS preserves the original input bytes as an immutable source artifact. Every c
 
 The artifact schema enforces these class/format boundaries and requires explicit bootability metadata for VM artifacts.
 
+## VMDK import and export
+
+VMDK is a supported VM-disk interchange target in the artifact contract. BDFS must support both directions when the installed adapter and the specific VMDK variant are qualified:
+
+- **Import:** accept a VMDK as an immutable source artifact, inspect its actual virtual-disk format and metadata, validate size/digest and supported subformat, then preserve the original bytes in BDFS. If normalization is requested, convert a staged copy into a separately identified BDFS-managed VM disk artifact and retain parent/child digests and conversion evidence.
+- **Export:** select a verified BDFS VM disk artifact, stage an immutable/offline copy, convert that copy to VMDK with the declared QEMU adapter, inspect the result, verify its digest and metadata, and register it as a derived export artifact. Never convert a container rootfs or a DwarFS archive directly into VMDK and label it a VM.
+- **Round-trip:** test import → BDFS-preserved source → normalized disk → VMDK export, and export → re-import, comparing disk content/geometry and boot qualification evidence where feasible. Byte-for-byte identity is not promised after conversion.
+- **Capability negotiation:** declare VMDK import and VMDK export independently. Declare each conversion as an explicit directed edge with `inputFormat` and `outputFormat`; do not infer export support from import support or from the presence of the `.vmdk` extension.
+
+VMDK is a disk format, not a complete VM definition. Preserve VM configuration separately, including firmware mode, virtual hardware compatibility, disk controller/bus, boot order and any required auxiliary disks. A single VMDK may be non-bootable or may represent only one disk in a multi-disk VM. The artifact may be called a bootable VM only after the disk and required VM metadata have passed the declared qualification checks.
+
+QEMU VMDK support varies by installed QEMU version and VMDK subtype/features. The adapter must report the exact supported variants and options discovered from the installed tool; reject unsupported descriptors, extents, encryption, snapshots or other features rather than silently flattening or discarding them. Conversion operates only on an offline immutable source copy or a safe copy-on-write derivative, never on a disk attached to a running VM. Exported VMDK must be independently inspected after conversion.
+
+The first implementation stage defines this contract and offline tests; it does not claim that a production VMDK adapter or every VMDK subtype is already implemented or qualified.
+
 ## Default import flow
 
 1. Discover the input and identify its declared class/format; never infer support from its filename alone.
@@ -60,11 +75,11 @@ The artifact schema enforces these class/format boundaries and requires explicit
 |---|---|---|
 | Incus native | Import/export Incus container and VM images using Incus-native image representations | Keep Incus image semantics; use VM-specific image export where required |
 | Incus migration | Intake supported disk/rootfs inputs through `incus-migrate` | VM inputs must be bootable; container inputs must provide a root filesystem |
-| QEMU | Inspect and convert supported disk formats using `qemu-img` | Never modify an image in use by a VM; use a verified offline copy |
+| QEMU | Inspect and convert supported disk formats using `qemu-img` | Never modify an image in use by a VM; use a verified offline copy; VMDK subtype support is version-dependent |
 | OCI | Inspect/copy OCI layouts, archives and registry references using compatible OCI tools | Keep OCI image config/layers separate from VM disk formats |
 | Legacy IncusOS | Preserve the existing IncusOS workspace and DwarFS archive behavior | Its current DwarFS-to-tar import path is container-style and does not implement VM disk conversion |
 
-The adapter capability schema records each direction independently. An adapter that can import a format is not assumed to be able to export it. Only installed, version-checked and explicitly declared capabilities may be planned.
+The adapter capability schema records each direction independently. An adapter that can import a format is not assumed to be able to export it. Conversion operations must declare both input and output formats. Only installed, version-checked and explicitly declared capabilities may be planned.
 
 ## Conversion graph policy
 
