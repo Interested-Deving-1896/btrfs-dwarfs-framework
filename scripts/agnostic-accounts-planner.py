@@ -33,7 +33,8 @@ def build_plan(doc):
         if p.get("provider_kind") not in KINDS: raise PlanError(f"unsupported provider_kind: {pid}")
         if p.get("trust_state") not in {"unverified","reviewed","qualified","blocked"}: raise PlanError(f"invalid trust_state: {pid}")
         caps=p.get("capabilities")
-        if not isinstance(caps,list) or len(caps)>32 or len(set(caps))!=len(caps) or not set(caps)<=CAPS: raise PlanError(f"invalid capabilities: {pid}")
+        if not isinstance(caps,list) or len(caps)>32 or any(not isinstance(c,str) for c in caps): raise PlanError(f"invalid capabilities: {pid}")
+        if len(set(caps))!=len(caps) or not set(caps)<=CAPS: raise PlanError(f"invalid capabilities: {pid}")
         by_id[pid]=p
     frontend_ids=set()
     for f in frontends:
@@ -41,7 +42,7 @@ def build_plan(doc):
         fid=f.get("frontend_id"); require_id(fid,"frontend_id")
         if fid in frontend_ids: raise PlanError(f"duplicate frontend_id: {fid}")
         refs=f.get("provider_ids",[])
-        if not isinstance(refs,list) or not set(refs)<=set(by_id): raise PlanError(f"unknown provider in frontend: {fid}")
+        if not isinstance(refs,list) or any(not isinstance(r,str) for r in refs) or not set(refs)<=set(by_id): raise PlanError(f"unknown provider in frontend: {fid}")
         frontend_ids.add(fid)
     seen=set(); result=[]
     for link in links:
@@ -54,7 +55,7 @@ def build_plan(doc):
         if not isinstance(ref,str) or not 1<=len(ref)<=256: raise PlanError(f"invalid account_ref: {lid}")
         if link.get("state") not in {"discovered","linked","suspended","revocation-pending","unlinked"}: raise PlanError(f"invalid link state: {lid}")
         fids=link.get("frontend_ids",[])
-        if not isinstance(fids,list) or not set(fids)<=frontend_ids: raise PlanError(f"unknown frontend for link: {lid}")
+        if not isinstance(fids,list) or any(not isinstance(f,str) for f in fids) or not set(fids)<=frontend_ids: raise PlanError(f"unknown frontend for link: {lid}")
         trust=by_id[pid]["trust_state"]
         result.append({"link_id":lid,"provider_id":pid,"state":link["state"],"provider_trust":trust,"disposition":"deny" if trust=="blocked" else "inspect-only"})
     return {"schema_version":1,"engine":"bdfs-agnostic-accounts-management","mode":"read-only-plan","provider_count":len(by_id),"link_count":len(result),"frontend_count":len(frontend_ids),"links":result,"side_effects":False,"credentials_accessed":False,"network_accessed":False}
