@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/bdfs/runtime-inventory.schema.json",
+  "title": "BDFS Declared Runtime Profile Inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability",
+    "generated_at",
+    "source_revision",
+    "inventory_scope",
+    "assessment_state",
+    "coverage",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "capability": {
+      "const": "bdfs.runtime-inventory"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inventory_scope": {
+      "const": "repository_profiles_only"
+    },
+    "assessment_state": {
+      "const": "partial"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "distribution_profiles",
+        "filesystem_profiles",
+        "kernel_profiles",
+        "profile_ids",
+        "matched_distribution_filesystem_profiles",
+        "profile_conflicts",
+        "live_host_probes",
+        "runtime_probes",
+        "boot_probes",
+        "incus_probes",
+        "host_mutations",
+        "limitations"
+      ],
+      "properties": {
+        "distribution_profiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "filesystem_profiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kernel_profiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profile_ids": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched_distribution_filesystem_profiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profile_conflicts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "live_host_probes": {
+          "const": 0
+        },
+        "runtime_probes": {
+          "const": 0
+        },
+        "boot_probes": {
+          "const": 0
+        },
+        "incus_probes": {
+          "const": 0
+        },
+        "host_mutations": {
+          "const": 0
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "profile_state",
+          "target",
+          "distribution_profile_present",
+          "filesystem_profile_present",
+          "kernel_profile_present",
+          "package_manager",
+          "init_system",
+          "rootfs_profile",
+          "filesystem_capabilities",
+          "runtime_state",
+          "boot_state",
+          "incus_state"
+        ],
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile_state": {
+            "enum": [
+              "declared",
+              "incomplete",
+              "conflict"
+            ]
+          },
+          "target": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "distribution",
+              "release",
+              "architecture",
+              "deployment"
+            ],
+            "properties": {
+              "distribution": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "release": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "architecture": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "deployment": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "distribution_profile_present": {
+            "type": "boolean"
+          },
+          "filesystem_profile_present": {
+            "type": "boolean"
+          },
+          "kernel_profile_present": {
+            "type": "boolean"
+          },
+          "package_manager": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "init_system": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rootfs_profile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filesystem_capabilities": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "btrfs",
+              "dwarfs_fuse",
+              "bdfs_kernel_blend"
+            ],
+            "properties": {
+              "btrfs": {
+                "const": "unknown"
+              },
+              "dwarfs_fuse": {
+                "const": "unknown"
+              },
+              "bdfs_kernel_blend": {
+                "const": "unknown"
+              }
+            }
+          },
+          "runtime_state": {
+            "const": "not_probed"
+          },
+          "boot_state": {
+            "const": "not_probed"
+          },
+          "incus_state": {
+            "const": "not_probed"
+          }
+        }
+      }
+    }
+  }
+}
