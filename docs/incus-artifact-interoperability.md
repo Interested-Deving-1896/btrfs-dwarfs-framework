@@ -60,7 +60,7 @@ python3 scripts/bdfs-qemu-disk-adapter.py convert ./staged/source.qcow2 ./export
   --output-format vmdk --vmdk-subformat streamOptimized --source-is-offline
 ```
 
-The explicit `--source-is-offline` flag is an operator assertion, not an automated proof that a disk is detached. The caller must stage a copy from a quiesced/offline source. The adapter refuses existing output paths, symlink inputs, encrypted images, backing-file images, internal snapshots and unknown formats. It verifies that the source digest is unchanged, inspects the output format, and emits source/output digests and parent lineage. Failed partial output created by the adapter is removed. It does not infer bootability, preserve a complete VM definition, import into Incus, launch a guest or publish an artifact.
+The explicit `--source-is-offline` flag is an operator assertion, not an automated proof that a disk is detached. The caller must stage a copy from a quiesced/offline source. The adapter refuses existing output paths, symlink inputs, encrypted images, backing-file images, internal snapshots, unknown formats, and VMDK descriptors with external or multiple extents (until bundle hashing/staging is implemented). It verifies that the source digest is unchanged, inspects the output format, and emits source/output digests and parent lineage. Failed partial output created by the adapter is removed. It does not infer bootability, preserve a complete VM definition, import into Incus, launch a guest or publish an artifact.
 
 The test suite mocks `qemu-img`; it does not require QEMU, a real VMDK fixture, an Incus daemon or host privileges. Real-format qualification and VMDK subtype compatibility remain separate acceptance gates.
 
