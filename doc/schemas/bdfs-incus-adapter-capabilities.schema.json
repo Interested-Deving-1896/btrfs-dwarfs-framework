@@ -21,6 +21,8 @@
           "direction": { "enum": ["import", "export", "inspect", "convert"] },
           "artifactClass": { "enum": ["incus-container", "incus-vm", "oci-container", "bdfs-archive"] },
           "format": { "type": "string", "minLength": 1 },
+          "inputFormat": { "type": "string", "minLength": 1 },
+          "outputFormat": { "type": "string", "minLength": 1 },
           "available": { "type": "boolean" },
           "lossy": { "type": "boolean" },
           "architectures": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
@@ -28,7 +30,13 @@
           "minimumVersion": { "type": "string" },
           "evidence": { "type": "string" },
           "notes": { "type": "string" }
-        }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "direction": { "const": "convert" } }, "required": ["direction"] },
+            "then": { "required": ["inputFormat", "outputFormat"] }
+          }
+        ]
       }
     }
   }
