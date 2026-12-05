@@ -79,6 +79,16 @@ def qemu_info(binary: str, path: Path, timeout: int, runner: Runner = subprocess
         raise AdapterError("backing-file images are rejected; flattening must be a separate reviewed operation")
     if info.get("snapshots"):
         raise AdapterError("images containing internal snapshots are rejected pending explicit snapshot policy")
+    if fmt == "vmdk":
+        specific = info.get("format-specific", {})
+        data = specific.get("data", {}) if isinstance(specific, dict) else {}
+        extents = data.get("extents", []) if isinstance(data, dict) else []
+        if isinstance(extents, list):
+            if len(extents) > 1:
+                raise AdapterError("multi-extent VMDK layouts are rejected until all extent files can be admitted as one bundle")
+            for extent in extents:
+                if isinstance(extent, dict) and extent.get("filename") not in (None, path.name):
+                    raise AdapterError("external VMDK extent files are rejected until bundle hashing and staging are implemented")
     return info
 
 
@@ -131,10 +141,10 @@ def convert_disk(source: Path, output: Path, output_format: str, *,
         args.extend(["-o", f"subformat={vmdk_subformat}"])
     args.extend([str(source), str(output)])
 
-    created_output = False
+    conversion_started = False
     try:
+        conversion_started = True
         run_qemu(binary, args, timeout, runner)
-        created_output = True
         if output.is_symlink() or not output.is_file():
             raise AdapterError("qemu-img did not produce a regular output file")
         output_info = qemu_info(binary, output, timeout, runner)
@@ -168,7 +178,7 @@ def convert_disk(source: Path, output: Path, output_format: str, *,
             "published": False,
         }
     except Exception:
-        if created_output and output.exists() and not output.is_symlink() and output.is_file():
+        if conversion_started and output.exists() and not output.is_symlink() and output.is_file():
             output.unlink()
         raise
 
