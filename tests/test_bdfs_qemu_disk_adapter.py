@@ -105,6 +105,44 @@ class QemuAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.AdapterError, "unsupported"):
             MODULE.inspect_disk(self.source, runner=runner)
 
+    def test_refuses_external_vmdk_extent(self):
+        runner, _ = self.runner_for({
+            "format": "vmdk",
+            "format-specific": {"type": "vmdk", "data": {
+                "extents": [{"filename": "disk-flat.vmdk", "virtual-size": 4096}]
+            }},
+        })
+        with self.assertRaisesRegex(MODULE.AdapterError, "external VMDK extent"):
+            MODULE.inspect_disk(self.source, runner=runner)
+
+    def test_refuses_multi_extent_vmdk(self):
+        runner, _ = self.runner_for({
+            "format": "vmdk",
+            "format-specific": {"type": "vmdk", "data": {
+                "extents": [
+                    {"filename": self.source.name},
+                    {"filename": "disk-s002.vmdk"},
+                ]
+            }},
+        })
+        with self.assertRaisesRegex(MODULE.AdapterError, "multi-extent"):
+            MODULE.inspect_disk(self.source, runner=runner)
+
+    def test_removes_partial_output_after_failed_conversion(self):
+        def failing_runner(argv, **kwargs):
+            if argv[1] == "--version":
+                return subprocess.CompletedProcess(argv, 0, "qemu-img test", "")
+            if argv[1] == "info":
+                return subprocess.CompletedProcess(argv, 0, json.dumps(self.info), "")
+            if argv[1] == "convert":
+                Path(argv[-1]).write_bytes(b"partial")
+                return subprocess.CompletedProcess(argv, 1, "", "conversion failed")
+            raise AssertionError(argv)
+        with self.assertRaisesRegex(MODULE.AdapterError, "conversion failed"):
+            MODULE.convert_disk(self.source, self.output, "vmdk",
+                                source_is_offline=True, runner=failing_runner)
+        self.assertFalse(self.output.exists())
+
     def test_refuses_vmdk_subformat_for_non_vmdk_output(self):
         runner, _ = self.runner_for()
         with self.assertRaisesRegex(MODULE.AdapterError, "only applies"):
