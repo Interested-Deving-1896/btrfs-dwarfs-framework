@@ -32,7 +32,7 @@ def validate_document(document_path: Path, kind: str) -> list[str]:
         document = json.loads(document_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return [f"{document_path}: cannot read JSON: {exc}"]
-    registry = None
+    registry = Registry()
     if kind == "tree":
         digest_schema_path = ROOT / "schemas/uaapi/content-digest.schema.json"
         try:
