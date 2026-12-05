@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Interested-Deving-1896/btrfs-dwarfs-framework/main/doc/schemas/bdfs-incus-adapter-capabilities.schema.json",
+  "title": "BDFS Incus Adapter Capabilities",
+  "description": "Machine-readable declaration of import/export operations actually supported by an installed adapter. Capability declarations are not proof of runtime qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "adapterId", "adapterVersion", "operations"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "adapterId": { "type": "string", "minLength": 1 },
+    "adapterVersion": { "type": "string", "minLength": 1 },
+    "upstream": { "type": "string" },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["direction", "artifactClass", "format", "available", "lossy"],
+        "properties": {
+          "direction": { "enum": ["import", "export", "inspect", "convert"] },
+          "artifactClass": { "enum": ["incus-container", "incus-vm", "oci-container", "bdfs-archive"] },
+          "format": { "type": "string", "minLength": 1 },
+          "available": { "type": "boolean" },
+          "lossy": { "type": "boolean" },
+          "architectures": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "requires": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "minimumVersion": { "type": "string" },
+          "evidence": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

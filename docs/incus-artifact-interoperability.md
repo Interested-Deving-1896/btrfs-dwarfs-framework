@@ -1,0 +1,101 @@
+# BDFS Incus artifact interoperability
+
+## Purpose
+
+BDFS is the default integration and artifact-management layer for supported Incus container, Incus VM, QEMU disk-image and OCI import/export operations. It does not replace Incus, QEMU or OCI tooling. Format-specific upstream implementations remain adapters selected by explicit capability negotiation.
+
+This contract complements:
+
+- [BDFS Incus artifact intake](incus-artifact-intake.md) — read-only admission of IES Linux artifacts.
+- [IncusOS integration](../integrations/incus-os/README.md) — existing IncusOS-specific workspace and DwarFS workflow.
+- BDFS issues #105, #108 and #240.
+
+## Ownership
+
+| Concern | Owner |
+|---|---|
+| Artifact identity, manifests, digest, provenance, storage/catalogue, validation and conversion planning | BDFS |
+| Incus image and instance import/export semantics | Incus adapter |
+| VM disk inspection and format conversion | QEMU `qemu-img` adapter |
+| OCI registry and image-layout transport | OCI tooling adapter (for example `skopeo`) |
+| Cross-platform Incus lifecycle contracts and registry | Incus Engine Subsystem |
+| Workflow/job orchestration and evidence collection | FSA |
+| Managed guest lifecycle for KDE Neon Editions | KIM |
+
+BDFS preserves the original input bytes as an immutable source artifact. Every conversion creates a separate derived artifact with its own digest, adapter identity/version, parent artifact reference, warnings and lossiness declaration. The original is never silently overwritten.
+
+## Artifact classes are not interchangeable
+
+- **Incus container:** a container image or root filesystem. It is not a VM disk.
+- **Incus VM:** a VM image or bootable disk with declared bootability and relevant firmware/disk metadata. A rootfs directory or container tarball is insufficient.
+- **OCI container:** an OCI image layout/archive or registry reference. OCI layers/configuration are not a QEMU virtual disk.
+- **BDFS archive:** a BDFS storage/archival representation such as DwarFS. The DwarFS file itself is not automatically an Incus image or bootable VM disk.
+
+The artifact schema enforces these class/format boundaries and requires explicit bootability metadata for VM artifacts.
+
+## Default import flow
+
+1. Discover the input and identify its declared class/format; never infer support from its filename alone.
+2. Inspect without executing guest code, OCI entrypoints, hooks or maintainer scripts.
+3. Validate the artifact manifest, source identity, immutable revision where applicable, digest, size, architecture and security policy.
+4. Preserve the exact original payload in BDFS storage.
+5. Resolve an adapter capability manifest for the requested import operation.
+6. Produce a deterministic plan. Reject missing, unavailable or semantically incompatible conversion edges.
+7. Convert into a new staged output only when the adapter explicitly declares that edge.
+8. Verify output digest and metadata, then commit the derived artifact and lineage record to BDFS.
+9. Keep Incus import, instance creation, OCI push and publication as separately authorized operations.
+
+## Default export flow
+
+1. Select an immutable BDFS artifact and verify its manifest and payload digest.
+2. Select the requested target class/format and inspect adapter capabilities.
+3. Plan the exact export path, including architecture, firmware, disk bus, OCI platform and any lossiness.
+4. Run the selected upstream adapter against a staged copy or immutable source.
+5. Verify the output and write a new export manifest with digest, provenance and adapter evidence.
+6. Publish or import into Incus only through a separate, explicitly authorized operation.
+
+## Adapter families
+
+| Adapter | Intended responsibility | Important boundary |
+|---|---|---|
+| Incus native | Import/export Incus container and VM images using Incus-native image representations | Keep Incus image semantics; use VM-specific image export where required |
+| Incus migration | Intake supported disk/rootfs inputs through `incus-migrate` | VM inputs must be bootable; container inputs must provide a root filesystem |
+| QEMU | Inspect and convert supported disk formats using `qemu-img` | Never modify an image in use by a VM; use a verified offline copy |
+| OCI | Inspect/copy OCI layouts, archives and registry references using compatible OCI tools | Keep OCI image config/layers separate from VM disk formats |
+| Legacy IncusOS | Preserve the existing IncusOS workspace and DwarFS archive behavior | Its current DwarFS-to-tar import path is container-style and does not implement VM disk conversion |
+
+The adapter capability schema records each direction independently. An adapter that can import a format is not assumed to be able to export it. Only installed, version-checked and explicitly declared capabilities may be planned.
+
+## Conversion graph policy
+
+Conversion is a directed graph of declared edges, not a universal format converter. Every edge must identify:
+
+- input and output artifact class/format;
+- adapter ID and version;
+- direction and availability;
+- architecture and firmware constraints;
+- required tools/capabilities and privilege level;
+- whether conversion is lossy, plus warnings;
+- verification evidence.
+
+No automatic conversion is permitted between container and VM classes, OCI and VM disks, or other semantically incompatible classes. A future explicit rootfs-to-OCI builder may be added as its own edge; it must not be inferred from a tarball. VM-to-container extraction, where ever supported, must also be a separately named and reviewed operation.
+
+## Safety defaults
+
+- Inspection and planning are read-only.
+- No implicit Incus remote, project, profile, storage pool, endpoint or credential selection; no fallback to a default/production remote.
+- No guest launch, import, export, push, publication, update or host mutation in contract CI.
+- QEMU conversion must operate on an offline immutable copy or a safe copy-on-write derivative, never a disk in active use.
+- Preserve originals and stage outputs separately; verify before accepting a derivative.
+- Reject path traversal, unsafe links, malformed archives, digest mismatches and unbounded resource claims.
+- Never execute OCI entrypoints, hooks, guest code or package maintainer scripts during inspection.
+- Credentials are supplied through an external secret boundary and never enter manifests, logs or artifacts.
+- Report `invalid`, `unsupported`, `adapter-unavailable`, `conversion-failed` and `verified` as distinct outcomes.
+
+## Current implementation status
+
+The existing IncusOS script supports a narrow DwarFS archive workflow. Its current `--type vm` option does not create a bootable VM disk; the import path builds a container-style tarball and currently derives architecture from the executing host. It must not be treated as the shared VM adapter.
+
+The verified offline intake gate in PR #235 only returns an eligibility report. It does not import, launch or publish an Incus artifact. This contract is the next layer: schema and adapter capability declarations first, followed by offline validation/planning, then independently gated adapters.
+
+No live Incus, QEMU conversion, OCI registry write, guest launch or host qualification is claimed until exact-head tests and disposable integration tests provide evidence.

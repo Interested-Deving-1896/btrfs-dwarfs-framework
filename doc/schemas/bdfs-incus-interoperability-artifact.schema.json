@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Interested-Deving-1896/btrfs-dwarfs-framework/main/doc/schemas/bdfs-incus-interoperability-artifact.schema.json",
+  "title": "BDFS Incus Interoperability Artifact",
+  "description": "Versioned metadata for preserved source artifacts and explicitly derived Incus, VM-disk, OCI, and BDFS artifacts. Validation does not authorize import, execution, publication, or deployment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "artifactId", "artifactClass", "createdAt", "source", "platform", "payload", "provenance"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "artifactId": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "artifactClass": { "enum": ["incus-container", "incus-vm", "oci-container", "bdfs-archive"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter"],
+      "properties": {
+        "adapter": { "type": "string", "minLength": 1 },
+        "reference": { "type": "string" },
+        "uri": { "type": "string" },
+        "revision": { "type": "string", "pattern": "^[0-9a-fA-F]{40}$" }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "architecture"],
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "distribution": { "type": "string" },
+        "version": { "type": "string" },
+        "architecture": { "type": "string", "minLength": 1 },
+        "abi": { "type": "string" },
+        "libc": { "type": "string" },
+        "kernel": { "type": "string" }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "sizeBytes", "digest"],
+      "properties": {
+        "format": {
+          "enum": ["incus-unified-image", "incus-split-image", "rootfs-tar", "raw", "qcow2", "vmdk", "vdi", "vhd", "vhdx", "ova", "oci-layout", "oci-archive", "oci-reference", "dwarfs"]
+        },
+        "mediaType": { "type": "string" },
+        "uri": { "type": "string" },
+        "sizeBytes": { "type": "integer", "minimum": 0 },
+        "digest": { "type": "string", "pattern": "^sha256:[A-Fa-f0-9]{64}$" }
+      }
+    },
+    "boot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bootable"],
+      "properties": {
+        "bootable": { "type": "boolean" },
+        "firmware": { "enum": ["uefi", "bios", "either", "unknown"] },
+        "bootloader": { "type": "string" },
+        "diskBus": { "type": "string" },
+        "secureBootSupported": { "type": "boolean" },
+        "bootEvidence": { "type": "string" }
+      }
+    },
+    "oci": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "imageReference": { "type": "string" },
+        "manifestDigest": { "type": "string", "pattern": "^sha256:[A-Fa-f0-9]{64}$" },
+        "platformVariant": { "type": "string" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter", "sourceRevision"],
+      "properties": {
+        "adapter": { "type": "string", "minLength": 1 },
+        "sourceRepository": { "type": "string" },
+        "sourceRevision": { "type": "string", "pattern": "^[0-9a-fA-F]{40}$" },
+        "license": { "type": "string" },
+        "builder": { "type": "string" },
+        "attestation": { "type": "string" }
+      }
+    },
+    "derivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parentArtifactId", "adapter", "adapterVersion", "lossy"],
+      "properties": {
+        "parentArtifactId": { "type": "string", "minLength": 1 },
+        "adapter": { "type": "string", "minLength": 1 },
+        "adapterVersion": { "type": "string", "minLength": 1 },
+        "lossy": { "type": "boolean" },
+        "warnings": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "containsSecrets": { "const": false },
+        "containsMachineIdentity": { "const": false },
+        "hooksPresent": { "type": "boolean" },
+        "hooksDefaultState": { "enum": ["inert", "absent"] }
+      }
+    },
+    "annotations": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "null"] } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "artifactClass": { "const": "incus-vm" } }, "required": ["artifactClass"] },
+      "then": {
+        "required": ["boot"],
+        "properties": {
+          "boot": { "properties": { "bootable": { "const": true } } },
+          "payload": { "properties": { "format": { "enum": ["incus-unified-image", "incus-split-image", "raw", "qcow2", "vmdk", "vdi", "vhd", "vhdx", "ova"] } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "artifactClass": { "const": "oci-container" } }, "required": ["artifactClass"] },
+      "then": {
+        "properties": {
+          "payload": { "properties": { "format": { "enum": ["oci-layout", "oci-archive", "oci-reference"] } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "artifactClass": { "const": "incus-container" } }, "required": ["artifactClass"] },
+      "then": {
+        "properties": {
+          "payload": { "properties": { "format": { "enum": ["incus-unified-image", "incus-split-image", "rootfs-tar"] } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "artifactClass": { "const": "bdfs-archive" } }, "required": ["artifactClass"] },
+      "then": {
+        "properties": {
+          "payload": { "properties": { "format": { "const": "dwarfs" } } }
+        }
+      }
+    }
+  ]
+}
