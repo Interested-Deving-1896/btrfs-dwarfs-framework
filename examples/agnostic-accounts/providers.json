@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "providers": [
+    {
+      "schema_version": 1,
+      "provider_id": "local-userdb",
+      "provider_kind": "local-system",
+      "trust_state": "reviewed",
+      "capabilities": [
+        "account-discovery",
+        "profile-read",
+        "local-ui"
+      ],
+      "credential_store": "system-keyring-reference"
+    },
+    {
+      "schema_version": 1,
+      "provider_id": "kde-frontend",
+      "provider_kind": "kde-frontend",
+      "trust_state": "unverified",
+      "capabilities": [
+        "local-ui"
+      ],
+      "credential_store": "none"
+    },
+    {
+      "schema_version": 1,
+      "provider_id": "nextcloud-web",
+      "provider_kind": "nextcloud-frontend",
+      "trust_state": "unverified",
+      "capabilities": [
+        "remote-web-ui"
+      ],
+      "credential_store": "provider-managed-reference"
+    },
+    {
+      "schema_version": 1,
+      "provider_id": "cloud-collab",
+      "provider_kind": "cloud-service",
+      "trust_state": "unverified",
+      "capabilities": [
+        "account-discovery",
+        "profile-read"
+      ],
+      "credential_store": "provider-managed-reference"
+    },
+    {
+      "schema_version": 1,
+      "provider_id": "datacenter-id",
+      "provider_kind": "data-center-service",
+      "trust_state": "unverified",
+      "capabilities": [
+        "account-discovery"
+      ],
+      "credential_store": "provider-managed-reference"
+    }
+  ],
+  "links": [
+    {
+      "schema_version": 1,
+      "link_id": "local-demo",
+      "provider_id": "local-userdb",
+      "account_ref": "fixture:local-user-001",
+      "state": "discovered",
+      "credential_reference": "keyring-ref:fixture-local",
+      "frontend_ids": [
+        "kde-frontend"
+      ],
+      "scopes": [
+        "profile:read"
+      ]
+    }
+  ],
+  "frontends": [
+    {
+      "frontend_id": "kde-frontend",
+      "surface": "desktop",
+      "provider_ids": [
+        "local-userdb",
+        "nextcloud-web"
+      ]
+    },
+    {
+      "frontend_id": "nextcloud-web",
+      "surface": "web",
+      "provider_ids": [
+        "local-userdb",
+        "cloud-collab"
+      ]
+    }
+  ]
+}
