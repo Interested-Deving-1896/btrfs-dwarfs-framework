@@ -61,6 +61,24 @@ def load_manifest(path: Path) -> dict[str, Any]:
                 raise ValueError(f"{path}: invalid file size for {rel!r}")
             if not isinstance(entry.get("sha256"), str) or not SHA256.fullmatch(entry["sha256"]):
                 raise ValueError(f"{path}: invalid SHA-256 for {rel!r}")
+            record = entry.get("content_digest")
+            if record is not None:
+                required = {"schema_version", "algorithm", "encoding", "scope",
+                            "canonicalization", "subject", "value", "size_bytes"}
+                allowed = required
+                if not isinstance(record, dict) or not required.issubset(record) or not set(record).issubset(allowed):
+                    raise ValueError(f"{path}: invalid typed content digest record for {rel!r}")
+                if (
+                    record.get("schema_version") != "1.0"
+                    or record.get("algorithm") != "sha-256"
+                    or record.get("encoding") != "hex-lower"
+                    or record.get("scope") != "file"
+                    or record.get("canonicalization") != "raw-bytes-v1"
+                    or record.get("subject") != rel
+                    or record.get("value") != entry["sha256"]
+                    or record.get("size_bytes") != entry["size"]
+                ):
+                    raise ValueError(f"{path}: typed content digest does not match file entry {rel!r}")
         if entry["type"] == "symlink" and not isinstance(entry.get("symlink_target"), str):
             raise ValueError(f"{path}: missing symlink target for {rel!r}")
         indexed[rel] = entry
