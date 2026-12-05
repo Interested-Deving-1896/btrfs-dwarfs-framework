@@ -40,7 +40,7 @@
       "additionalProperties": false,
       "required": ["format"],
       "properties": {
-        "format": { "type": "string", "enum": ["dwarfs", "oci", "ostree-commit", "incus-image", "directory", "tar", "unknown"] },
+        "format": { "type": "string", "enum": ["dwarfs", "oci", "ostree-commit", "incus-image", "directory", "tar", "raw", "qcow2", "vmdk", "unknown"] },
         "mediaType": { "type": "string" },
         "uri": { "type": "string" },
         "sizeBytes": { "type": "integer", "minimum": 0 },
