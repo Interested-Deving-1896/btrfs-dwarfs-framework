@@ -24,7 +24,7 @@
           "size": { "type": "integer", "minimum": 0 },
           "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
           "content_digest": {
-            "$ref": "../uaapi/content-digest.schema.json",
+            "$ref": "uaapi/content-digest.schema.json",
             "required": ["size_bytes"]
           },
           "symlink_target": { "type": "string" },
