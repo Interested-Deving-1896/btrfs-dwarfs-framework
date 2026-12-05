@@ -23,7 +23,10 @@
           "mode": { "type": "string", "pattern": "^[0-7]{3,4}$" },
           "size": { "type": "integer", "minimum": 0 },
           "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-          "content_digest": { "$ref": "../uaapi/content-digest.schema.json" },
+          "content_digest": {
+            "$ref": "../uaapi/content-digest.schema.json",
+            "required": ["size_bytes"]
+          },
           "symlink_target": { "type": "string" },
           "device_id": { "type": "integer", "minimum": 0 },
           "owner": { "type": "string" },
