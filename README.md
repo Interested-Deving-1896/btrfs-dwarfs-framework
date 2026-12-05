@@ -51,6 +51,9 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 
 ### bdfs integration scripts
 
+| integrations/agnostic-accounts-management/ | bdfs accounts (planned) | Provider-neutral account metadata and KDE/Nextcloud frontend coordination; initial implementation is an offline read-only planner. |
+
+
 | Directory | CLI | What it does |
 |---|---|---|
 | [`integrations/ostree/`](integrations/ostree/) | `bdfs-ostree` | Commit bdfs workspaces to an OSTree repo, deploy as next boot target, round-trip through DwarFS images. Includes systemd units for auto-pruning old deployments. |
