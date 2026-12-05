@@ -69,6 +69,12 @@ class IncusInteroperabilitySchemaTests(unittest.TestCase):
     def test_container_rootfs_cannot_be_mislabeled_as_vm_disk(self):
         self.assert_invalid_artifact(artifact("incus-vm", "rootfs-tar", boot={"bootable": True}))
 
+    def test_vmdk_is_accepted_as_a_bootable_vm_disk(self):
+        self.assert_valid_artifact(artifact("incus-vm", "vmdk", boot={"bootable": True, "firmware": "uefi"}))
+
+    def test_vmdk_cannot_be_mislabeled_as_a_container_rootfs(self):
+        self.assert_invalid_artifact(artifact("incus-container", "vmdk"))
+
     def test_oci_class_accepts_oci_layout(self):
         self.assert_valid_artifact(artifact("oci-container", "oci-layout"))
 
@@ -86,10 +92,33 @@ class IncusInteroperabilitySchemaTests(unittest.TestCase):
             "adapterVersion": "9.2",
             "operations": [
                 {"direction": "inspect", "artifactClass": "incus-vm", "format": "qcow2", "available": True, "lossy": False},
-                {"direction": "convert", "artifactClass": "incus-vm", "format": "raw", "available": True, "lossy": False}
+                {"direction": "convert", "artifactClass": "incus-vm", "format": "raw", "inputFormat": "qcow2", "outputFormat": "raw", "available": True, "lossy": False}
             ]
         }
         self.assertEqual([], list(self.capability_validator.iter_errors(value)))
+
+    def test_vmdk_import_and_export_are_independently_declared(self):
+        value = {
+            "schemaVersion": "1.0",
+            "adapterId": "qemu-img-vmdk",
+            "adapterVersion": "9.2",
+            "operations": [
+                {"direction": "import", "artifactClass": "incus-vm", "format": "vmdk", "available": True, "lossy": False},
+                {"direction": "export", "artifactClass": "incus-vm", "format": "vmdk", "available": True, "lossy": False}
+            ]
+        }
+        self.assertEqual([], list(self.capability_validator.iter_errors(value)))
+
+    def test_conversion_capability_requires_both_formats(self):
+        value = {
+            "schemaVersion": "1.0",
+            "adapterId": "qemu-img",
+            "adapterVersion": "9.2",
+            "operations": [
+                {"direction": "convert", "artifactClass": "incus-vm", "format": "vmdk", "available": True, "lossy": False}
+            ]
+        }
+        self.assertTrue(list(self.capability_validator.iter_errors(value)))
 
     def test_capability_schema_rejects_unknown_direction(self):
         value = {
