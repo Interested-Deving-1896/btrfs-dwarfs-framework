@@ -1,0 +1,32 @@
+name: Validate BDFS QEMU disk adapter
+
+on:
+  pull_request:
+    paths:
+      - scripts/bdfs-qemu-disk-adapter.py
+      - tests/test_bdfs_qemu_disk_adapter.py
+      - .github/workflows/validate-bdfs-qemu-disk-adapter.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/bdfs-qemu-disk-adapter.py
+      - tests/test_bdfs_qemu_disk_adapter.py
+      - .github/workflows/validate-bdfs-qemu-disk-adapter.yml
+
+permissions:
+  contents: read
+
+jobs:
+  qemu-disk-adapter:
+    name: Offline QEMU adapter tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Compile adapter and tests
+        run: python -m py_compile scripts/bdfs-qemu-disk-adapter.py tests/test_bdfs_qemu_disk_adapter.py
+      - name: Run mocked QEMU adapter tests
+        run: python -m unittest discover -s tests -p 'test_bdfs_qemu_disk_adapter.py' -v
