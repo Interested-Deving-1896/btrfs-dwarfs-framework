@@ -77,6 +77,19 @@ python3 scripts/create-bdfs-vm-disk-manifest.py conversion-report.json \
   --payload ./exports/disk.vmdk --output ./exports/disk.vmdk.manifest.json
 ```
 
+## Local content-addressed storage adapter
+
+`scripts/commit-bdfs-artifact.py` is an explicit local filesystem CAS backend for a validated BDFS artifact manifest and matching payload. It stores immutable objects under `objects/sha256/<prefix>/<digest>` and a manifest under `manifests/<artifactId>.json`. It verifies the payload digest and size before staging, writes through a same-filesystem temporary file, uses exclusive object/manifest creation, marks objects and manifests read-only, verifies pre-existing objects, and treats an identical repeat commit as idempotent. The store root is always supplied explicitly; there is no default or production path.
+
+Example:
+
+```sh
+python3 scripts/commit-bdfs-artifact.py ./exports/disk.vmdk.manifest.json \
+  --payload ./exports/disk.vmdk --store ./bdfs-artifact-store
+```
+
+This is a local CAS backend prototype, not yet integrated with BDFS's Btrfs/DwarFS volume lifecycle, daemon, retention policy, garbage collection, quota controls, or transactional catalogue service. A committed disk still requires security scanning and VM boot qualification before it may be imported or published. No Incus operation is performed.
+
 ## Default import flow
 
 1. Discover the input and identify its declared class/format; never infer support from its filename alone.
