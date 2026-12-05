@@ -132,7 +132,7 @@
       "if": { "properties": { "artifactClass": { "const": "incus-container" } }, "required": ["artifactClass"] },
       "then": {
         "properties": {
-          "payload": { "properties": { "format": { "enum": ["incus-unified-image", "incus-split-image", "rootfs-tar", "dwarfs"] } } }
+          "payload": { "properties": { "format": { "enum": ["incus-unified-image", "incus-split-image", "rootfs-tar"] } } }
         }
       }
     },
