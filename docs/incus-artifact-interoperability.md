@@ -64,6 +64,19 @@ The explicit `--source-is-offline` flag is an operator assertion, not an automat
 
 The test suite mocks `qemu-img`; it does not require QEMU, a real VMDK fixture, an Incus daemon or host privileges. Real-format qualification and VMDK subtype compatibility remain separate acceptance gates.
 
+## BDFS VM-disk manifest bridge
+
+`scripts/create-bdfs-vm-disk-manifest.py` converts a successful offline QEMU adapter report into a BDFS schema-v1 `vm-image` manifest. The shared BDFS artifact manifest schema admits `raw`, `qcow2` and `vmdk` disk payload formats. The bridge re-hashes the supplied payload, verifies its size and QEMU-reported format against the report, requires the expected adapter identity/version, validates the result against the canonical manifest schema, and creates a new manifest file without overwriting an existing file.
+
+The generated manifest records the parent SHA-256 and adapter version. It deliberately marks conversion as lossy, records omitted VM metadata, and leaves bootability unqualified and security review required. A disk image can contain credentials or machine identity; the bridge therefore does not assert `containsSecrets=false` or `containsMachineIdentity=false`. It does not move the payload into BDFS storage, commit a catalogue entry, scan the disk, import into Incus or publish anything. This is a manifest-generation bridge only; storage/catalogue integration and security qualification remain separate gates.
+
+Example:
+
+```sh
+python3 scripts/create-bdfs-vm-disk-manifest.py conversion-report.json \
+  --payload ./exports/disk.vmdk --output ./exports/disk.vmdk.manifest.json
+```
+
 ## Default import flow
 
 1. Discover the input and identify its declared class/format; never infer support from its filename alone.
