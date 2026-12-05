@@ -48,6 +48,22 @@ QEMU VMDK support varies by installed QEMU version and VMDK subtype/features. Th
 
 The first implementation stage defines this contract and offline tests; it does not claim that a production VMDK adapter or every VMDK subtype is already implemented or qualified.
 
+## Offline QEMU disk adapter
+
+The first executable adapter is `scripts/bdfs-qemu-disk-adapter.py`. It wraps the installed `qemu-img` executable with argument arrays (never a shell command), inspects actual format metadata, calculates SHA-256 digests, and supports explicit conversion to `raw`, `qcow2` or `vmdk`. Optional VMDK subformats are allow-listed. It is intentionally an offline disk adapter, not an Incus lifecycle controller.
+
+Examples:
+
+```sh
+python3 scripts/bdfs-qemu-disk-adapter.py inspect ./staged/source.vmdk
+python3 scripts/bdfs-qemu-disk-adapter.py convert ./staged/source.qcow2 ./exports/disk.vmdk \
+  --output-format vmdk --vmdk-subformat streamOptimized --source-is-offline
+```
+
+The explicit `--source-is-offline` flag is an operator assertion, not an automated proof that a disk is detached. The caller must stage a copy from a quiesced/offline source. The adapter refuses existing output paths, symlink inputs, encrypted images, backing-file images, internal snapshots and unknown formats. It verifies that the source digest is unchanged, inspects the output format, and emits source/output digests and parent lineage. Failed partial output created by the adapter is removed. It does not infer bootability, preserve a complete VM definition, import into Incus, launch a guest or publish an artifact.
+
+The test suite mocks `qemu-img`; it does not require QEMU, a real VMDK fixture, an Incus daemon or host privileges. Real-format qualification and VMDK subtype compatibility remain separate acceptance gates.
+
 ## Default import flow
 
 1. Discover the input and identify its declared class/format; never infer support from its filename alone.
