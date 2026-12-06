@@ -119,3 +119,34 @@ The common target and lifecycle conformance work is being developed in IES so FS
 These are draft, unmerged changes. The AIE lifecycle implementation currently exercised is an in-memory fake, not a live Incus provider. This BDFS PR remains the adapter architecture slice; it does not yet implement the BDFS resolver/namespace source, Incus image import/export, execution adapter or cleanup backend.
 
 BDFS must continue to report unavailable when the requested environment/userspace or verified Incus image artifact is not actually present. The existing privileged BTRFS/FUSE profile remains disabled by default and must not be selected by arbitrary pipeline metadata. The eventual BDFS adapter must use the shared IES target and lifecycle contracts, preserve BDFS workspace/filesystem/artifact ownership, and prove cleanup/readback against a designated disposable Incus host/project before operational enablement.
+
+
+## Execution-provider topology clarification (2026-12-06)
+
+BDFS is an **AIE execution/environment provider**, not merely a client that consumes an external Incus daemon. GitHub Actions runners are the complementary CI execution provider; Incus is the runtime substrate used when either provider selects an Incus-backed environment. IES/AIE supplies the shared contract and lifecycle semantics.
+
+- **BDFS provider:** resolves and supplies OS-agnostic environments, userspaces, blended namespaces, verified build/test inputs, images and artifacts. BDFS owns environment compatibility, workspace/filesystem semantics, artifact provenance and result/artifact handoff.
+- **FSA runner provider:** supplies ephemeral GitHub Actions execution capacity. FSA owns workflow/job admission, runner profile policy, queue/quota integration, placement and orchestration.
+- **Incus adapter:** performs only the Incus lifecycle operations authorized by the selected provider's policy and AIE contract.
+- **`gh-actions-manager`:** candidate Go implementation to assimilate into FSA's existing Runner Manager and queue/load-balancing foundations. Its current service receives queued GitHub `workflow_job` webhooks, verifies HMAC, requests a repository runner-registration token and creates an ephemeral Incus VM using a remote mTLS client and configured project. It is a starting point requiring hardening, not a production-qualified service.
+- **`setup-incus`:** optional isolated-host bootstrap action. It currently removes LXD/Docker packages, deletes `docker0`, flushes nftables, installs Incus, edits systemd units and initializes Incus. It must not be run as a normal job step or implicitly against shared/production hosts.
+
+Both repositories contain Apache-2.0 licensing (`setup-incus/LICENSE`; `gh-actions-manager/COPYING`). Preserve license notices and immutable source provenance. The `gh-actions-manager` example config contains an `archtecture` typo while the Go struct expects `architecture`; strict config/schema validation must catch this.
+
+### Provider boundary requirements
+
+1. BDFS environment resolution and artifact verification remain BDFS-owned. An AIE target must bind immutable source revision, environment/profile identity, blended-namespace digest, image fingerprint, architecture and artifact provenance.
+2. FSA owns GitHub webhook admission, job identity, runner registration-token acquisition, runner pool placement and CI orchestration. Do not duplicate FSA's existing queue, quota governor, runner status or load balancer.
+3. AIE owns shared target/job/lease/lifecycle/evidence/cleanup contracts. It does not erase provider-specific security domains or turn a runner into a BDFS environment.
+4. Use unique job-scoped identities, bounded resources, dedicated Incus projects, approved images/profiles/networks/storage, lease expiry, cancellation, restart recovery and cleanup reconciliation.
+5. Treat workflow labels and pipeline variables as untrusted requests, never authorization. Enforce repository/workflow/label/profile allowlists and resource limits before provisioning.
+6. Keep GitHub registration tokens, Incus client keys and webhook secrets out of durable user-data, instance metadata, logs, manifests and artifacts.
+7. Keep privileged BTRFS/FUSE, host device passthrough, host mounts and host maintenance disabled by default. Host bootstrap is a separate operator-authorized operation.
+8. No default Incus remote fallback. If the configured disposable provider or verified BDFS environment is unavailable, fail closed with a precise unavailable/unsupported result.
+9. Preserve cleanup-failed state and evidence until server readback confirms the resource is gone.
+
+The current `setup-incus` action has host-wide networking/package side effects and needs an explicit isolated-host safety gate before consumption. The current `gh-actions-manager` supports amd64/arm64 runner binary mapping and provisions an Incus VM path; broader capability claims require implementation and conformance evidence.
+
+### Qualification status
+
+The topology and adapter contracts can be implemented and tested offline. Neither source project is yet qualified as a production AIE provider by this documentation. Live provisioning, runner routing and privileged BTRFS/FUSE execution remain gated on a designated disposable Incus host/project, scoped credentials, quotas and cleanup authority. The read-only IES `instances.inspect` API remains separate from AIE workload lifecycle.
