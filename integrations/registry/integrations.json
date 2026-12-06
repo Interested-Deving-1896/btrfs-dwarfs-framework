@@ -1,0 +1,582 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "bdfs-integrations",
+  "generated_at": "2026-11-22T00:00:00Z",
+  "authority": {
+    "repository": "Interested-Deving-1896/btrfs-dwarfs-framework",
+    "branch": "main",
+    "mode": "read-only-inventory"
+  },
+  "entries": [
+    {
+      "id": "ashos",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "not-applicable"
+      },
+      "source": {
+        "canonical_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/ashos.git",
+        "host": "gitlab.com",
+        "revision": "e408cedc5bec4fd3a5f52fb9ddf3296030415d14"
+      },
+      "checkout": {
+        "path": "integrations/ashos",
+        "gitlink_sha": "e408cedc5bec4fd3a5f52fb9ddf3296030415d14"
+      },
+      "adapter_path": null,
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "bootc-upstream",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/bootc-dev/bootc.git",
+        "host": "github.com",
+        "revision": "e0975251e7605771767482336a1840cd32f87ee1"
+      },
+      "checkout": {
+        "path": "integrations/bootc-upstream",
+        "gitlink_sha": "e0975251e7605771767482336a1840cd32f87ee1"
+      },
+      "adapter_path": "integrations/bootc",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "btr-fs-git",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "not-applicable"
+      },
+      "source": {
+        "canonical_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/btr-fs-git.git",
+        "host": "gitlab.com",
+        "revision": "3f7f04efb175fbbe214f3b33a0ecca5af953fd9e"
+      },
+      "checkout": {
+        "path": "integrations/btr-fs-git",
+        "gitlink_sha": "3f7f04efb175fbbe214f3b33a0ecca5af953fd9e"
+      },
+      "adapter_path": null,
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "btrfs-assistant",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "not-applicable"
+      },
+      "source": {
+        "canonical_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/btrfs-assistant.git",
+        "host": "gitlab.com",
+        "revision": "1740a8c7212ed26ac34dce4331d6eace6aeafa4a"
+      },
+      "checkout": {
+        "path": "integrations/btrfs-assistant",
+        "gitlink_sha": "1740a8c7212ed26ac34dce4331d6eace6aeafa4a"
+      },
+      "adapter_path": null,
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "devcontainers-action",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/devcontainers/action.git",
+        "host": "github.com",
+        "revision": "c40c27d8968de19aa7799e0b5d11d1b19621784b"
+      },
+      "checkout": {
+        "path": "integrations/devcontainers-action",
+        "gitlink_sha": "c40c27d8968de19aa7799e0b5d11d1b19621784b"
+      },
+      "adapter_path": "integrations/devcontainer",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "devcontainers-ci",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/devcontainers/ci.git",
+        "host": "github.com",
+        "revision": "ec57048782339b3ffd4cd60975884e5a8a4795c9"
+      },
+      "checkout": {
+        "path": "integrations/devcontainers-ci",
+        "gitlink_sha": "ec57048782339b3ffd4cd60975884e5a8a4795c9"
+      },
+      "adapter_path": "integrations/devcontainer",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "devcontainers-cli",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/devcontainers/cli.git",
+        "host": "github.com",
+        "revision": "65f98a518a1f62355a08e6f38e9d6bfb9a0d8ac9"
+      },
+      "checkout": {
+        "path": "integrations/devcontainers-cli",
+        "gitlink_sha": "65f98a518a1f62355a08e6f38e9d6bfb9a0d8ac9"
+      },
+      "adapter_path": "integrations/devcontainer",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "devcontainers-features",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/devcontainers/features.git",
+        "host": "github.com",
+        "revision": "8bd6ad7cbd5095dea611ef4bb901bb05d494917e"
+      },
+      "checkout": {
+        "path": "integrations/devcontainers-features",
+        "gitlink_sha": "8bd6ad7cbd5095dea611ef4bb901bb05d494917e"
+      },
+      "adapter_path": "integrations/devcontainer",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "devcontainers-images",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/devcontainers/images.git",
+        "host": "github.com",
+        "revision": "31b61b521d55926d62c748b659f24ae71774c0e3"
+      },
+      "checkout": {
+        "path": "integrations/devcontainers-images",
+        "gitlink_sha": "31b61b521d55926d62c748b659f24ae71774c0e3"
+      },
+      "adapter_path": "integrations/devcontainer",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "devcontainers-spec",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/devcontainers/spec.git",
+        "host": "github.com",
+        "revision": "c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421"
+      },
+      "checkout": {
+        "path": "integrations/devcontainers-spec",
+        "gitlink_sha": "c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421"
+      },
+      "adapter_path": "integrations/devcontainer",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "devcontainers-templates",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/devcontainers/templates.git",
+        "host": "github.com",
+        "revision": "b364506648ae0ca14b8fe1a2ca3508f995acb101"
+      },
+      "checkout": {
+        "path": "integrations/devcontainers-templates",
+        "gitlink_sha": "b364506648ae0ca14b8fe1a2ca3508f995acb101"
+      },
+      "adapter_path": "integrations/devcontainer",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "frzr-meta-root",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "not-applicable"
+      },
+      "source": {
+        "canonical_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/frzr-meta-root.git",
+        "host": "gitlab.com",
+        "revision": "bf029f42606b53c7479515a78b707767b49bd01e"
+      },
+      "checkout": {
+        "path": "integrations/frzr-meta-root",
+        "gitlink_sha": "bf029f42606b53c7479515a78b707767b49bd01e"
+      },
+      "adapter_path": null,
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "gitlab-enhanced",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "not-applicable"
+      },
+      "source": {
+        "canonical_url": "https://gitlab.com/openos-project/git-management_deving/gitlab-enhanced.git",
+        "host": "gitlab.com",
+        "revision": "b61a6a0af21554fd138401e2ab21538248eaf0da"
+      },
+      "checkout": {
+        "path": "integrations/gitlab-enhanced",
+        "gitlink_sha": "b61a6a0af21554fd138401e2ab21538248eaf0da"
+      },
+      "adapter_path": null,
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "incus-os-upstream",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/lxc/incus-os.git",
+        "host": "github.com",
+        "revision": "386dfed0f333f9a6f500a9fe5d27679bca09825d"
+      },
+      "checkout": {
+        "path": "integrations/incus-os-upstream",
+        "gitlink_sha": "386dfed0f333f9a6f500a9fe5d27679bca09825d"
+      },
+      "adapter_path": "integrations/incus-os",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    },
+    {
+      "id": "ostree-upstream",
+      "kind": "upstream-source",
+      "ownership": {
+        "registry": "bdfs",
+        "adapter": "bdfs"
+      },
+      "source": {
+        "canonical_url": "https://github.com/ostreedev/ostree.git",
+        "host": "github.com",
+        "revision": "1d2b902b5513287355ad3322cb4027b67bb71b88"
+      },
+      "checkout": {
+        "path": "integrations/ostree-upstream",
+        "gitlink_sha": "1d2b902b5513287355ad3322cb4027b67bb71b88"
+      },
+      "adapter_path": "integrations/ostree",
+      "license": {
+        "status": "unverified",
+        "spdx": null,
+        "evidence_url": null
+      },
+      "provenance": {
+        "status": "incomplete",
+        "evidence": [
+          "Canonical URL and gitlink revision copied from .gitmodules and the main-branch Git tree at 8b7a168ae813ebf9e76a183446baae29c740d91d; upstream ownership and commit ancestry have not yet been independently verified."
+        ]
+      },
+      "compatibility": {
+        "status": "unknown"
+      },
+      "validation": {
+        "status": "not-run",
+        "report": null,
+        "validated_revision": null
+      },
+      "lifecycle": "inventory-only"
+    }
+  ]
+}
