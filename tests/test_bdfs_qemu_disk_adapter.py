@@ -6,7 +6,6 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -28,6 +27,15 @@ class QemuAdapterTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def valid_vmdk_info(self, filename=None):
+        return {
+            "format": "vmdk",
+            "format-specific": {"type": "vmdk", "data": {"extents": [{
+                "filename": filename or self.output.name,
+                "format": "SPARSE", "virtual-size": 4096, "actual-size": 25,
+            }]}},
+        }
+
     def runner_for(self, info=None, output_bytes=b"converted disk bytes"):
         info = info or self.info
         calls = []
@@ -38,8 +46,7 @@ class QemuAdapterTests(unittest.TestCase):
                 return subprocess.CompletedProcess(argv, 0, "qemu-img version test\n", "")
             if argv[1] == "info":
                 target = Path(argv[-1])
-                fmt = "vmdk" if target == self.output else info["format"]
-                payload = dict(info, format=fmt)
+                payload = self.valid_vmdk_info() if target == self.output else dict(info)
                 return subprocess.CompletedProcess(argv, 0, json.dumps(payload), "")
             if argv[1] == "convert":
                 Path(argv[-1]).write_bytes(output_bytes)
@@ -109,7 +116,7 @@ class QemuAdapterTests(unittest.TestCase):
         runner, _ = self.runner_for({
             "format": "vmdk",
             "format-specific": {"type": "vmdk", "data": {
-                "extents": [{"filename": "disk-flat.vmdk", "virtual-size": 4096}]
+                "extents": [{"filename": "disk-flat.vmdk", "format": "FLAT", "virtual-size": 4096}]
             }},
         })
         with self.assertRaisesRegex(MODULE.AdapterError, "external VMDK extent"):
@@ -120,13 +127,38 @@ class QemuAdapterTests(unittest.TestCase):
             "format": "vmdk",
             "format-specific": {"type": "vmdk", "data": {
                 "extents": [
-                    {"filename": self.source.name},
-                    {"filename": "disk-s002.vmdk"},
+                    {"filename": self.source.name, "format": "SPARSE"},
+                    {"filename": "disk-s002.vmdk", "format": "FLAT"},
                 ]
             }},
         })
         with self.assertRaisesRegex(MODULE.AdapterError, "multi-extent"):
             MODULE.inspect_disk(self.source, runner=runner)
+
+    def test_refuses_vmdk_without_format_specific_metadata(self):
+        runner, _ = self.runner_for({"format": "vmdk"})
+        with self.assertRaisesRegex(MODULE.AdapterError, "metadata is missing"):
+            MODULE.inspect_disk(self.source, runner=runner)
+
+    def test_refuses_vmdk_with_missing_or_empty_extent_list(self):
+        for data in ({"other": []}, {"extents": []}, {"extents": None}):
+            with self.subTest(data=data):
+                runner, _ = self.runner_for({
+                    "format": "vmdk",
+                    "format-specific": {"type": "vmdk", "data": data},
+                })
+                with self.assertRaisesRegex(MODULE.AdapterError, "extent list"):
+                    MODULE.inspect_disk(self.source, runner=runner)
+
+    def test_refuses_vmdk_extent_without_filename_or_format(self):
+        for extent in ({"format": "SPARSE"}, {"filename": self.source.name}):
+            with self.subTest(extent=extent):
+                runner, _ = self.runner_for({
+                    "format": "vmdk",
+                    "format-specific": {"type": "vmdk", "data": {"extents": [extent]}},
+                })
+                with self.assertRaises(MODULE.AdapterError):
+                    MODULE.inspect_disk(self.source, runner=runner)
 
     def test_removes_partial_output_after_failed_conversion(self):
         def failing_runner(argv, **kwargs):
