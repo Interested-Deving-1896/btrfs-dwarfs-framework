@@ -1,0 +1,41 @@
+name: Native Runner Contracts
+
+on:
+  pull_request:
+    paths:
+      - "integrations/**/bdfs-integration.json"
+      - "schemas/bdfs/integration-directory.schema.json"
+      - "schemas/bdfs/native-runner-plan.schema.json"
+      - "scripts/bdfs-native-runner.py"
+      - "tests/python/test_bdfs_native_runner.py"
+      - "docs/native-runner-integration-directory.md"
+      - ".github/workflows/native-runner-contracts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Python and JSON Schema validator
+        run: python3 -m pip install --disable-pip-version-check jsonschema
+      - name: Run Native Runner offline tests
+        run: python3 -m unittest tests/python/test_bdfs_native_runner.py -v
+      - name: Discover integrations without executing adapters
+        run: |
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          python3 scripts/bdfs-native-runner.py discover --root . --inventory-id bdfs-integrations-ci --output "$temp_dir/inventory.json"
+          python3 - "$temp_dir/inventory.json" <<'PY'
+          import json, sys
+          from jsonschema import Draft202012Validator
+          from pathlib import Path
+          root = Path.cwd()
+          schema = json.loads((root / "schemas/bdfs/integration-directory.schema.json").read_text())
+          data = json.loads(Path(sys.argv[1]).read_text())
+          Draft202012Validator(schema).validate(data)
+          print(f"Validated {len(data['entries'])} integration entries")
+          PY
