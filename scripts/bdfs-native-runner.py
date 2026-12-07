@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 from typing import Any
 
 ENGINE_ID = "bdfs-native-runner"
@@ -41,6 +42,16 @@ def load_submodules(root: Path) -> dict[str, str]:
             raise ValueError(f"unsafe submodule path in {section}")
         if not entry_path.startswith("integrations/"):
             continue
+        # Never copy URL userinfo, query strings, or fragments into inventory evidence.
+        if url:
+            parsed = urlsplit(url)
+            if parsed.scheme and parsed.netloc:
+                host = parsed.hostname or ""
+                if parsed.port:
+                    host = host + ":" + str(parsed.port)
+                url = urlunsplit((parsed.scheme, host, parsed.path, "", ""))
+            elif "@" in url and ":" in url:
+                url = url.split("@", 1)[1]
         result[entry_path.removeprefix("integrations/")] = url
     return result
 
@@ -98,8 +109,14 @@ def discover(root: Path, inventory_id: str) -> dict[str, Any]:
                 entrypoint = str(manifest["entrypoint"])
                 if Path(entrypoint).is_absolute() or ".." in Path(entrypoint).parts:
                     raise ValueError(f"{item / 'bdfs-integration.json'}: unsafe entrypoint")
-                if not (item / entrypoint).is_file():
-                    raise ValueError(f"{item / 'bdfs-integration.json'}: entrypoint does not exist")
+                candidate = item / entrypoint
+                try:
+                    resolved_entrypoint = candidate.resolve(strict=True)
+                    resolved_entrypoint.relative_to(item.resolve(strict=True))
+                except (OSError, ValueError) as exc:
+                    raise ValueError(f"{item / 'bdfs-integration.json'}: entrypoint escapes adapter or is missing") from exc
+                if candidate.is_symlink() or not resolved_entrypoint.is_file():
+                    raise ValueError(f"{item / 'bdfs-integration.json'}: entrypoint must be a regular in-directory file")
                 kind = "native-adapter"
                 qualification = "unverified"
                 declared = set(manifest["declared_operations"])
