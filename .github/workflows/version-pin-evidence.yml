@@ -1,0 +1,38 @@
+name: BDFS Version Pin Evidence
+
+on:
+  pull_request:
+    paths:
+      - '.gitmodules'
+      - 'scripts/bdfs_version_pin_evidence.py'
+      - 'tests/test_version_pin_submodule_evidence.py'
+      - '.github/workflows/version-pin-evidence.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.gitmodules'
+      - 'scripts/bdfs_version_pin_evidence.py'
+      - 'tests/test_version_pin_submodule_evidence.py'
+      - '.github/workflows/version-pin-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-gitlink-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Run offline evidence parser tests
+        run: python3 -m unittest tests.test_version_pin_submodule_evidence -v
+      - name: Confirm CLI reads existing tree without submodule initialization
+        run: |
+          python3 scripts/bdfs_version_pin_evidence.py --repo . > /tmp/bdfs-gitlink-evidence.json
+          python3 -m json.tool /tmp/bdfs-gitlink-evidence.json > /dev/null
