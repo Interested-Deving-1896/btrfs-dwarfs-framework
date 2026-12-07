@@ -29,13 +29,21 @@ jobs:
           temp_dir="$(mktemp -d)"
           trap 'rm -rf "$temp_dir"' EXIT
           python3 scripts/bdfs-native-runner.py discover --root . --inventory-id bdfs-integrations-ci --output "$temp_dir/inventory.json"
-          python3 - "$temp_dir/inventory.json" <<'PY'
+          python3 scripts/bdfs-native-runner.py plan-export --inventory "$temp_dir/inventory.json" --revision 1111111111111111111111111111111111111111 --plan-id bdfs-runner-ci --output "$temp_dir/plan.json"
+          python3 - "$temp_dir/inventory.json" "$temp_dir/plan.json" <<'PY'
           import json, sys
           from jsonschema import Draft202012Validator
           from pathlib import Path
           root = Path.cwd()
-          schema = json.loads((root / "schemas/bdfs/integration-directory.schema.json").read_text())
-          data = json.loads(Path(sys.argv[1]).read_text())
-          Draft202012Validator(schema).validate(data)
-          print(f"Validated {len(data['entries'])} integration entries")
+          def validate(schema_path, document_path):
+              schema = json.loads((root / schema_path).read_text())
+              data = json.loads(Path(document_path).read_text())
+              Draft202012Validator(schema).validate(data)
+              return data
+          inventory = validate("schemas/bdfs/integration-directory.schema.json", sys.argv[1])
+          validate("schemas/bdfs/native-runner-plan.schema.json", sys.argv[2])
+          adapter_schema = json.loads((root / "schemas/bdfs/integration-adapter.schema.json").read_text())
+          for descriptor in sorted((root / "integrations").glob("*/bdfs-integration.json")):
+              Draft202012Validator(adapter_schema).validate(json.loads(descriptor.read_text()))
+          print(f"Validated {len(inventory['entries'])} integration entries and all adapter descriptors")
           PY
