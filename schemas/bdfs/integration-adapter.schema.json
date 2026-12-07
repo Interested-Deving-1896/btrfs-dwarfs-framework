@@ -13,7 +13,7 @@
     "declared_operations": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["inspect", "status", "workspace", "snapshot", "commit", "build", "up", "switch", "upgrade", "export", "import", "publish", "prune"] }
+      "items": { "enum": ["inspect", "status", "workspace", "snapshot", "commit", "build", "up", "switch", "upgrade", "update", "export", "import", "publish", "prune"] }
     },
     "execution_policy": { "const": "disabled" },
     "qualification": { "enum": ["planned", "unverified", "qualified", "rejected"] },
