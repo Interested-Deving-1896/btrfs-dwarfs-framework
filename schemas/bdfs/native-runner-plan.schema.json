@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/native-runner-plan.schema.json",
+  "title": "BDFS Native Runner Plan",
+  "description": "Offline plan for packaging or admitting the Native Runner and its integration-directory inventory. Plans do not copy, mount, execute, activate, or publish content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_id", "operation", "mode", "runner", "inventory_id", "integration_count", "blocked_entries", "actions"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "plan_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "operation": { "enum": ["self-export", "self-import"] },
+    "mode": { "const": "plan-only" },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine_id", "source_repository", "source_revision"],
+      "properties": {
+        "engine_id": { "const": "bdfs-native-runner" },
+        "source_repository": { "type": "string", "format": "uri" },
+        "source_revision": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" }
+      }
+    },
+    "inventory_id": { "type": "string" },
+    "integration_count": { "type": "integer", "minimum": 0 },
+    "blocked_entries": { "type": "array", "items": { "type": "string" } },
+    "actions": { "type": "array", "items": { "type": "string" } },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["writes_performed", "mounts_performed", "commands_executed", "publication_performed"],
+      "properties": {
+        "writes_performed": { "const": false },
+        "mounts_performed": { "const": false },
+        "commands_executed": { "const": false },
+        "publication_performed": { "const": false }
+      }
+    }
+  }
+}
