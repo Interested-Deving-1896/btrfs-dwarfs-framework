@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/integration-adapter.schema.json",
+  "title": "BDFS Integration Adapter Descriptor",
+  "description": "Non-executable declaration of a local BDFS adapter. A descriptor is not runtime qualification or authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "integration_id", "entrypoint", "declared_operations", "execution_policy", "qualification", "notes"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "integration_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,95}$" },
+    "entrypoint": { "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$)).+$" },
+    "declared_operations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["inspect", "status", "workspace", "snapshot", "commit", "build", "up", "switch", "upgrade", "update", "export", "import", "publish", "prune"] }
+    },
+    "execution_policy": { "const": "disabled" },
+    "qualification": { "enum": ["planned", "unverified", "qualified", "rejected"] },
+    "notes": { "type": "string", "minLength": 1 }
+  }
+}

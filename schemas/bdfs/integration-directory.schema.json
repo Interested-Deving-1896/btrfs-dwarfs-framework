@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/integration-directory.schema.json",
+  "title": "BDFS Integration Directory Inventory",
+  "description": "Read-only, deterministic classification of entries in integrations/. Discovery never executes adapters or follows symlinks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "inventory_id", "source_root", "entries"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "inventory_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "source_root": { "const": "integrations" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entry_id", "path", "kind", "qualification", "operations", "source"],
+        "properties": {
+          "entry_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,95}$" },
+          "path": { "type": "string", "pattern": "^[^/][^\\\\]*$" },
+          "kind": { "enum": ["native-adapter", "upstream-submodule", "integration-tool", "unknown"] },
+          "qualification": { "enum": ["qualified", "unverified", "manifest-required", "not-applicable"] },
+          "manifest_path": { "type": "string" },
+          "entrypoint": { "type": "string" },
+          "operations": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["inspect", "export", "import", "execute"],
+            "properties": {
+              "inspect": { "enum": ["available", "unverified", "unsupported"] },
+              "export": { "enum": ["available", "unverified", "unsupported"] },
+              "import": { "enum": ["available", "unverified", "unsupported"] },
+              "execute": { "const": "disabled" }
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["local", "git-submodule", "unknown"] },
+              "url": { "type": "string" }
+            }
+          },
+          "notes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "integration_id": "devcontainer",
+  "entrypoint": "bdfs-devcontainer.sh",
+  "declared_operations": ["snapshot", "export", "import", "build", "up", "status"],
+  "execution_policy": "disabled",
+  "qualification": "unverified",
+  "notes": "Operations are documented by the existing adapter README; this descriptor does not authorize execution or certify round-trip behavior."
+}
