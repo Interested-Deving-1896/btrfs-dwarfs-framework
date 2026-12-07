@@ -23,7 +23,7 @@ jobs:
       - name: Set up Python and JSON Schema validator
         run: python3 -m pip install --disable-pip-version-check jsonschema
       - name: Run Native Runner offline tests
-        run: python3 -m unittest tests/python/test_bdfs_native_runner.py -v
+        run: python3 -m unittest discover -s tests/python -p 'test_bdfs_native_runner.py' -v
       - name: Discover integrations without executing adapters
         run: |
           temp_dir="$(mktemp -d)"
