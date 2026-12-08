@@ -32,3 +32,7 @@ The validator checks shape and declared evidence fields only. It does not fetch 
 ## Current CI reality
 
 The existing default-branch `.github/workflows/build.yml` compiles userspace on Ubuntu 22.04 and 24.04 and separately attempts a kernel-module compile check. That workflow is not evidence of complete Debian/Devuan/Ubuntu rootfs production or a cross-architecture support matrix. This profile contract is the first metadata-validation layer; actual distro/release/architecture qualification remains separate work under #29, #102, #104, #152 and #154.
+
+## KDE Neon identity
+
+A `kde-neon` profile must include an explicit edition (`user`, `testing`, `developer-stable`, or `developer-unstable`) and its actual Ubuntu base distribution/release. The Neon channel and Ubuntu base are separate dimensions: a Neon edition name is not a substitute for the Ubuntu codename. The synthetic User/Noble fixture is metadata-only and remains `source-available-untested`; it does not claim a tested Neon userspace artifact.
