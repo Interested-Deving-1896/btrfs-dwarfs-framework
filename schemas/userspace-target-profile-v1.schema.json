@@ -74,15 +74,24 @@
   },
   "allOf": [
     {
-      "if": {"properties": {"toolchain": {"properties": {"strategy": {"const": "cross-toolchain-sysroot"}}, "required": ["strategy"]}},
+      "if": {
+        "properties": {"toolchain": {"properties": {"strategy": {"const": "cross-toolchain-sysroot"}}, "required": ["strategy"]}},
+        "required": ["toolchain"]
+      },
       "then": {"properties": {"toolchain": {"required": ["sysroot_digest"]}}}
     },
     {
-      "if": {"properties": {"toolchain": {"properties": {"strategy": {"const": "emulated"}}, "required": ["strategy"]}},
+      "if": {
+        "properties": {"toolchain": {"properties": {"strategy": {"const": "emulated"}}, "required": ["strategy"]}},
+        "required": ["toolchain"]
+      },
       "then": {"properties": {"toolchain": {"required": ["emulator", "sysroot_digest"]}}}
     },
     {
-      "if": {"properties": {"support": {"properties": {"state": {"const": "supported"}}, "required": ["state"]}},
+      "if": {
+        "properties": {"support": {"properties": {"state": {"const": "supported"}}, "required": ["state"]}},
+        "required": ["support"]
+      },
       "then": {"properties": {"support": {"properties": {"evidence_level": {"enum": ["build", "test", "smoke"]}, "evidence": {"minItems": 1}}, "required": ["last_verified"]}}}
     }
   ]
