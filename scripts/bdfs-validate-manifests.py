@@ -34,6 +34,25 @@ def validate_aahe_evidence(document: dict, document_path: Path) -> list[str]:
     if len(evidence_ids) != len(known):
         failures.append(f"{document_path}:evidence: duplicate evidence IDs are not allowed")
 
+    def check_timestamp(value: object, location: str) -> None:
+        if not isinstance(value, str):
+            return
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                raise ValueError("timezone offset is required")
+        except (TypeError, ValueError) as exc:
+            failures.append(
+                f"{document_path}:{location}: invalid RFC 3339 date-time: {exc}"
+            )
+
+    host = document.get("host", {})
+    if isinstance(host, dict):
+        check_timestamp(host.get("observed_at"), "host/observed_at")
+    for index, item in enumerate(evidence):
+        if isinstance(item, dict):
+            check_timestamp(item.get("observed_at"), f"evidence/{index}/observed_at")
+
     def check_refs(refs: object, location: str) -> None:
         if not isinstance(refs, list):
             return
