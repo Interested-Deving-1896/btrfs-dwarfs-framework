@@ -44,7 +44,7 @@ Every evidence item should identify its collection/test method, timestamp, sourc
 
 ## Provider adapter contract
 
-Profiles may declare `provider_adapters` to describe which read-only interfaces supplied observations or qualification evidence. Each declaration has a stable provider ID, one domain, an explicit interface and interface version, an authority class, an execution boundary, `access: read-only`, and references to evidence records. Provider IDs must be unique and all evidence references must resolve.
+Profiles declare `provider_adapters` to describe which read-only interfaces supplied observations or qualification evidence. The Linux inventory collector now emits declarations for its procfs CPU source, sysfs CPU topology source, collector-process ABI source, DRM discovery source and PCI display-class fallback. Each declaration has a stable provider ID, one domain, an explicit interface and interface version, an authority class, an execution boundary, `access: read-only`, and references to evidence records. Provider IDs must be unique and all evidence references must resolve.
 
 This declaration is metadata, not an executable plugin manifest. It contains no command, arbitrary hook, module name to load, credential, write permission, or implicit invocation instruction. External tools and services are not run merely because a profile declares them. A future provider implementation must be separately admitted and authorized by the owning orchestration layer, and its output must still pass the same provenance and qualification rules. The schema deliberately does not let a provider declare writable access.
 
