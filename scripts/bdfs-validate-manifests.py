@@ -74,6 +74,25 @@ def validate_aahe_evidence(document: dict, document_path: Path) -> list[str]:
             if isinstance(capability, dict):
                 check_refs(capability.get("evidence_refs", []), f"{section}/capabilities/{index}/evidence_refs")
 
+    provider_ids: set[str] = set()
+    for index, provider in enumerate(document.get("provider_adapters", [])):
+        if not isinstance(provider, dict):
+            continue
+        provider_id = provider.get("provider_id")
+        if provider_id in provider_ids:
+            failures.append(
+                f"{document_path}:provider_adapters/{index}/provider_id: duplicate provider ID {provider_id!r}"
+            )
+        provider_ids.add(provider_id)
+        if provider.get("access") != "read-only":
+            failures.append(
+                f"{document_path}:provider_adapters/{index}/access: providers must be declared read-only"
+            )
+        check_refs(
+            provider.get("evidence_refs", []),
+            f"provider_adapters/{index}/evidence_refs",
+        )
+
     qualification = document.get("bdfs_qualification", {})
     if isinstance(qualification, dict):
         for name, item in qualification.items():
