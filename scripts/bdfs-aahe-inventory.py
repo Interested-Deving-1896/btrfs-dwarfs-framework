@@ -105,6 +105,19 @@ def cpu_observations(root: Path) -> tuple[dict, list[dict]]:
             "value": len(core_pairs), "unit": "cores", "scope": "kernel-sysfs",
         })
 
+    # NUMA topology is an observation from kernel sysfs, not a memory
+    # locality or performance guarantee. Missing node directories are unknown.
+    node_root = root / "sys/devices/system/node"
+    numa_nodes = sorted(
+        path.name for path in node_root.glob("node[0-9]*")
+        if re.fullmatch(r"node[0-9]+", path.name) and path.is_dir()
+    ) if node_root.is_dir() else []
+    if numa_nodes:
+        capabilities.append({
+            "id": "cpu.topology.numa_node_count", "state": "observed",
+            "value": len(numa_nodes), "unit": "numa-nodes", "scope": "kernel-sysfs",
+        })
+
     hypervisor_type = read_text(root / "sys/hypervisor/type").strip()
     if hypervisor_type:
         capabilities.append({
