@@ -120,6 +120,13 @@
       "items": {
         "$ref": "#/$defs/evidence"
       }
+    },
+    "provider_adapters": {
+      "type": "array",
+      "description": "Declared, bounded read-only provider contracts. This is metadata only; it does not execute providers.",
+      "items": {
+        "$ref": "#/$defs/provider_adapter"
+      }
     }
   },
   "$defs": {
@@ -388,6 +395,91 @@
         },
         "notes": {
           "type": "string"
+        }
+      }
+    },
+    "provider_adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "domain",
+        "interface",
+        "interface_version",
+        "authority",
+        "execution",
+        "access",
+        "evidence_refs"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        },
+        "domain": {
+          "enum": [
+            "cpu",
+            "gpu",
+            "npu",
+            "tpu",
+            "os-userspace",
+            "kernel",
+            "firmware-boot",
+            "driver",
+            "runtime",
+            "rootfs-image",
+            "system"
+          ]
+        },
+        "interface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interface_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "enum": [
+            "procfs",
+            "sysfs",
+            "os-api",
+            "kernel-api",
+            "firmware-api",
+            "driver-api",
+            "runtime-api",
+            "vendor-api",
+            "hypervisor-api",
+            "external-attestation"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "in-process",
+            "service",
+            "external-tool"
+          ]
+        },
+        "access": {
+          "const": "read-only"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     }
