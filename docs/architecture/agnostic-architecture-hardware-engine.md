@@ -50,7 +50,15 @@ Privileged qualification, physical-device testing, publication and deployment ar
 
 ## Initial implementation boundary
 
-This contract provides the profile and evidence model. It does not claim that every provider, device, architecture, API, runtime or workload is implemented or supported. The existing xnulinux host inventory remains a separate consumer-specific profile; its CPU and DRM observations may be mapped into AAHE only through validated adapters and must retain their original evidence level.
+The first read-only Linux inventory adapter is `scripts/bdfs-aahe-inventory.py`. It records CPU model/feature observations from `/proc/cpuinfo` and GPU device-node observations from `/sys/class/drm`; it does not execute vendor utilities or change host state. CPU flags remain `observed`, DRM card nodes remain `detected`, and neither state qualifies a driver, runtime, API or workload. NPU and TPU remain `unknown` until authoritative provider adapters are implemented. The adapter supports `--sys-root` for deterministic fixture testing and `--output` for writing the generated profile.
+
+This is an initial provider, not complete architecture or accelerator coverage. Non-Linux hosts, CPU topology/ABI qualification, render-only and non-DRM GPUs, vendor-specific NPU/TPU providers, driver/firmware/runtime validation and workload qualification remain future work. The existing xnulinux host inventory remains a separate consumer-specific profile; its observations are not silently promoted into AAHE qualification.
+
+Generate a read-only host inventory with:
+
+```sh
+python3 scripts/bdfs-aahe-inventory.py > architecture-hardware-profile.json
+```
 
 The versioned JSON Schema is `schemas/bdfs/architecture-hardware-profile.schema.json`. Validate a document with:
 
