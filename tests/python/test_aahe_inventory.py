@@ -87,6 +87,31 @@ class AaheInventoryTests(unittest.TestCase):
             failures = VALIDATOR.validate_document(path, "architecture-hardware")
         self.assertTrue(any("duplicate evidence IDs" in failure for failure in failures))
 
+    def test_cpu_topology_and_hypervisor_are_observations(self):
+        topology = self.root / "sys/devices/system/cpu"
+        for cpu, package, core in (("cpu0", "0", "0"), ("cpu1", "0", "0"), ("cpu2", "0", "1")):
+            cpu_topology = topology / cpu / "topology"
+            cpu_topology.mkdir(parents=True)
+            (cpu_topology / "physical_package_id").write_text(package, encoding="utf-8")
+            (cpu_topology / "core_id").write_text(core, encoding="utf-8")
+        (self.root / "sys/hypervisor").mkdir(parents=True)
+        (self.root / "sys/hypervisor/type").write_text("fixture-hypervisor", encoding="utf-8")
+        profile = MODULE.build_profile(self.root)
+        values = {item["id"]: item for item in profile["cpu"]["capabilities"]}
+        self.assertEqual(values["cpu.topology.online_logical_processors"]["value"], 3)
+        self.assertEqual(values["cpu.topology.package_count"]["value"], 1)
+        self.assertEqual(values["cpu.topology.core_count"]["value"], 2)
+        self.assertEqual(values["cpu.virtualization.hypervisor_type"]["value"], "fixture-hypervisor")
+        self.assertEqual(values["cpu.inventory_process_abi"]["scope"], "inventory-process-only")
+        self.assertIn("aahe-cpu-sysfs", values["cpu.topology.core_count"]["evidence_refs"])
+
+    def test_cpu_capability_evidence_references_resolve(self):
+        profile = MODULE.build_profile(self.root)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            self.assertEqual(VALIDATOR.validate_document(path, "architecture-hardware"), [])
+
     def test_missing_cpu_inventory_stays_unknown(self):
         (self.root / "proc/cpuinfo").unlink()
         profile = MODULE.build_profile(self.root)
