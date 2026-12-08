@@ -81,7 +81,9 @@ class AaheInventoryTests(unittest.TestCase):
         for name, value in (("vendor", "0x10de"), ("device", "0x2684"),
                             ("class", "0x030000"), ("revision", "0xa1")):
             (pci / name).write_text(value, encoding="utf-8")
-        (pci / "driver").symlink_to("/drivers/nouveau")
+        driver = self.root / "sys/bus/pci/drivers/nouveau"
+        driver.mkdir(parents=True)
+        (pci / "driver").symlink_to(driver)
         profile = MODULE.build_profile(self.root)
         self.assertEqual(profile["gpu"]["state"], "detected")
         device = next(item for item in profile["gpu"]["devices"]
