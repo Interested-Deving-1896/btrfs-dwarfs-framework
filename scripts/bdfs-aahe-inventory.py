@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Collect a read-only, evidence-bearing CPU/GPU host inventory for BDFS AAHE.
+
+The collector deliberately leaves NPU and TPU classification unknown. Device
+presence and a bound driver are observations, not workload qualification.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import platform
+import re
+import sys
+from pathlib import Path
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def os_distribution(root: Path) -> str:
+    for line in read_text(root / "etc/os-release").splitlines():
+        if line.startswith("PRETTY_NAME="):
+            return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return platform.system()
+
+
+def cpu_observations(root: Path) -> tuple[dict, list[dict]]:
+    cpuinfo = read_text(root / "proc/cpuinfo")
+    fields: dict[str, str] = {}
+    flags: set[str] = set()
+    processors = 0
+    for line in cpuinfo.splitlines():
+        if not line.strip():
+            continue
+        if ":" not in line:
+            continue
+        key, value = (part.strip() for part in line.split(":", 1))
+        lowered = key.lower()
+        if lowered == "processor":
+            processors += 1
+        if lowered in {"model name", "hardware", "cpu implementer", "cpu part"} and key not in fields:
+            fields[key] = value
+        if lowered in {"flags", "features"}:
+            flags.update(value.split())
+
+    architecture = platform.machine().lower()
+    if architecture == "arm64":
+        architecture = "aarch64"
+    capabilities = [
+        {"id": f"cpu.feature.{flag}", "state": "observed", "value": True, "scope": "host-cpu"}
+        for flag in sorted(flags)
+    ]
+    if processors:
+        capabilities.append({
+            "id": "cpu.logical_processor_count",
+            "state": "observed",
+            "value": processors,
+            "unit": "logical-processors",
+            "scope": "host-cpu",
+        })
+    device = {
+        "identity": fields.get("model name") or fields.get("Hardware") or architecture or "unknown-cpu",
+        "model": fields.get("model name") or fields.get("Hardware", ""),
+        "class": "host-cpu",
+        "status": "observed",
+    }
+    return ({
+        "state": "observed" if cpuinfo else "unknown",
+        "provider": "procfs-cpuinfo",
+        "devices": [device] if cpuinfo else [],
+        "capabilities": capabilities,
+        "limitations": [
+            "CPU flags and model strings are host observations, not proof of OS, kernel, ABI, or workload support.",
+            "Virtual machines may expose a filtered CPU feature set.",
+        ],
+    }, [{"id": "aahe-cpu-procfs", "kind": "static-inspection",
+         "method": "read /proc/cpuinfo without modifying the host",
+         "result": "pass" if cpuinfo else "unknown",
+         "observed_at": None, "environment": "host-procfs",
+         "notes": "Feature flags are recorded as observed only."}])
+
+
+def driver_name(device_path: Path) -> str:
+    try:
+        return (device_path / "device/driver").resolve(strict=True).name
+    except OSError:
+        return "unknown"
+
+
+def read_pci_identity(device_path: Path, name: str) -> dict:
+    values = {}
+    for key in ("vendor", "device", "class", "revision"):
+        raw = read_text(device_path / f"device/{key}").strip()
+        if raw:
+            values[key] = raw
+    result = {
+        "identity": name,
+        "status": "detected",
+        "driver": driver_name(device_path),
+    }
+    if "vendor" in values:
+        result["vendor_id"] = values["vendor"].removeprefix("0x")
+    if "device" in values:
+        result["device_id"] = values["device"].removeprefix("0x")
+    if "class" in values:
+        result["class"] = values["class"]
+    if "revision" in values:
+        result["revision"] = values["revision"]
+    return result
+
+
+def gpu_observations(root: Path) -> tuple[dict, list[dict]]:
+    drm = root / "sys/class/drm"
+    nodes = []
+    if drm.is_dir():
+        for item in sorted(drm.iterdir()):
+            if not re.fullmatch(r"card[0-9]+", item.name):
+                continue
+            nodes.append(read_pci_identity(item, item.name))
+    evidence = [{
+        "id": "aahe-gpu-sysfs-drm",
+        "kind": "static-inspection",
+        "method": "enumerate /sys/class/drm card nodes and read exposed identity/driver links",
+        "result": "pass" if nodes else "unknown",
+        "observed_at": None,
+        "environment": "host-sysfs",
+        "notes": "DRM card presence is classified as GPU detection only; no driver or workload qualification is inferred.",
+    }]
+    return ({
+        "state": "detected" if nodes else "unknown",
+        "provider": "sysfs-drm",
+        "devices": nodes,
+        "capabilities": [],
+        "limitations": [
+            "A DRM card node indicates device exposure, not successful driver operation or compute capability.",
+            "Render-only or non-DRM accelerators may not appear in this inventory.",
+        ],
+    }, evidence)
+
+
+def unknown_engine(name: str) -> dict:
+    return {
+        "state": "unknown",
+        "devices": [],
+        "capabilities": [],
+        "limitations": [f"No authoritative {name.upper()} provider adapter is configured; no classification is inferred."],
+    }
+
+
+def build_profile(root: Path) -> dict:
+    observed_at = dt.datetime.now(dt.timezone.utc).isoformat()
+    cpu, cpu_evidence = cpu_observations(root)
+    gpu, gpu_evidence = gpu_observations(root)
+    evidence = cpu_evidence + gpu_evidence
+    for item in evidence:
+        item["observed_at"] = observed_at
+    architecture = platform.machine().lower() or "unknown"
+    if architecture == "arm64":
+        architecture = "aarch64"
+    qualification = {
+        name: {"state": "unknown", "evidence_refs": []}
+        for name in ("os_userspace", "kernel", "firmware_boot", "drivers", "runtime", "rootfs_image", "system")
+    }
+    return {
+        "schema_version": "1.0.0",
+        "profile_id": f"host-{architecture}-{platform.release() or 'unknown'}",
+        "host": {
+            "os": platform.system() or "unknown",
+            "distribution": os_distribution(root),
+            "release": platform.release() or "unknown",
+            "architecture": architecture,
+            "kernel_release": platform.release() or "unknown",
+            "observed_at": observed_at,
+            "collection_method": "read-only-procfs-sysfs",
+        },
+        "cpu": cpu,
+        "gpu": gpu,
+        "npu": unknown_engine("npu"),
+        "tpu": unknown_engine("tpu"),
+        "bdfs_qualification": qualification,
+        "evidence": evidence,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sys-root", type=Path, default=Path("/"),
+                        help="alternate filesystem root for fixtures or controlled inventory")
+    parser.add_argument("--output", type=Path, help="write JSON to this path instead of stdout")
+    args = parser.parse_args(argv)
+    rendered = json.dumps(build_profile(args.sys_root), indent=2, sort_keys=True) + "\n"
+    if args.output:
+        args.output.write_text(rendered, encoding="utf-8")
+    else:
+        sys.stdout.write(rendered)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
