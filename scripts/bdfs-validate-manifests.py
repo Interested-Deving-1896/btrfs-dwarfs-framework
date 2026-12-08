@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Validate BDFS FHE/DTE and xnulinux platform capability profiles."""
+"""Validate BDFS FHE/DTE and platform capability profiles."""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +21,7 @@ SCHEMAS = {
     "kernel": ROOT / "schemas/bdfs/linux-kernel-profile.schema.json",
     "tree": ROOT / "schemas/bdfs/directory-tree-manifest.schema.json",
     "xnulinux": ROOT / "schemas/xnulinux-platform-capability.schema.json",
+    "architecture-hardware": ROOT / "schemas/bdfs/architecture-hardware-profile.schema.json",
 }
 
 
@@ -49,7 +50,11 @@ def validate_document(document_path: Path, kind: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profiles-root", type=Path, help="validate JSON profiles under filesystem/, distribution/, kernel/ and xnulinux/")
+    parser.add_argument(
+        "--profiles-root",
+        type=Path,
+        help="validate JSON profiles under filesystem/, distribution/, kernel/, xnulinux/ and architecture-hardware/",
+    )
     parser.add_argument("--schema-kind", choices=sorted(SCHEMAS), help="schema kind for one manifest/document")
     parser.add_argument("--document", type=Path, help="one JSON document to validate")
     args = parser.parse_args(argv)
@@ -66,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
             ("distribution", "distribution"),
             ("kernel", "kernel"),
             ("xnulinux", "xnulinux"),
+            ("architecture-hardware", "architecture-hardware"),
         ):
             directory = args.profiles_root / folder
             if not directory.exists():
