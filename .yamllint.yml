@@ -1,0 +1,20 @@
+# yamllint configuration for BDFS.
+# Keep parity with the canonical FSA policy while allowing long repository lists
+# and URLs used by the shared workflow/configuration files.
+extends: default
+
+rules:
+  document-start: disable
+  line-length:
+    max: 200
+    level: warning
+  truthy:
+    # GitHub Actions uses "on" as a key; allow it alongside true/false.
+    allowed-values: ["true", "false", "on", "off"]
+    level: warning
+  comments:
+    min-spaces-from-content: 1
+  braces:
+    max-spaces-inside: 1
+  brackets:
+    max-spaces-inside: 1
