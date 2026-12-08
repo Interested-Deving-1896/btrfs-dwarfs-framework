@@ -7,6 +7,7 @@ on:
       - "scripts/validate-userspace-target-profile.py"
       - "tests/test_userspace_target_profile.py"
       - "tests/fixtures/userspace-target-profile-v1.json"
+      - "docs/userspace-target-profile-v1.md"
       - ".github/workflows/validate-userspace-target-profiles.yml"
   push:
     branches: [main, "feat/**"]
@@ -15,6 +16,7 @@ on:
       - "scripts/validate-userspace-target-profile.py"
       - "tests/test_userspace_target_profile.py"
       - "tests/fixtures/userspace-target-profile-v1.json"
+      - "docs/userspace-target-profile-v1.md"
       - ".github/workflows/validate-userspace-target-profiles.yml"
 
 permissions:
@@ -34,4 +36,4 @@ jobs:
       - name: Validate schema and synthetic fixture
         run: python scripts/validate-userspace-target-profile.py tests/fixtures/userspace-target-profile-v1.json
       - name: Run negative and CLI tests
-        run: python -m unittest tests/test_userspace_target_profile.py -v
+        run: python -m unittest discover -s tests -p "test_userspace_target_profile.py" -v
