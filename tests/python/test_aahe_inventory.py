@@ -161,6 +161,22 @@ class AaheInventoryTests(unittest.TestCase):
         self.assertEqual(values["cpu.inventory_process_abi"]["scope"], "inventory-process-only")
         self.assertIn("aahe-cpu-sysfs", values["cpu.topology.core_count"]["evidence_refs"])
 
+    def test_numa_node_count_is_read_from_sysfs(self):
+        nodes = self.root / "sys/devices/system/node"
+        (nodes / "node0").mkdir(parents=True)
+        (nodes / "node1").mkdir()
+        profile = MODULE.build_profile(self.root)
+        values = {item["id"]: item for item in profile["cpu"]["capabilities"]}
+        self.assertEqual(values["cpu.topology.numa_node_count"]["value"], 2)
+        self.assertEqual(values["cpu.topology.numa_node_count"]["scope"], "kernel-sysfs")
+        self.assertEqual(values["cpu.topology.numa_node_count"]["evidence_refs"],
+                         ["aahe-cpu-sysfs"])
+
+    def test_missing_numa_sysfs_does_not_infer_single_node(self):
+        profile = MODULE.build_profile(self.root)
+        ids = {item["id"] for item in profile["cpu"]["capabilities"]}
+        self.assertNotIn("cpu.topology.numa_node_count", ids)
+
     def test_cpu_capability_evidence_references_resolve(self):
         profile = MODULE.build_profile(self.root)
         with tempfile.TemporaryDirectory() as tmp:
