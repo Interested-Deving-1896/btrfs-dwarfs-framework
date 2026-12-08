@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/schemas/bdfs/architecture-hardware-profile.schema.json",
+  "title": "BDFS Agnostic Architecture & Hardware profile",
+  "description": "Provider-neutral architecture and accelerator observations with explicit evidence levels. Detection is not qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "host",
+    "cpu",
+    "gpu",
+    "npu",
+    "tpu",
+    "bdfs_qualification",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "architecture",
+        "observed_at"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "distribution": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kernel_release": {
+          "type": "string"
+        },
+        "kernel_config_digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "firmware_version": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "collection_method": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "cpu": {
+      "$ref": "#/$defs/subengine"
+    },
+    "gpu": {
+      "$ref": "#/$defs/subengine"
+    },
+    "npu": {
+      "$ref": "#/$defs/subengine"
+    },
+    "tpu": {
+      "$ref": "#/$defs/subengine"
+    },
+    "bdfs_qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os_userspace",
+        "kernel",
+        "firmware_boot",
+        "drivers",
+        "runtime",
+        "rootfs_image",
+        "system"
+      ],
+      "properties": {
+        "os_userspace": {
+          "$ref": "#/$defs/qualification"
+        },
+        "kernel": {
+          "$ref": "#/$defs/qualification"
+        },
+        "firmware_boot": {
+          "$ref": "#/$defs/qualification"
+        },
+        "drivers": {
+          "$ref": "#/$defs/qualification"
+        },
+        "runtime": {
+          "$ref": "#/$defs/qualification"
+        },
+        "rootfs_image": {
+          "$ref": "#/$defs/qualification"
+        },
+        "system": {
+          "$ref": "#/$defs/qualification"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "enum": [
+        "observed",
+        "detected",
+        "build-target-supported",
+        "cross-build-validated",
+        "native-runtime-tested",
+        "driver-validated",
+        "workload-validated",
+        "verified-supported",
+        "unsupported",
+        "blocked",
+        "unknown"
+      ]
+    },
+    "subengine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "devices",
+        "capabilities"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/device"
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capability"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "status"
+      ],
+      "properties": {
+        "identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "vendor_id": {
+          "type": "string"
+        },
+        "device_id": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "driver": {
+          "type": "string"
+        },
+        "firmware": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "detected",
+            "usable",
+            "tested",
+            "unsupported",
+            "unknown"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "integer",
+            "boolean",
+            "object",
+            "array",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "evidence_refs"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "method",
+        "result",
+        "observed_at",
+        "environment"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "mocked",
+            "emulated",
+            "virtualized",
+            "cross-compiled",
+            "native-hardware",
+            "static-inspection",
+            "provider-report"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "not-run",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_revision": {
+          "type": "string"
+        },
+        "host_fingerprint": {
+          "type": "string"
+        },
+        "device_fingerprint": {
+          "type": "string"
+        },
+        "kernel": {
+          "type": "string"
+        },
+        "firmware": {
+          "type": "string"
+        },
+        "driver": {
+          "type": "string"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "toolchain": {
+          "type": "string"
+        },
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
