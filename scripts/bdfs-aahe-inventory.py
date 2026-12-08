@@ -71,11 +71,16 @@ def cpu_observations(root: Path) -> tuple[dict, list[dict]]:
         "class": "host-cpu",
         "status": "observed",
     }
+    evidence_refs = ["aahe-cpu-procfs"] if cpuinfo else []
+    device["evidence_refs"] = evidence_refs
+    for capability in capabilities:
+        capability["evidence_refs"] = evidence_refs
     return ({
         "state": "observed" if cpuinfo else "unknown",
         "provider": "procfs-cpuinfo",
         "devices": [device] if cpuinfo else [],
         "capabilities": capabilities,
+        "evidence_refs": evidence_refs,
         "limitations": [
             "CPU flags and model strings are host observations, not proof of OS, kernel, ABI, or workload support.",
             "Virtual machines may expose a filtered CPU feature set.",
@@ -133,11 +138,15 @@ def gpu_observations(root: Path) -> tuple[dict, list[dict]]:
         "environment": "host-sysfs",
         "notes": "DRM card presence is classified as GPU detection only; no driver or workload qualification is inferred.",
     }]
+    evidence_refs = ["aahe-gpu-sysfs-drm"] if nodes else []
+    for node in nodes:
+        node["evidence_refs"] = evidence_refs
     return ({
         "state": "detected" if nodes else "unknown",
         "provider": "sysfs-drm",
         "devices": nodes,
         "capabilities": [],
+        "evidence_refs": evidence_refs,
         "limitations": [
             "A DRM card node indicates device exposure, not successful driver operation or compute capability.",
             "Render-only or non-DRM accelerators may not appear in this inventory.",
