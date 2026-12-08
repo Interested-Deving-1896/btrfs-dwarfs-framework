@@ -42,6 +42,14 @@ Mocked, emulated, virtualized, cross-compiled and physical/native evidence must 
 
 Every evidence item should identify its collection/test method, timestamp, source revision where applicable, host/device fingerprint, kernel, firmware, driver, runtime and toolchain versions as applicable, result, and artifact digest/URI when one exists. Stale, missing, contradictory or out-of-scope evidence cannot qualify a changed target.
 
+## Provider adapter contract
+
+Profiles may declare `provider_adapters` to describe which read-only interfaces supplied observations or qualification evidence. Each declaration has a stable provider ID, one domain, an explicit interface and interface version, an authority class, an execution boundary, `access: read-only`, and references to evidence records. Provider IDs must be unique and all evidence references must resolve.
+
+This declaration is metadata, not an executable plugin manifest. It contains no command, arbitrary hook, module name to load, credential, write permission, or implicit invocation instruction. External tools and services are not run merely because a profile declares them. A future provider implementation must be separately admitted and authorized by the owning orchestration layer, and its output must still pass the same provenance and qualification rules. The schema deliberately does not let a provider declare writable access.
+
+The initial Linux inventory provider can be represented with `procfs` and `sysfs` authority and in-process execution. Vendor/runtime providers may later use their own authority classes, but NPU/TPU classification remains unknown until such an adapter supplies authoritative evidence. Provider presence alone does not establish device capability or support.
+
 ## Safety model
 
 The initial adapter is read-only and offline-testable. Discovery must not install or load drivers/modules, flash firmware, reset devices, reserve accelerator memory, change kernel parameters, alter host configuration, or activate boot/image state. Vendor utilities are optional providers and must be invoked only through explicit, bounded read-only adapters; never run arbitrary device-provided hooks.
