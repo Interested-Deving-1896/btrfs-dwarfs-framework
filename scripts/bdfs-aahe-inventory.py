@@ -164,10 +164,14 @@ def cpu_observations(root: Path) -> tuple[dict, list[dict]]:
 
 
 def driver_name(device_path: Path) -> str:
-    try:
-        return (device_path / "device/driver").resolve(strict=True).name
-    except OSError:
-        return "unknown"
+    # DRM class entries expose the driver below their device symlink; PCI
+    # device entries expose it directly on the device directory.
+    for candidate in (device_path / "device/driver", device_path / "driver"):
+        try:
+            return candidate.resolve(strict=True).name
+        except OSError:
+            continue
+    return "unknown"
 
 
 def read_pci_identity(device_path: Path, name: str) -> dict:
