@@ -1,6 +1,7 @@
 """Tests for the read-only BDFS AAHE host inventory adapter."""
 import importlib.util
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -54,6 +55,25 @@ class AaheInventoryTests(unittest.TestCase):
         self.assertEqual(profile["gpu"]["devices"][0]["vendor_id"], "1234")
         self.assertEqual(profile["gpu"]["capabilities"], [])
         self.assertIn("not successful driver operation", profile["gpu"]["limitations"][0])
+
+    def test_render_only_drm_node_is_detected(self):
+        shutil.rmtree(self.root / "sys/class/drm/card0")
+        render_device = self.root / "sys/class/drm/renderD128"
+        (render_device / "device").mkdir(parents=True)
+        for name, value in (("vendor", "0x4321"), ("device", "0xdcba"), ("class", "0x030000")):
+            (render_device / "device" / name).write_text(value, encoding="utf-8")
+        profile = MODULE.build_profile(self.root)
+        self.assertEqual(profile["gpu"]["state"], "detected")
+        self.assertEqual(len(profile["gpu"]["devices"]), 1)
+        self.assertEqual(profile["gpu"]["devices"][0]["identity"], "renderD128")
+        self.assertEqual(profile["gpu"]["devices"][0]["vendor_id"], "4321")
+
+    def test_card_and_render_nodes_for_same_device_are_deduplicated(self):
+        (self.root / "sys/class/drm/renderD128").symlink_to(
+            self.root / "sys/class/drm/card0", target_is_directory=True
+        )
+        profile = MODULE.build_profile(self.root)
+        self.assertEqual(len(profile["gpu"]["devices"]), 1)
 
     def test_npu_and_tpu_remain_unknown_without_authoritative_adapter(self):
         profile = MODULE.build_profile(self.root)
