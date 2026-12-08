@@ -1,0 +1,61 @@
+# Agnostic Architecture & Hardware Engine
+
+## Purpose
+
+The BDFS Agnostic Architecture & Hardware Engine (AAHE) composes architecture and accelerator facts into a versioned, evidence-bearing platform profile. It is provider-neutral at its contract boundary and has four independently evaluated subengines:
+
+- **Agnostic CPU Engine** — architecture, ABI, instruction-set features, topology, memory and virtualization capabilities.
+- **Agnostic GPU Engine** — graphics/compute devices, APIs, driver/firmware pairing, memory and workload capabilities.
+- **Agnostic NPU Engine** — neural accelerators, supported operations and precisions, runtime/compiler stack and model compatibility.
+- **Agnostic TPU Engine** — tensor accelerators, supported tensor operations/precisions, runtime/compiler/toolchain and workload constraints.
+
+A TPU is a capability class, not a vendor assumption. Providers may expose tensor accelerators through different device interfaces and runtimes. A device may also expose overlapping GPU/NPU/TPU-like functions; represent each claim under its actual provider evidence and do not duplicate or infer capabilities.
+
+## Ownership and data flow
+
+| Project | Authority |
+|---|---|
+| FSA | Shared contract governance, source admission, authorization, runners, workflow orchestration and cross-project evidence correlation |
+| BDFS AAHE | Read-only host inventory; OS/userspace, kernel, firmware/boot, driver, runtime, RootFS/image and whole-system qualification |
+| KPort | Compiler/toolchain, package ABI, dependency, package and build-artifact qualification |
+| Device/vendor/kernel providers | Device-specific facts, firmware, drivers and runtime implementations |
+
+BDFS consumes the shared FSA contract and contributes only BDFS-owned evidence. KPort consumes the same target identity and contributes package/build evidence. Neither integration transfers ownership of another project's facts or creates a second global registry.
+
+## Evidence and compatibility semantics
+
+Each subengine is independent: a missing GPU must not invalidate CPU evidence, and an unknown TPU must not be represented as an absent TPU. Empty or unavailable discovery sources are not proof of physical absence unless the provider's successful query semantics explicitly establish absence.
+
+The profile distinguishes:
+
+- **observed** — raw fact captured from a source, with provenance.
+- **detected** — device or feature identity discovered; usability is not established.
+- **build-target-supported** — a declared target is understood by a build system.
+- **cross-build-validated** — a pinned cross-build completed for the target.
+- **native-runtime-tested** — a workload ran natively on the exact target.
+- **driver-validated** — the exact driver/firmware/device/kernel combination passed a named test.
+- **workload-validated** — a named workload and software stack passed.
+- **verified-supported** — all policy-required evidence for the stated scope is present and current.
+- **unsupported**, **blocked**, and **unknown** — explicit negative, gated, or indeterminate states.
+
+Mocked, emulated, virtualized, cross-compiled and physical/native evidence must remain distinguishable. A successful compile, advertised TOPS, vendor/model match, device node, installed driver, runtime presence or emulator result cannot independently establish native hardware support.
+
+Every evidence item should identify its collection/test method, timestamp, source revision where applicable, host/device fingerprint, kernel, firmware, driver, runtime and toolchain versions as applicable, result, and artifact digest/URI when one exists. Stale, missing, contradictory or out-of-scope evidence cannot qualify a changed target.
+
+## Safety model
+
+The initial adapter is read-only and offline-testable. Discovery must not install or load drivers/modules, flash firmware, reset devices, reserve accelerator memory, change kernel parameters, alter host configuration, or activate boot/image state. Vendor utilities are optional providers and must be invoked only through explicit, bounded read-only adapters; never run arbitrary device-provided hooks.
+
+Privileged qualification, physical-device testing, publication and deployment are separate capabilities with their own authorization and recovery plans. No secrets, signing keys or device credentials belong in profiles, logs or ordinary CI artifacts.
+
+## Initial implementation boundary
+
+This contract provides the profile and evidence model. It does not claim that every provider, device, architecture, API, runtime or workload is implemented or supported. The existing xnulinux host inventory remains a separate consumer-specific profile; its CPU and DRM observations may be mapped into AAHE only through validated adapters and must retain their original evidence level.
+
+The versioned JSON Schema is `schemas/bdfs/architecture-hardware-profile.schema.json`. Validate a document with:
+
+```sh
+python3 scripts/bdfs-validate-manifests.py \
+  --schema-kind architecture-hardware \
+  --document profiles/architecture-hardware/example.json
+```
