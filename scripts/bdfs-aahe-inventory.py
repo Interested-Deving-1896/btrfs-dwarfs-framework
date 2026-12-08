@@ -37,9 +37,7 @@ def cpu_observations(root: Path) -> tuple[dict, list[dict]]:
     flags: set[str] = set()
     processors = 0
     for line in cpuinfo.splitlines():
-        if not line.strip():
-            continue
-        if ":" not in line:
+        if not line.strip() or ":" not in line:
             continue
         key, value = (part.strip() for part in line.split(":", 1))
         lowered = key.lower()
@@ -59,37 +57,110 @@ def cpu_observations(root: Path) -> tuple[dict, list[dict]]:
     ]
     if processors:
         capabilities.append({
-            "id": "cpu.logical_processor_count",
-            "state": "observed",
-            "value": processors,
-            "unit": "logical-processors",
-            "scope": "host-cpu",
+            "id": "cpu.logical_processor_count", "state": "observed",
+            "value": processors, "unit": "logical-processors", "scope": "host-cpu",
         })
+
+    # Report the running collector's ABI separately from target compatibility.
+    import struct
+    capabilities.append({
+        "id": "cpu.inventory_process_abi", "state": "observed",
+        "value": {"machine": architecture, "pointer_bits": struct.calcsize("P") * 8,
+                  "byte_order": sys.byteorder},
+        "scope": "inventory-process-only",
+    })
+
+    # Read topology only from kernel-exported sysfs attributes.
+    topology_root = root / "sys/devices/system/cpu"
+    package_ids: set[str] = set()
+    core_pairs: set[tuple[str, str]] = set()
+    topology_processors = 0
+    if topology_root.is_dir():
+        for cpu_path in sorted(topology_root.glob("cpu[0-9]*")):
+            if not re.fullmatch(r"cpu[0-9]+", cpu_path.name):
+                continue
+            online = read_text(cpu_path / "online").strip()
+            if online == "0":
+                continue
+            topology_processors += 1
+            package = read_text(cpu_path / "topology/physical_package_id").strip()
+            core = read_text(cpu_path / "topology/core_id").strip()
+            if package:
+                package_ids.add(package)
+            if package and core:
+                core_pairs.add((package, core))
+    if topology_processors:
+        capabilities.append({
+            "id": "cpu.topology.online_logical_processors", "state": "observed",
+            "value": topology_processors, "unit": "logical-processors", "scope": "kernel-sysfs",
+        })
+    if package_ids:
+        capabilities.append({
+            "id": "cpu.topology.package_count", "state": "observed",
+            "value": len(package_ids), "unit": "packages", "scope": "kernel-sysfs",
+        })
+    if core_pairs:
+        capabilities.append({
+            "id": "cpu.topology.core_count", "state": "observed",
+            "value": len(core_pairs), "unit": "cores", "scope": "kernel-sysfs",
+        })
+
+    hypervisor_type = read_text(root / "sys/hypervisor/type").strip()
+    if hypervisor_type:
+        capabilities.append({
+            "id": "cpu.virtualization.hypervisor_type", "state": "observed",
+            "value": hypervisor_type, "scope": "kernel-sysfs",
+        })
+    elif "hypervisor" in flags:
+        capabilities.append({
+            "id": "cpu.virtualization.hypervisor_flag", "state": "observed",
+            "value": True, "scope": "host-cpu",
+        })
+
     device = {
         "identity": fields.get("model name") or fields.get("Hardware") or architecture or "unknown-cpu",
         "model": fields.get("model name") or fields.get("Hardware", ""),
-        "class": "host-cpu",
-        "status": "observed",
+        "class": "host-cpu", "status": "observed",
     }
     evidence_refs = ["aahe-cpu-procfs"] if cpuinfo else []
     device["evidence_refs"] = evidence_refs
     for capability in capabilities:
-        capability["evidence_refs"] = evidence_refs
+        # ABI/topology may be present even if /proc/cpuinfo is unavailable;
+        # keep evidence references scoped to the source that actually supplied it.
+        capability["evidence_refs"] = (
+            ["aahe-cpu-procfs"] if capability.get("scope") == "host-cpu" and cpuinfo
+            else ["aahe-cpu-sysfs"] if capability.get("scope") == "kernel-sysfs"
+            else ["aahe-cpu-process"] if capability.get("scope") == "inventory-process-only"
+            else []
+        )
+    evidence = [
+        {"id": "aahe-cpu-procfs", "kind": "static-inspection",
+         "method": "read /proc/cpuinfo without modifying the host",
+         "result": "pass" if cpuinfo else "unknown", "observed_at": None,
+         "environment": "host-procfs", "notes": "Feature flags and model strings are observations only."},
+        {"id": "aahe-cpu-sysfs", "kind": "static-inspection",
+         "method": "read kernel-exported CPU topology and hypervisor sysfs attributes",
+         "result": "pass" if topology_processors or hypervisor_type else "unknown",
+         "observed_at": None, "environment": "host-sysfs",
+         "notes": "Missing topology or hypervisor attributes are not evidence of absence."},
+        {"id": "aahe-cpu-process", "kind": "static-inspection",
+         "method": "inspect the inventory process machine, pointer width and byte order",
+         "result": "pass", "observed_at": None, "environment": "inventory-process",
+         "notes": "Describes only the running collector ABI, not a target userspace ABI."},
+    ]
     return ({
-        "state": "observed" if cpuinfo else "unknown",
-        "provider": "procfs-cpuinfo",
+        "state": "observed" if cpuinfo or topology_processors else "unknown",
+        "provider": "procfs-cpuinfo+kernel-sysfs",
         "devices": [device] if cpuinfo else [],
         "capabilities": capabilities,
         "evidence_refs": evidence_refs,
         "limitations": [
-            "CPU flags and model strings are host observations, not proof of OS, kernel, ABI, or workload support.",
-            "Virtual machines may expose a filtered CPU feature set.",
+            "CPU flags and model strings are host observations, not proof of OS, kernel, target ABI, or workload support.",
+            "The reported execution ABI describes only this inventory process.",
+            "Virtual machines may expose a filtered CPU feature set; missing hypervisor indicators do not prove bare-metal execution.",
+            "Topology is reported only where kernel sysfs attributes are exposed.",
         ],
-    }, [{"id": "aahe-cpu-procfs", "kind": "static-inspection",
-         "method": "read /proc/cpuinfo without modifying the host",
-         "result": "pass" if cpuinfo else "unknown",
-         "observed_at": None, "environment": "host-procfs",
-         "notes": "Feature flags are recorded as observed only."}])
+    }, evidence)
 
 
 def driver_name(device_path: Path) -> str:
