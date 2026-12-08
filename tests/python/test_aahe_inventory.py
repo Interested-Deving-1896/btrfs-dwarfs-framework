@@ -1,0 +1,80 @@
+"""Tests for the read-only BDFS AAHE host inventory adapter."""
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "bdfs-aahe-inventory.py"
+SPEC = importlib.util.spec_from_file_location("bdfs_aahe_inventory", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+
+VALIDATOR_SCRIPT = ROOT / "scripts" / "bdfs-validate-manifests.py"
+VALIDATOR_SPEC = importlib.util.spec_from_file_location("bdfs_validate_manifests", VALIDATOR_SCRIPT)
+VALIDATOR = importlib.util.module_from_spec(VALIDATOR_SPEC)
+assert VALIDATOR_SPEC and VALIDATOR_SPEC.loader
+VALIDATOR_SPEC.loader.exec_module(VALIDATOR)
+
+
+class AaheInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "proc").mkdir()
+        (self.root / "sys/class/drm/card0/device").mkdir(parents=True)
+        (self.root / "etc").mkdir()
+        (self.root / "proc/cpuinfo").write_text(
+            "processor : 0\nmodel name : Fixture CPU\nflags : sse avx\n\n"
+            "processor : 1\nmodel name : Fixture CPU\nflags : sse avx\n",
+            encoding="utf-8",
+        )
+        (self.root / "etc/os-release").write_text('PRETTY_NAME="Fixture Linux"\n', encoding="utf-8")
+        device = self.root / "sys/class/drm/card0/device"
+        (device / "vendor").write_text("0x1234", encoding="utf-8")
+        (device / "device").write_text("0xabcd", encoding="utf-8")
+        (device / "class").write_text("0x030000", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_cpu_features_are_observations_not_qualification(self):
+        profile = MODULE.build_profile(self.root)
+        self.assertEqual(profile["cpu"]["state"], "observed")
+        ids = {item["id"] for item in profile["cpu"]["capabilities"]}
+        self.assertIn("cpu.feature.avx", ids)
+        self.assertIn("cpu.logical_processor_count", ids)
+        self.assertEqual(profile["bdfs_qualification"]["system"]["state"], "unknown")
+
+    def test_drm_card_is_detected_without_workload_claim(self):
+        profile = MODULE.build_profile(self.root)
+        self.assertEqual(profile["gpu"]["state"], "detected")
+        self.assertEqual(profile["gpu"]["devices"][0]["vendor_id"], "1234")
+        self.assertEqual(profile["gpu"]["capabilities"], [])
+        self.assertIn("not successful driver operation", profile["gpu"]["limitations"][0])
+
+    def test_npu_and_tpu_remain_unknown_without_authoritative_adapter(self):
+        profile = MODULE.build_profile(self.root)
+        self.assertEqual(profile["npu"]["state"], "unknown")
+        self.assertEqual(profile["tpu"]["state"], "unknown")
+        self.assertEqual(profile["npu"]["devices"], [])
+        self.assertEqual(profile["tpu"]["devices"], [])
+
+    def test_generated_profile_passes_schema_validation(self):
+        profile = MODULE.build_profile(self.root)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            self.assertEqual(VALIDATOR.validate_document(path, "architecture-hardware"), [])
+
+    def test_missing_cpu_inventory_stays_unknown(self):
+        (self.root / "proc/cpuinfo").unlink()
+        profile = MODULE.build_profile(self.root)
+        self.assertEqual(profile["cpu"]["state"], "unknown")
+        self.assertEqual(profile["cpu"]["devices"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
