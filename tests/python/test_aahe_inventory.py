@@ -175,5 +175,62 @@ class AaheInventoryTests(unittest.TestCase):
         self.assertEqual(profile["cpu"]["devices"], [])
 
 
+    def test_read_only_provider_contract_and_evidence_reference_validate(self):
+        profile = MODULE.build_profile(self.root)
+        profile["provider_adapters"] = [{
+            "provider_id": "linux.sysfs.gpu",
+            "domain": "gpu",
+            "interface": "sysfs DRM and PCI display class",
+            "interface_version": "linux-sysfs-v1",
+            "authority": "sysfs",
+            "execution": "in-process",
+            "access": "read-only",
+            "enabled": True,
+            "evidence_refs": ["aahe-gpu-sysfs-drm", "aahe-gpu-sysfs-pci"],
+            "limitations": ["Detection only; no driver or workload qualification."]
+        }]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            self.assertEqual(VALIDATOR.validate_document(path, "architecture-hardware"), [])
+
+    def test_duplicate_provider_ids_are_rejected(self):
+        profile = MODULE.build_profile(self.root)
+        adapter = {
+            "provider_id": "linux.procfs.cpu",
+            "domain": "cpu",
+            "interface": "/proc/cpuinfo",
+            "interface_version": "linux-procfs-v1",
+            "authority": "procfs",
+            "execution": "in-process",
+            "access": "read-only",
+            "evidence_refs": ["aahe-cpu-procfs"]
+        }
+        profile["provider_adapters"] = [adapter, dict(adapter)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            failures = VALIDATOR.validate_document(path, "architecture-hardware")
+        self.assertTrue(any("duplicate provider ID" in failure for failure in failures))
+
+    def test_provider_contract_rejects_unresolved_evidence(self):
+        profile = MODULE.build_profile(self.root)
+        profile["provider_adapters"] = [{
+            "provider_id": "vendor.npu",
+            "domain": "npu",
+            "interface": "vendor runtime metadata",
+            "interface_version": "1",
+            "authority": "runtime-api",
+            "execution": "service",
+            "access": "read-only",
+            "evidence_refs": ["missing-evidence"]
+        }]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            failures = VALIDATOR.validate_document(path, "architecture-hardware")
+        self.assertTrue(any("does not resolve" in failure for failure in failures))
+
+
 if __name__ == "__main__":
     unittest.main()
