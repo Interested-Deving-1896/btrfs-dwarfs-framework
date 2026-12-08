@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "example-unqualified-platform",
+  "host": {
+    "os": "Linux",
+    "architecture": "unknown",
+    "observed_at": "2026-12-08T00:00:00Z",
+    "collection_method": "offline-fixture"
+  },
+  "cpu": {
+    "state": "unknown",
+    "devices": [],
+    "capabilities": [],
+    "limitations": [
+      "No host CPU inventory has been collected."
+    ]
+  },
+  "gpu": {
+    "state": "unknown",
+    "devices": [],
+    "capabilities": [],
+    "limitations": [
+      "No GPU inventory has been collected."
+    ]
+  },
+  "npu": {
+    "state": "unknown",
+    "devices": [],
+    "capabilities": [],
+    "limitations": [
+      "No NPU inventory has been collected."
+    ]
+  },
+  "tpu": {
+    "state": "unknown",
+    "devices": [],
+    "capabilities": [],
+    "limitations": [
+      "No TPU inventory has been collected."
+    ]
+  },
+  "bdfs_qualification": {
+    "os_userspace": {
+      "state": "unknown",
+      "evidence_refs": []
+    },
+    "kernel": {
+      "state": "unknown",
+      "evidence_refs": []
+    },
+    "firmware_boot": {
+      "state": "unknown",
+      "evidence_refs": []
+    },
+    "drivers": {
+      "state": "unknown",
+      "evidence_refs": []
+    },
+    "runtime": {
+      "state": "unknown",
+      "evidence_refs": []
+    },
+    "rootfs_image": {
+      "state": "unknown",
+      "evidence_refs": []
+    },
+    "system": {
+      "state": "unknown",
+      "evidence_refs": []
+    }
+  },
+  "evidence": []
+}
