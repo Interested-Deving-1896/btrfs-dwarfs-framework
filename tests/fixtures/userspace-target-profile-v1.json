@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "debian/trixie/amd64/userspace-tools",
+  "distribution": "debian",
+  "release": "trixie",
+  "architecture": "amd64",
+  "artifact_kind": "userspace-tools",
+  "abi": {"libc": "glibc", "libc_version": "2.41", "abi_tag": "debian-trixie-amd64-glibc"},
+  "init_system": "systemd",
+  "package_snapshot": {
+    "source": "https://deb.debian.org/debian",
+    "revision": "fixture-package-index-revision",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "source": {
+    "uri": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework",
+    "revision": "0123456789abcdef0123456789abcdef01234567",
+    "tree_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "toolchain": {"compiler": "gcc", "version": "14.2.0", "strategy": "native"},
+  "recipe": {
+    "uri": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/Makefile",
+    "revision": "fixture-recipe-v1",
+    "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "support": {
+    "state": "build-tested",
+    "evidence_level": "build",
+    "evidence": ["https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/actions"],
+    "last_verified": "2026-12-08T00:00:00Z"
+  }
+}
