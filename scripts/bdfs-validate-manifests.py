@@ -25,6 +25,44 @@ SCHEMAS = {
 }
 
 
+def validate_aahe_evidence(document: dict, document_path: Path) -> list[str]:
+    """Enforce unique evidence IDs and resolve every AAHE evidence reference."""
+    failures: list[str] = []
+    evidence = document.get("evidence", [])
+    evidence_ids = [item.get("id") for item in evidence if isinstance(item, dict)]
+    known = set(evidence_ids)
+    if len(evidence_ids) != len(known):
+        failures.append(f"{document_path}:evidence: duplicate evidence IDs are not allowed")
+
+    def check_refs(refs: object, location: str) -> None:
+        if not isinstance(refs, list):
+            return
+        for ref in refs:
+            if ref not in known:
+                failures.append(
+                    f"{document_path}:{location}: evidence reference {ref!r} does not resolve"
+                )
+
+    for section in ("cpu", "gpu", "npu", "tpu"):
+        engine = document.get(section, {})
+        if not isinstance(engine, dict):
+            continue
+        check_refs(engine.get("evidence_refs", []), f"{section}/evidence_refs")
+        for index, device in enumerate(engine.get("devices", [])):
+            if isinstance(device, dict):
+                check_refs(device.get("evidence_refs", []), f"{section}/devices/{index}/evidence_refs")
+        for index, capability in enumerate(engine.get("capabilities", [])):
+            if isinstance(capability, dict):
+                check_refs(capability.get("evidence_refs", []), f"{section}/capabilities/{index}/evidence_refs")
+
+    qualification = document.get("bdfs_qualification", {})
+    if isinstance(qualification, dict):
+        for name, item in qualification.items():
+            if isinstance(item, dict):
+                check_refs(item.get("evidence_refs", []), f"bdfs_qualification/{name}/evidence_refs")
+    return failures
+
+
 def validate_document(document_path: Path, kind: str) -> list[str]:
     schema_path = SCHEMAS[kind]
     try:
@@ -45,6 +83,8 @@ def validate_document(document_path: Path, kind: str) -> list[str]:
                 raise ValueError("timezone offset is required")
         except (AttributeError, TypeError, ValueError) as exc:
             failures.append(f"{document_path}:qualification/observed_at: invalid RFC 3339 date-time: {exc}")
+    if kind == "architecture-hardware" and not failures:
+        failures.extend(validate_aahe_evidence(document, document_path))
     return failures
 
 
