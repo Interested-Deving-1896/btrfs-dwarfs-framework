@@ -194,41 +194,91 @@ def read_pci_identity(device_path: Path, name: str) -> dict:
 
 def gpu_observations(root: Path) -> tuple[dict, list[dict]]:
     drm = root / "sys/class/drm"
+    pci_root = root / "sys/bus/pci/devices"
     nodes = []
     seen_devices: set[str] = set()
+    drm_count = 0
+    pci_count = 0
     if drm.is_dir():
         for item in sorted(drm.iterdir()):
             if not re.fullmatch(r"(?:card[0-9]+|renderD[0-9]+)", item.name):
                 continue
             try:
-                device_key = str((item / "device").resolve(strict=True))
+                device_path = (item / "device").resolve(strict=True)
+                device_key = str(device_path)
             except OSError:
+                device_path = item / "device"
                 device_key = item.name
             if device_key in seen_devices:
                 continue
             seen_devices.add(device_key)
             nodes.append(read_pci_identity(item, item.name))
+            drm_count += 1
+
+    # PCI class 0x03 is the standard display-controller class. It is a
+    # conservative fallback for devices that do not expose a DRM node; it
+    # does not classify vendor-specific accelerators as GPUs.
+    if pci_root.is_dir():
+        for item in sorted(pci_root.iterdir()):
+            class_code = read_text(item / "class").strip().lower()
+            if not class_code.startswith("0x03"):
+                continue
+            try:
+                device_key = str(item.resolve(strict=True))
+            except OSError:
+                device_key = item.name
+            if device_key in seen_devices:
+                continue
+            seen_devices.add(device_key)
+            values = {}
+            for key in ("vendor", "device", "class", "revision"):
+                raw = read_text(item / key).strip()
+                if raw:
+                    values[key] = raw
+            node = {"identity": item.name, "status": "detected",
+                    "driver": driver_name(item)}
+            if "vendor" in values:
+                node["vendor_id"] = values["vendor"].removeprefix("0x")
+            if "device" in values:
+                node["device_id"] = values["device"].removeprefix("0x")
+            if "class" in values:
+                node["class"] = values["class"]
+            if "revision" in values:
+                node["revision"] = values["revision"]
+            nodes.append(node)
+            pci_count += 1
+
     evidence = [{
         "id": "aahe-gpu-sysfs-drm",
         "kind": "static-inspection",
         "method": "enumerate /sys/class/drm card and render nodes and read exposed identity/driver links",
-        "result": "pass" if nodes else "unknown",
+        "result": "pass" if drm_count else "unknown",
         "observed_at": None,
         "environment": "host-sysfs",
-        "notes": "Card/render node presence is classified as GPU detection only; duplicate nodes for one device are collapsed and no driver or workload qualification is inferred.",
+        "notes": "DRM node presence is detection only; card/render nodes resolving to one device are deduplicated.",
+    }, {
+        "id": "aahe-gpu-sysfs-pci",
+        "kind": "static-inspection",
+        "method": "enumerate /sys/bus/pci/devices with PCI display-controller class 0x03",
+        "result": "pass" if pci_count else "unknown",
+        "observed_at": None,
+        "environment": "host-sysfs",
+        "notes": "PCI display class is a conservative non-DRM detection fallback, not proof of driver operation or compute/workload capability.",
     }]
-    evidence_refs = ["aahe-gpu-sysfs-drm"] if nodes else []
+    evidence_refs = [item["id"] for item in evidence if item["result"] == "pass"]
     for node in nodes:
-        node["evidence_refs"] = evidence_refs
+        node["evidence_refs"] = [ref for ref in evidence_refs if
+                                 (ref == "aahe-gpu-sysfs-drm" and node["identity"].startswith(("card", "renderD"))) or
+                                 (ref == "aahe-gpu-sysfs-pci" and not node["identity"].startswith(("card", "renderD")))]
     return ({
         "state": "detected" if nodes else "unknown",
-        "provider": "sysfs-drm",
+        "provider": "sysfs-drm+sysfs-pci-display-class",
         "devices": nodes,
         "capabilities": [],
         "evidence_refs": evidence_refs,
         "limitations": [
-            "DRM card or render nodes indicate device exposure, not successful driver operation or compute capability.",
-            "Non-DRM accelerators may not appear in this inventory.",
+            "DRM card/render nodes and PCI display-controller class indicate device detection only, not successful driver operation or compute capability.",
+            "PCI class discovery may omit non-PCI devices and does not classify vendor-specific NPU/TPU accelerators.",
         ],
     }, evidence)
 
