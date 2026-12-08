@@ -175,6 +175,19 @@ class AaheInventoryTests(unittest.TestCase):
         self.assertEqual(profile["cpu"]["devices"], [])
 
 
+    def test_inventory_emits_read_only_provider_declarations(self):
+        profile = MODULE.build_profile(self.root)
+        providers = {item["provider_id"]: item for item in profile["provider_adapters"]}
+        self.assertIn("linux.procfs.cpu", providers)
+        self.assertIn("linux.sysfs.drm", providers)
+        self.assertEqual(providers["linux.procfs.cpu"]["access"], "read-only")
+        self.assertEqual(providers["linux.procfs.cpu"]["authority"], "procfs")
+        self.assertEqual(providers["linux.sysfs.pci-display"]["domain"], "gpu")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            self.assertEqual(VALIDATOR.validate_document(path, "architecture-hardware"), [])
+
     def test_read_only_provider_contract_and_evidence_reference_validate(self):
         profile = MODULE.build_profile(self.root)
         profile["provider_adapters"] = [{
