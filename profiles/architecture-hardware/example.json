@@ -69,5 +69,6 @@
       "evidence_refs": []
     }
   },
-  "evidence": []
+  "evidence": [],
+  "provider_adapters": []
 }
