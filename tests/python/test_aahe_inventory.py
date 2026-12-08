@@ -75,6 +75,31 @@ class AaheInventoryTests(unittest.TestCase):
         profile = MODULE.build_profile(self.root)
         self.assertEqual(len(profile["gpu"]["devices"]), 1)
 
+    def test_non_drm_pci_display_controller_is_detected(self):
+        pci = self.root / "sys/bus/pci/devices/0000:01:00.0"
+        pci.mkdir(parents=True)
+        for name, value in (("vendor", "0x10de"), ("device", "0x2684"),
+                            ("class", "0x030000"), ("revision", "0xa1")):
+            (pci / name).write_text(value, encoding="utf-8")
+        (pci / "driver").symlink_to("/drivers/nouveau")
+        profile = MODULE.build_profile(self.root)
+        self.assertEqual(profile["gpu"]["state"], "detected")
+        device = next(item for item in profile["gpu"]["devices"]
+                      if item["identity"] == "0000:01:00.0")
+        self.assertEqual(device["vendor_id"], "10de")
+        self.assertEqual(device["device_id"], "2684")
+        self.assertEqual(device["driver"], "nouveau")
+        self.assertIn("aahe-gpu-sysfs-pci", device["evidence_refs"])
+        self.assertEqual(profile["gpu"]["capabilities"], [])
+
+    def test_pci_display_class_is_required_for_non_drm_fallback(self):
+        pci = self.root / "sys/bus/pci/devices/0000:02:00.0"
+        pci.mkdir(parents=True)
+        (pci / "class").write_text("0x120000", encoding="utf-8")
+        profile = MODULE.build_profile(self.root)
+        self.assertFalse(any(item["identity"] == "0000:02:00.0"
+                             for item in profile["gpu"]["devices"]))
+
     def test_npu_and_tpu_remain_unknown_without_authoritative_adapter(self):
         profile = MODULE.build_profile(self.root)
         self.assertEqual(profile["npu"]["state"], "unknown")
