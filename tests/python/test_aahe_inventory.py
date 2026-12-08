@@ -62,12 +62,30 @@ class AaheInventoryTests(unittest.TestCase):
         self.assertEqual(profile["npu"]["devices"], [])
         self.assertEqual(profile["tpu"]["devices"], [])
 
-    def test_generated_profile_passes_schema_validation(self):
+    def test_generated_profile_passes_schema_and_evidence_validation(self):
         profile = MODULE.build_profile(self.root)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "profile.json"
             path.write_text(json.dumps(profile), encoding="utf-8")
             self.assertEqual(VALIDATOR.validate_document(path, "architecture-hardware"), [])
+
+    def test_unresolved_evidence_reference_is_rejected(self):
+        profile = MODULE.build_profile(self.root)
+        profile["cpu"]["evidence_refs"] = ["missing-evidence"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            failures = VALIDATOR.validate_document(path, "architecture-hardware")
+        self.assertTrue(any("does not resolve" in failure for failure in failures))
+
+    def test_duplicate_evidence_ids_are_rejected(self):
+        profile = MODULE.build_profile(self.root)
+        profile["evidence"].append(dict(profile["evidence"][0]))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            failures = VALIDATOR.validate_document(path, "architecture-hardware")
+        self.assertTrue(any("duplicate evidence IDs" in failure for failure in failures))
 
     def test_missing_cpu_inventory_stays_unknown(self):
         (self.root / "proc/cpuinfo").unlink()
