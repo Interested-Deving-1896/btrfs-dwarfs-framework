@@ -195,19 +195,27 @@ def read_pci_identity(device_path: Path, name: str) -> dict:
 def gpu_observations(root: Path) -> tuple[dict, list[dict]]:
     drm = root / "sys/class/drm"
     nodes = []
+    seen_devices: set[str] = set()
     if drm.is_dir():
         for item in sorted(drm.iterdir()):
-            if not re.fullmatch(r"card[0-9]+", item.name):
+            if not re.fullmatch(r"(?:card[0-9]+|renderD[0-9]+)", item.name):
                 continue
+            try:
+                device_key = str((item / "device").resolve(strict=True))
+            except OSError:
+                device_key = item.name
+            if device_key in seen_devices:
+                continue
+            seen_devices.add(device_key)
             nodes.append(read_pci_identity(item, item.name))
     evidence = [{
         "id": "aahe-gpu-sysfs-drm",
         "kind": "static-inspection",
-        "method": "enumerate /sys/class/drm card nodes and read exposed identity/driver links",
+        "method": "enumerate /sys/class/drm card and render nodes and read exposed identity/driver links",
         "result": "pass" if nodes else "unknown",
         "observed_at": None,
         "environment": "host-sysfs",
-        "notes": "DRM card presence is classified as GPU detection only; no driver or workload qualification is inferred.",
+        "notes": "Card/render node presence is classified as GPU detection only; duplicate nodes for one device are collapsed and no driver or workload qualification is inferred.",
     }]
     evidence_refs = ["aahe-gpu-sysfs-drm"] if nodes else []
     for node in nodes:
@@ -219,8 +227,8 @@ def gpu_observations(root: Path) -> tuple[dict, list[dict]]:
         "capabilities": [],
         "evidence_refs": evidence_refs,
         "limitations": [
-            "A DRM card node indicates device exposure, not successful driver operation or compute capability.",
-            "Render-only or non-DRM accelerators may not appear in this inventory.",
+            "DRM card or render nodes indicate device exposure, not successful driver operation or compute capability.",
+            "Non-DRM accelerators may not appear in this inventory.",
         ],
     }, evidence)
 
