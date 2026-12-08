@@ -78,6 +78,15 @@ class AaheInventoryTests(unittest.TestCase):
             failures = VALIDATOR.validate_document(path, "architecture-hardware")
         self.assertTrue(any("does not resolve" in failure for failure in failures))
 
+    def test_evidence_timestamp_requires_timezone(self):
+        profile = MODULE.build_profile(self.root)
+        profile["evidence"][0]["observed_at"] = "2026-12-08T10:00:00"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.json"
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            failures = VALIDATOR.validate_document(path, "architecture-hardware")
+        self.assertTrue(any("date-time" in failure for failure in failures))
+
     def test_duplicate_evidence_ids_are_rejected(self):
         profile = MODULE.build_profile(self.root)
         profile["evidence"].append(dict(profile["evidence"][0]))
