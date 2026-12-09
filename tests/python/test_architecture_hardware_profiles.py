@@ -208,7 +208,14 @@ class ArchitectureHardwareProviderResultTests(unittest.TestCase):
 
     def test_provider_result_requires_timezone_aware_timestamp(self):
         result = dict(self.result, collected_at="2026-12-08T12:00:00")
-        self.assertTrue(list(self.validator.iter_errors(result)))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "provider-result.json"
+            path.write_text(json.dumps(result), encoding="utf-8")
+            failures = MODULE.validate_document(
+                path, "architecture-hardware-provider-result"
+            )
+        self.assertTrue(any("timezone offset is required" in item
+                            for item in failures))
 
 
 if __name__ == "__main__":
