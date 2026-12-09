@@ -39,7 +39,7 @@ compiled `bdfs` CLI.
 Install the BDFS development helper and this integration wrapper:
 
 ```bash
-install -m 755 scripts/bdfs-dev.sh /usr/local/bin/bdfs-dev
+install -m 755 scripts/bdfs-dev*.sh /usr/local/bin/
 install -m 755 integrations/ultraswitch/bdfs-ultraswitch.sh /usr/local/bin/bdfs-ultraswitch
 ```
 
