@@ -120,6 +120,45 @@ class ArchitectureHardwareProfileTests(unittest.TestCase):
         self.assertTrue(any("driver version" in item
                             for item in self.validate(profile)))
 
+    def test_cross_build_claim_requires_cross_compiled_evidence(self):
+        profile = json.loads(json.dumps(self.profile))
+        profile["evidence"].append({
+            "id": "cpu-cross",
+            "kind": "cross-compiled",
+            "method": "cross-build target validation",
+            "result": "pass",
+            "observed_at": "2026-12-08T12:00:00Z",
+            "environment": "cross-build-runner",
+            "toolchain": "example-toolchain"
+        })
+        profile["cpu"]["state"] = "cross-build-validated"
+        profile["cpu"]["evidence_refs"] = ["cpu-cross"]
+        self.assertEqual(self.validate(profile), [])
+
+    def test_workload_claim_requires_device_and_runtime_provenance(self):
+        profile = json.loads(json.dumps(self.profile))
+        profile["evidence"].append({
+            "id": "gpu-workload",
+            "kind": "native-hardware",
+            "method": "GPU workload validation",
+            "result": "pass",
+            "observed_at": "2026-12-08T12:00:00Z",
+            "environment": "native-host"
+        })
+        profile["gpu"]["state"] = "workload-validated"
+        profile["gpu"]["evidence_refs"] = ["gpu-workload"]
+        self.assertTrue(any("device_fingerprint and runtime" in item
+                            for item in self.validate(profile)))
+
+    def test_bdfs_qualification_uses_same_evidence_gate(self):
+        profile = json.loads(json.dumps(self.profile))
+        profile["bdfs_qualification"]["kernel"] = {
+            "state": "native-runtime-tested",
+            "evidence_refs": []
+        }
+        self.assertTrue(any("bdfs_qualification/kernel/state" in item
+                            for item in self.validate(profile)))
+
     def test_unknown_is_not_coerced_to_unsupported(self):
         self.assertEqual(self.profile["cpu"]["state"], "unknown")
         self.assertEqual(self.profile["gpu"]["state"], "unknown")
