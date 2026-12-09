@@ -17,6 +17,8 @@ from urllib.request import Request, urlopen
 API_BASE = "https://archive.org"
 USER_AGENT = "BDFS-Internet-Archive-Integration/0.1 (+https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework)"
 DEFAULT_TIMEOUT = 20
+MAX_TIMEOUT = 120
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 SEARCH_FIELDS = ("identifier", "title", "mediatype", "year", "creator")
 FILE_FIELDS = ("name", "size", "format", "md5", "sha1", "source", "mtime")
 
@@ -26,6 +28,8 @@ class ArchiveError(RuntimeError):
 
 
 def _get_json(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict[str, Any]:
+    if not 1 <= timeout <= MAX_TIMEOUT:
+        raise ValueError(f"timeout must be between 1 and {MAX_TIMEOUT} seconds")
     request = Request(
         url,
         headers={"Accept": "application/json", "User-Agent": USER_AGENT},
@@ -33,7 +37,23 @@ def _get_json(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict[str, Any]:
     )
     try:
         with urlopen(request, timeout=timeout) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+            content_length = response.headers.get("Content-Length")
+            if content_length:
+                try:
+                    if int(content_length) > MAX_RESPONSE_BYTES:
+                        raise ArchiveError(
+                            f"Archive.org response exceeds {MAX_RESPONSE_BYTES} byte limit"
+                        )
+                except ValueError:
+                    pass
+            raw_payload = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw_payload) > MAX_RESPONSE_BYTES:
+                raise ArchiveError(
+                    f"Archive.org response exceeds {MAX_RESPONSE_BYTES} byte limit"
+                )
+            payload = json.loads(raw_payload.decode("utf-8"))
+    except ArchiveError:
+        raise
     except (HTTPError, URLError, TimeoutError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ArchiveError(f"Archive.org request failed: {exc}") from exc
     if not isinstance(payload, dict):
@@ -59,8 +79,12 @@ def search_items(
         raise ValueError("rows must be between 1 and 100")
     if page < 1:
         raise ValueError("page must be at least 1")
-    params: list[tuple[str, str]] = [("q", query.strip()), ("output", "json"),
-                                    ("rows", str(rows)), ("page", str(page))]
+    params: list[tuple[str, str]] = [
+        ("q", query.strip()),
+        ("output", "json"),
+        ("rows", str(rows)),
+        ("page", str(page)),
+    ]
     params.extend(("fl[]", field) for field in SEARCH_FIELDS)
     return _get_json(f"{API_BASE}/advancedsearch.php?{urlencode(params)}", timeout=timeout)
 
@@ -82,8 +106,10 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Read-only Archive.org discovery for BDFS (GET-only; no uploads or mutations)."
     )
-    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT,
-                        help=f"HTTP timeout in seconds (default: {DEFAULT_TIMEOUT})")
+    parser.add_argument(
+        "--timeout", type=int, default=DEFAULT_TIMEOUT,
+        help=f"HTTP timeout in seconds (1-{MAX_TIMEOUT}; default: {DEFAULT_TIMEOUT})",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
     metadata = subparsers.add_parser("metadata", help="fetch public item metadata")
     metadata.add_argument("identifier")
@@ -98,8 +124,8 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    if args.timeout < 1:
-        print("error: timeout must be positive", file=sys.stderr)
+    if not 1 <= args.timeout <= MAX_TIMEOUT:
+        print(f"error: timeout must be between 1 and {MAX_TIMEOUT} seconds", file=sys.stderr)
         return 2
     try:
         if args.command == "metadata":
