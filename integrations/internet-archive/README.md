@@ -48,8 +48,9 @@ python3 integrations/internet-archive/bdfs-internet-archive.py files <item-id>
 ```
 
 No credentials or secrets are required for these public read operations.
-Search page size is capped at 100 per request. The adapter emits JSON to
-standard output and errors to standard error.
+Search page size is capped at 100 per request. HTTP timeouts are bounded to
+1–120 seconds (20 seconds by default), and each JSON response is capped at
+8 MiB. The adapter emits JSON to standard output and errors to standard error.
 
 ## BDFS preservation workflow (design boundary)
 
