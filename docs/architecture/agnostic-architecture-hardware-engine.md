@@ -61,6 +61,20 @@ This declaration is metadata, not an executable plugin manifest. It contains no 
 
 The initial Linux inventory provider can be represented with `procfs` and `sysfs` authority and in-process execution. Vendor/runtime providers may later use their own authority classes, but NPU/TPU classification remains unknown until such an adapter supplies authoritative evidence. Provider presence alone does not establish device capability or support.
 
+### Provider result envelope
+
+The provider declaration in a host profile is an admission reference, not a provider response. An admitted implementation may emit a separate result envelope validated by `schemas/bdfs/architecture-hardware-provider-result.schema.json`:
+
+```sh
+python3 scripts/bdfs-validate-manifests.py \
+  --schema-kind architecture-hardware-provider-result \
+  --document provider-result.json
+```
+
+The envelope binds the result to a stable provider ID, domain, interface and interface version; records a timezone-aware collection time and bounded status; and carries observations, evidence references, limitations and diagnostics. Observation states are deliberately limited to `observed`, `detected` and `unknown`. A provider result cannot directly assert build, driver, runtime, workload or verified-support qualification. Those claims remain in the profile and must pass the profile's evidence gates and the owning project's qualification policy.
+
+The schema rejects additional top-level and observation fields, including command/hook payloads, and fixes access to `read-only`. It does not itself execute, install, enable, authenticate or authorize a provider; does not prove that a provider ID was admitted; and does not resolve result evidence references against a particular profile. The orchestrator must perform those admission, authorization, correlation and provenance checks before consuming a result. This envelope is a versioned interchange contract, not a plugin loader or security boundary.
+
 ## Safety model
 
 The initial adapter is read-only and offline-testable. Discovery must not install or load drivers/modules, flash firmware, reset devices, reserve accelerator memory, change kernel parameters, alter host configuration, or activate boot/image state. Vendor utilities are optional providers and must be invoked only through explicit, bounded read-only adapters; never run arbitrary device-provided hooks.
