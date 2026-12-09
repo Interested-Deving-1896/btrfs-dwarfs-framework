@@ -62,18 +62,87 @@ def validate_aahe_evidence(document: dict, document_path: Path) -> list[str]:
                     f"{document_path}:{location}: evidence reference {ref!r} does not resolve"
                 )
 
+    evidence_by_id = {
+        item.get("id"): item for item in evidence
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+    required_kinds = {
+        "cross-build-validated": {"cross-compiled"},
+        "native-runtime-tested": {"native-hardware"},
+        "driver-validated": {"native-hardware"},
+        "workload-validated": {"native-hardware"},
+        "verified-supported": {"native-hardware"},
+    }
+
+    def check_claimed_state(state: object, refs: object, location: str) -> None:
+        """Prevent high-confidence claims without matching successful evidence."""
+        if state not in required_kinds:
+            return
+        if not isinstance(refs, list) or not refs:
+            failures.append(
+                f"{document_path}:{location}: state {state!r} requires evidence references"
+            )
+            return
+        candidates = [
+            evidence_by_id[ref] for ref in refs
+            if ref in evidence_by_id
+        ]
+        required = required_kinds[state]
+        if not any(item.get("kind") in required and item.get("result") == "pass"
+                   for item in candidates):
+            failures.append(
+                f"{document_path}:{location}: state {state!r} requires passing "
+                f"evidence of kind {sorted(required)!r}"
+            )
+            return
+        matching = [
+            item for item in candidates
+            if item.get("kind") in required and item.get("result") == "pass"
+        ]
+        if state == "verified-supported" and not any(
+            item.get("host_fingerprint") for item in matching
+        ):
+            failures.append(
+                f"{document_path}:{location}: verified-supported requires a "
+                "passing native-hardware evidence item with host_fingerprint"
+            )
+        if state == "driver-validated" and not any(
+            item.get("driver") for item in matching
+        ):
+            failures.append(
+                f"{document_path}:{location}: driver-validated requires the "
+                "validated driver version in its passing native-hardware evidence"
+            )
+        if state == "workload-validated" and not any(
+            item.get("device_fingerprint") and item.get("runtime")
+            for item in matching
+        ):
+            failures.append(
+                f"{document_path}:{location}: workload-validated requires "
+                "device_fingerprint and runtime in passing native-hardware evidence"
+            )
+
     for section in ("cpu", "gpu", "npu", "tpu"):
         engine = document.get(section, {})
         if not isinstance(engine, dict):
             continue
         check_refs(engine.get("evidence_refs", []), f"{section}/evidence_refs")
+        check_claimed_state(
+            engine.get("state"), engine.get("evidence_refs", []), f"{section}/state"
+        )
+        for index, capability in enumerate(engine.get("capabilities", [])):
+            if isinstance(capability, dict):
+                check_refs(
+                    capability.get("evidence_refs", []),
+                    f"{section}/capabilities/{index}/evidence_refs",
+                )
+                check_claimed_state(
+                    capability.get("state"), capability.get("evidence_refs", []),
+                    f"{section}/capabilities/{index}/state",
+                )
         for index, device in enumerate(engine.get("devices", [])):
             if isinstance(device, dict):
                 check_refs(device.get("evidence_refs", []), f"{section}/devices/{index}/evidence_refs")
-        for index, capability in enumerate(engine.get("capabilities", [])):
-            if isinstance(capability, dict):
-                check_refs(capability.get("evidence_refs", []), f"{section}/capabilities/{index}/evidence_refs")
-
     provider_ids: set[str] = set()
     for index, provider in enumerate(document.get("provider_adapters", [])):
         if not isinstance(provider, dict):
@@ -97,7 +166,11 @@ def validate_aahe_evidence(document: dict, document_path: Path) -> list[str]:
     if isinstance(qualification, dict):
         for name, item in qualification.items():
             if isinstance(item, dict):
-                check_refs(item.get("evidence_refs", []), f"bdfs_qualification/{name}/evidence_refs")
+                refs = item.get("evidence_refs", [])
+                check_refs(refs, f"bdfs_qualification/{name}/evidence_refs")
+                check_claimed_state(
+                    item.get("state"), refs, f"bdfs_qualification/{name}/state"
+                )
     return failures
 
 
