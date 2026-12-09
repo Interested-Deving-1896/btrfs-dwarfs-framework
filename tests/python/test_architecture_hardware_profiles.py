@@ -166,5 +166,50 @@ class ArchitectureHardwareProfileTests(unittest.TestCase):
         self.assertEqual(self.profile["tpu"]["state"], "unknown")
 
 
+class ArchitectureHardwareProviderResultTests(unittest.TestCase):
+    def setUp(self):
+        schema_path = ROOT / "schemas" / "bdfs" / "architecture-hardware-provider-result.schema.json"
+        self.schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        self.validator = MODULE.Draft202012Validator(
+            self.schema, format_checker=MODULE.FormatChecker()
+        )
+        self.result = {
+            "contract_version": "1.0.0",
+            "provider_id": "linux.sysfs.drm",
+            "domain": "gpu",
+            "interface": "/sys/class/drm",
+            "interface_version": "linux-sysfs-v1",
+            "access": "read-only",
+            "status": "success",
+            "collected_at": "2026-12-08T12:00:00Z",
+            "observations": [{
+                "observation_id": "gpu-render-node-0",
+                "subject": "renderD128",
+                "state": "detected",
+                "scope": "sysfs"
+            }]
+        }
+
+    def test_read_only_observation_envelope_is_valid(self):
+        self.assertEqual(list(self.validator.iter_errors(self.result)), [])
+
+    def test_provider_result_cannot_request_write_access(self):
+        result = dict(self.result, access="read-write")
+        self.assertTrue(list(self.validator.iter_errors(result)))
+
+    def test_provider_result_cannot_claim_qualification(self):
+        result = json.loads(json.dumps(self.result))
+        result["observations"][0]["state"] = "verified-supported"
+        self.assertTrue(list(self.validator.iter_errors(result)))
+
+    def test_provider_result_rejects_unbounded_execution_fields(self):
+        result = dict(self.result, command=["arbitrary", "command"])
+        self.assertTrue(list(self.validator.iter_errors(result)))
+
+    def test_provider_result_requires_timezone_aware_timestamp(self):
+        result = dict(self.result, collected_at="2026-12-08T12:00:00")
+        self.assertTrue(list(self.validator.iter_errors(result)))
+
+
 if __name__ == "__main__":
     unittest.main()
