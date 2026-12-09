@@ -53,11 +53,72 @@ class ArchitectureHardwareProfileTests(unittest.TestCase):
 
     def test_cpu_and_accelerator_evidence_are_separate(self):
         profile = json.loads(json.dumps(self.profile))
+        profile["evidence"].append({
+            "id": "cpu-native",
+            "kind": "native-hardware",
+            "method": "CPU runtime smoke test",
+            "result": "pass",
+            "observed_at": "2026-12-08T12:00:00Z",
+            "environment": "native-host",
+            "host_fingerprint": "host-sha256:example"
+        })
         profile["cpu"]["state"] = "native-runtime-tested"
+        profile["cpu"]["evidence_refs"] = ["cpu-native"]
         self.assertEqual(self.validate(profile), [])
         self.assertEqual(profile["gpu"]["state"], "unknown")
         self.assertEqual(profile["npu"]["state"], "unknown")
         self.assertEqual(profile["tpu"]["state"], "unknown")
+
+    def test_native_runtime_claim_requires_passing_native_evidence(self):
+        profile = json.loads(json.dumps(self.profile))
+        profile["cpu"]["state"] = "native-runtime-tested"
+        self.assertTrue(any("requires evidence references" in item
+                            for item in self.validate(profile)))
+
+    def test_native_runtime_claim_rejects_static_inspection_evidence(self):
+        profile = json.loads(json.dumps(self.profile))
+        profile["evidence"].append({
+            "id": "cpu-static",
+            "kind": "static-inspection",
+            "method": "inspect CPU flags",
+            "result": "pass",
+            "observed_at": "2026-12-08T12:00:00Z",
+            "environment": "host-procfs"
+        })
+        profile["cpu"]["state"] = "native-runtime-tested"
+        profile["cpu"]["evidence_refs"] = ["cpu-static"]
+        self.assertTrue(any("requires passing evidence" in item
+                            for item in self.validate(profile)))
+
+    def test_verified_supported_requires_host_fingerprint(self):
+        profile = json.loads(json.dumps(self.profile))
+        profile["evidence"].append({
+            "id": "cpu-native",
+            "kind": "native-hardware",
+            "method": "native qualification test",
+            "result": "pass",
+            "observed_at": "2026-12-08T12:00:00Z",
+            "environment": "native-host"
+        })
+        profile["cpu"]["state"] = "verified-supported"
+        profile["cpu"]["evidence_refs"] = ["cpu-native"]
+        self.assertTrue(any("host_fingerprint" in item
+                            for item in self.validate(profile)))
+
+    def test_driver_validation_requires_driver_identity(self):
+        profile = json.loads(json.dumps(self.profile))
+        profile["evidence"].append({
+            "id": "gpu-driver",
+            "kind": "native-hardware",
+            "method": "driver validation suite",
+            "result": "pass",
+            "observed_at": "2026-12-08T12:00:00Z",
+            "environment": "native-host"
+        })
+        profile["gpu"]["state"] = "driver-validated"
+        profile["gpu"]["evidence_refs"] = ["gpu-driver"]
+        self.assertTrue(any("driver version" in item
+                            for item in self.validate(profile)))
 
     def test_unknown_is_not_coerced_to_unsupported(self):
         self.assertEqual(self.profile["cpu"]["state"], "unknown")
