@@ -18,26 +18,26 @@ chmod +x "\${BIN}/bdfs-dev"
 export BDFS_DEV_CMD="\${BIN}/bdfs-dev"
 export BDFS_ULTRASWITCH_TEST_LOG="$LOG"
 fail() { echo "FAIL: $*" >&2; exit 1; }
-"$WRAPPER" stage --source "$SOURCE" --name phone-migration > /dev/null
+bash "$WRAPPER" stage --source "$SOURCE" --name phone-migration > /dev/null
 [[ ! -s "$LOG" ]] || fail "dry-run invoked bdfs-dev"
-"$WRAPPER" stage --source "$SOURCE" --name phone-migration --apply > /dev/null
+bash "$WRAPPER" stage --source "$SOURCE" --name phone-migration --apply > /dev/null
 grep -Fxq create "$LOG" || fail "create subcommand missing"
 grep -Fxq -- --name "$LOG" || fail "--name option missing"
 grep -Fxq phone-migration "$LOG" || fail "workspace name missing"
 grep -Fxq -- --source "$LOG" || fail "--source option missing"
 grep -Fxq "$SOURCE" "$LOG" || fail "canonical source path missing"
 : > "$LOG"
-"$WRAPPER" status > /dev/null
+bash "$WRAPPER" status > /dev/null
 grep -Fxq list "$LOG" || fail "status did not call bdfs-dev list"
 : > "$LOG"
-if "$WRAPPER" stage --source "$SOURCE" --name '../unsafe' --apply >/dev/null 2>&1; then
+if bash "$WRAPPER" stage --source "$SOURCE" --name '../unsafe' --apply >/dev/null 2>&1; then
     fail "unsafe workspace name was accepted"
 fi
-if "$WRAPPER" stage --source "\${TMP_ROOT}/missing" --name safe --apply >/dev/null 2>&1; then
+if bash "$WRAPPER" stage --source "\${TMP_ROOT}/missing" --name safe --apply >/dev/null 2>&1; then
     fail "missing source directory was accepted"
 fi
 ln -s "$SOURCE" "\${TMP_ROOT}/source-link"
-if "$WRAPPER" stage --source "\${TMP_ROOT}/source-link" --name safe --apply >/dev/null 2>&1; then
+if bash "$WRAPPER" stage --source "\${TMP_ROOT}/source-link" --name safe --apply >/dev/null 2>&1; then
     fail "symlink source root was accepted"
 fi
 [[ ! -s "$LOG" ]] || fail "invalid input invoked bdfs-dev"
