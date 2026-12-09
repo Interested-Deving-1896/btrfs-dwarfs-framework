@@ -52,6 +52,28 @@ Search page size is capped at 100 per request. HTTP timeouts are bounded to
 1–120 seconds (20 seconds by default), and each JSON response is capped at
 8 MiB. The adapter emits JSON to standard output and errors to standard error.
 
+## Local provenance manifest
+
+For an artifact that has already been exported by the existing BDFS workflow,
+`bdfs-archive-manifest.py` computes a local SHA-256 digest and writes a
+JSON provenance record. It does not create snapshots or export images, and it
+does not contact Archive.org or alter the artifact.
+
+```sh
+python3 integrations/internet-archive/bdfs-archive-manifest.py \
+  /path/to/rootfs.dwarfs \
+  --snapshot-id <bdfs-snapshot-id> \
+  --source-revision <git-commit> \
+  --output /path/to/rootfs.provenance.json
+```
+
+The manifest records the artifact filename, byte size, SHA-256 digest, the
+operator-supplied snapshot identity and optional source revision, and explicit
+false values for remote upload and retrieval verification. Treat it as a
+local provenance record—not a signed attestation, not a proof of snapshot
+consistency, and not evidence of remote backup. Protect the output manifest
+according to the sensitivity of its metadata.
+
 ## BDFS preservation workflow (design boundary)
 
 The intended longer-term workflow is:
@@ -66,10 +88,11 @@ The intended longer-term workflow is:
 5. Only after a separately reviewed write-capable design and explicit
    authorization, submit an upload and verify the resulting remote item.
 
-Steps 1–4 are a workflow design, not implemented automation in this initial
-slice. This integration currently does not create snapshots, export images,
-upload artifacts, create items, modify metadata, delete content, or download
-archive payloads. It does not claim that an Archive.org item is a verified
+Snapshot creation and DwarFS export remain operator-run through the existing
+BDFS commands; this integration does not orchestrate them. Local manifest
+generation for an existing artifact is now implemented. This integration
+still does not create snapshots, export images, upload artifacts, create items,
+modify metadata, delete content, or download archive payloads. It does not claim that an Archive.org item is a verified
 backup until independent checksum and retrieval verification is implemented.
 
 ## Safety, provenance and rights
