@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "kde-neon/user/noble/amd64/metadata-only",
+  "distribution": "kde-neon",
+  "release": "neon-user",
+  "edition": "user",
+  "base_distribution": "ubuntu",
+  "base_release": "noble",
+  "architecture": "amd64",
+  "artifact_kind": "metadata-only",
+  "abi": {"libc": "glibc", "libc_version": "2.39", "abi_tag": "ubuntu-noble-amd64-glibc"},
+  "init_system": "systemd",
+  "package_snapshot": {
+    "source": "https://archive.neon.kde.org/user",
+    "revision": "synthetic-noble-user-fixture",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "source": {
+    "uri": "https://github.com/Interested-Deving-1896/kde-neon-editions",
+    "revision": "0123456789abcdef0123456789abcdef01234567",
+    "tree_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "toolchain": {"compiler": "not-run", "version": "fixture", "strategy": "metadata-only"},
+  "recipe": {
+    "uri": "https://github.com/Interested-Deving-1896/kde-neon-editions",
+    "revision": "synthetic-profile-fixture-v1",
+    "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "support": {
+    "state": "source-available-untested",
+    "evidence_level": "metadata",
+    "evidence": []
+  }
+}

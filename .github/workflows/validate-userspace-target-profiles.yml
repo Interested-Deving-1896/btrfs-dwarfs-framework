@@ -1,0 +1,40 @@
+name: Validate userspace target profiles
+
+on:
+  pull_request:
+    paths:
+      - "schemas/userspace-target-profile-v1.schema.json"
+      - "scripts/validate-userspace-target-profile.py"
+      - "tests/test_userspace_target_profile.py"
+      - "tests/fixtures/userspace-target-profile-v1.json"
+      - "tests/fixtures/kde-neon-user-target-profile-v1.json"
+      - "docs/userspace-target-profile-v1.md"
+      - ".github/workflows/validate-userspace-target-profiles.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "schemas/userspace-target-profile-v1.schema.json"
+      - "scripts/validate-userspace-target-profile.py"
+      - "tests/test_userspace_target_profile.py"
+      - "tests/fixtures/userspace-target-profile-v1.json"
+      - "docs/userspace-target-profile-v1.md"
+      - ".github/workflows/validate-userspace-target-profiles.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install pinned validator dependency
+        run: python -m pip install "jsonschema==4.23.0"
+      - name: Validate schema and synthetic fixture
+        run: python scripts/validate-userspace-target-profile.py tests/fixtures/userspace-target-profile-v1.json
+      - name: Run negative and CLI tests
+        run: python -m unittest discover -s tests -p "test_userspace_target_profile.py" -v
