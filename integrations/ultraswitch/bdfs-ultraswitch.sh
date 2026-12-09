@@ -4,7 +4,7 @@
 set -euo pipefail
 BDFS_DEV_CMD="${BDFS_DEV_CMD:-bdfs-dev}"
 info() { printf '[bdfs-ultraswitch] %s\n' "$*"; }
-die()  { printf '[bdfs-ultraswitch] ERROR: %s\n' "$*" >&2; exit "${2:-1}"; }
+die()  { printf '[bdfs-ultraswitch] ERROR: %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'USAGE'
 Usage:
