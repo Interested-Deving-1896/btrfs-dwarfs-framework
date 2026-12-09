@@ -2,20 +2,20 @@
 # SPDX-License-Identifier: MIT
 # Isolated tests for the UltraSwitch-to-BDFS staging wrapper.
 set -euo pipefail
-SCRIPT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
-WRAPPER="\${SCRIPT_DIR}/../../integrations/ultraswitch/bdfs-ultraswitch.sh"
-TMP_ROOT="$(mktemp -d "\${TMPDIR:-/tmp}/bdfs-ultraswitch-test.XXXXXX")"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WRAPPER="${SCRIPT_DIR}/../../integrations/ultraswitch/bdfs-ultraswitch.sh"
+TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/bdfs-ultraswitch-test.XXXXXX")"
 trap 'rm -rf -- "$TMP_ROOT"' EXIT
-SOURCE="\${TMP_ROOT}/source"
-BIN="\${TMP_ROOT}/bin"
-LOG="\${TMP_ROOT}/helper.log"
+SOURCE="${TMP_ROOT}/source"
+BIN="${TMP_ROOT}/bin"
+LOG="${TMP_ROOT}/helper.log"
 mkdir -p "$SOURCE" "$BIN"
-cat > "\${BIN}/bdfs-dev" <<'SH'
+cat > "${BIN}/bdfs-dev" <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$@" >> "$BDFS_ULTRASWITCH_TEST_LOG"
 SH
-chmod +x "\${BIN}/bdfs-dev"
-export BDFS_DEV_CMD="\${BIN}/bdfs-dev"
+chmod +x "${BIN}/bdfs-dev"
+export BDFS_DEV_CMD="${BIN}/bdfs-dev"
 export BDFS_ULTRASWITCH_TEST_LOG="$LOG"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 bash "$WRAPPER" stage --source "$SOURCE" --name phone-migration > /dev/null
@@ -33,11 +33,11 @@ grep -Fxq list "$LOG" || fail "status did not call bdfs-dev list"
 if bash "$WRAPPER" stage --source "$SOURCE" --name '../unsafe' --apply >/dev/null 2>&1; then
     fail "unsafe workspace name was accepted"
 fi
-if bash "$WRAPPER" stage --source "\${TMP_ROOT}/missing" --name safe --apply >/dev/null 2>&1; then
+if bash "$WRAPPER" stage --source "${TMP_ROOT}/missing" --name safe --apply >/dev/null 2>&1; then
     fail "missing source directory was accepted"
 fi
-ln -s "$SOURCE" "\${TMP_ROOT}/source-link"
-if bash "$WRAPPER" stage --source "\${TMP_ROOT}/source-link" --name safe --apply >/dev/null 2>&1; then
+ln -s "$SOURCE" "${TMP_ROOT}/source-link"
+if bash "$WRAPPER" stage --source "${TMP_ROOT}/source-link" --name safe --apply >/dev/null 2>&1; then
     fail "symlink source root was accepted"
 fi
 [[ ! -s "$LOG" ]] || fail "invalid input invoked bdfs-dev"
