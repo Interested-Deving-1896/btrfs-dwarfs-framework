@@ -197,6 +197,16 @@ def validate_document(document_path: Path, kind: str) -> list[str]:
             failures.append(f"{document_path}:qualification/observed_at: invalid RFC 3339 date-time: {exc}")
     if kind == "architecture-hardware" and not failures:
         failures.extend(validate_aahe_evidence(document, document_path))
+    if kind == "architecture-hardware-provider-result" and not failures:
+        collected_at = document.get("collected_at", "")
+        try:
+            parsed = datetime.fromisoformat(collected_at.replace("Z", "+00:00"))
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                raise ValueError("timezone offset is required")
+        except (AttributeError, TypeError, ValueError) as exc:
+            failures.append(
+                f"{document_path}:collected_at: invalid RFC 3339 date-time: {exc}"
+            )
     return failures
 
 
