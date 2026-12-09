@@ -42,6 +42,17 @@ Mocked, emulated, virtualized, cross-compiled and physical/native evidence must 
 
 Every evidence item should identify its collection/test method, timestamp, source revision where applicable, host/device fingerprint, kernel, firmware, driver, runtime and toolchain versions as applicable, result, and artifact digest/URI when one exists. Stale, missing, contradictory or out-of-scope evidence cannot qualify a changed target.
 
+### Enforced qualification evidence
+
+The manifest validator enforces a minimum evidence floor for high-confidence states on CPU/GPU/NPU/TPU engines, individual capabilities and BDFS qualification domains:
+
+- `cross-build-validated` requires a referenced, passing `cross-compiled` evidence item.
+- `native-runtime-tested`, `driver-validated`, `workload-validated` and `verified-supported` require a referenced, passing `native-hardware` evidence item.
+- `verified-supported` additionally requires a host fingerprint; `driver-validated` requires the tested driver identity/version; `workload-validated` requires both a device fingerprint and runtime identity.
+- Evidence references must resolve to the profile's unique evidence registry. Evidence that is missing, failed, blocked, unknown or of the wrong kind cannot satisfy these claims.
+
+These are minimum structural/provenance gates, not a substitute for a domain-specific qualification policy, trusted attestation, signature verification, freshness rules or independent review. The validator does not infer that evidence is trustworthy merely because a profile contains it. `observed`, `detected`, `build-target-supported`, `unsupported`, `blocked` and `unknown` retain their distinct meanings; detection remains non-qualifying.
+
 ## Provider adapter contract
 
 Profiles declare `provider_adapters` to describe which read-only interfaces supplied observations or qualification evidence. The Linux inventory collector now emits declarations for its procfs CPU source, sysfs CPU topology source, collector-process ABI source, DRM discovery source and PCI display-class fallback. Each declaration has a stable provider ID, one domain, an explicit interface and interface version, an authority class, an execution boundary, `access: read-only`, and references to evidence records. Provider IDs must be unique and all evidence references must resolve.
