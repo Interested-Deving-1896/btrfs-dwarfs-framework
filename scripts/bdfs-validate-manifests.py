@@ -22,6 +22,7 @@ SCHEMAS = {
     "tree": ROOT / "schemas/bdfs/directory-tree-manifest.schema.json",
     "xnulinux": ROOT / "schemas/xnulinux-platform-capability.schema.json",
     "architecture-hardware": ROOT / "schemas/bdfs/architecture-hardware-profile.schema.json",
+    "architecture-hardware-provider-result": ROOT / "schemas/bdfs/architecture-hardware-provider-result.schema.json",
 }
 
 
