@@ -20,3 +20,6 @@ export { getEggsToolsForMyclaw, executeEggsToolForMyclaw, wrapEggsProviderForMyc
 export type { MyclawToolDefinition, MyclawLLMProvider } from './myclaw-bridge.js';
 export { SessionLogSubscriber } from './subscribers/session-log-subscriber.js';
 export { MetricsSubscriber } from './subscribers/metrics-subscriber.js';
+
+export { validatePollPolicy, nextPollDelayMs, nextPollAt, isPollDue } from './agnostic-polling.js';
+export type { PollPolicy, PollState, PollStatus } from './agnostic-polling.js';
