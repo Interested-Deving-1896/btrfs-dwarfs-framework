@@ -57,7 +57,7 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 | [`integrations/bootc/`](integrations/bootc/) | `bdfs-bootc` | Create bdfs workspaces from a live bootc root, pack them back into OCI images via podman, switch/upgrade the booted image, export root as DwarFS. |
 | [`integrations/incus-os/`](integrations/incus-os/) | `bdfs-incusos` | Create bdfs workspaces from a live IncusOS root, export as DwarFS, import DwarFS archives as Incus container/VM images, trigger in-place updates. |
 | [`integrations/devcontainer/`](integrations/devcontainer/) | `bdfs-devcontainer` | Snapshot running dev containers into bdfs workspaces, export/import via DwarFS for offline distribution, wrap `devcontainer up` with pre-snapshots. |
-| [`integrations/internet-archive/`](integrations/internet-archive/) | `bdfs-internet-archive` | Read-only Archive.org item discovery, metadata lookup and file-catalogue inspection for preservation workflows. |
+| [`integrations/internet-archive/`](integrations/internet-archive/) | `bdfs-internet-archive` | Read-only Archive.org item search, metadata and file-catalogue queries; no remote writes or payload downloads. |
 
 ### Upstream submodules
 
