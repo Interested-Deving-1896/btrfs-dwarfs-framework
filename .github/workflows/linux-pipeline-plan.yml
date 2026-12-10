@@ -1,0 +1,37 @@
+name: Linux pipeline plan validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/linux-pipeline.py'
+      - 'pipeline/linux/**'
+      - 'tests/linux-pipeline/**'
+      - '.github/workflows/linux-pipeline-plan.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/linux-pipeline.py'
+      - 'pipeline/linux/**'
+      - 'tests/linux-pipeline/**'
+      - '.github/workflows/linux-pipeline-plan.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-plan:
+    name: Validate manifest and read-only planner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests/linux-pipeline -p 'test_*.py' -v
+      - name: Validate example manifest
+        run: |
+          python3 scripts/linux-pipeline.py pipeline/linux/debian-userspace.example.json
