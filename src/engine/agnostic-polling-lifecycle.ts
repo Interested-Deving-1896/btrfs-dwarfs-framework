@@ -1,7 +1,7 @@
 /** Pure lifecycle/resume planning for the Agnostic Polling Engine.
  * No timers, persistence, network access, leases, or host mutation.
  */
-import { nextPollDelayMs, type PollPolicy } from "./agnostic-polling.js";
+import { nextPollDelayMs, validatePollPolicy, type PollPolicy } from "./agnostic-polling.js";
 
 export type PollLifecycle = "paused" | "in_progress" | "exhausted" | "due" | "waiting";
 
@@ -22,9 +22,13 @@ export interface PollPlan {
 }
 
 export function planPoll(policy: PollPolicy, checkpoint: PollCheckpoint, nowMs: number): PollPlan {
+  validatePollPolicy(policy);
   if (!checkpoint.targetId || !Number.isInteger(checkpoint.consecutiveFailures) ||
       checkpoint.consecutiveFailures < 0 || !Number.isFinite(nowMs)) {
     throw new Error("invalid polling checkpoint or clock");
+  }
+  if (checkpoint.lastAttemptAt !== undefined && !Number.isFinite(checkpoint.lastAttemptAt)) {
+    throw new Error("invalid lastAttemptAt");
   }
   if (checkpoint.paused) return { targetId: checkpoint.targetId, lifecycle: "paused", dueAt: null, cursor: checkpoint.cursor };
   if (checkpoint.leaseExpiresAt !== undefined) {
