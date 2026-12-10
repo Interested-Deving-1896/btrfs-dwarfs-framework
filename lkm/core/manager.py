@@ -17,6 +17,7 @@ from lkm.core.providers.base import KernelProvider
 from lkm.core.providers.lkf_build import LkfBuildProvider
 from lkm.core.providers.local_file import LocalFileProvider
 from lkm.core.system import system_info
+from lkm.core.tri_kernel import TriKernelProfileError, protected_provider_ids
 
 _STATE_FILE = Path.home() / ".config" / "lkm" / "state.json"
 
@@ -123,12 +124,33 @@ class KernelManager:
         yield f"Installing last build: {pkg.name}\n"
         yield from self.install_local(str(pkg))
 
+    def _protected_provider_ids(self) -> frozenset[str]:
+        try:
+            protected = protected_provider_ids()
+            available = {provider.id for provider in self._providers}
+            missing = protected - available
+            if missing:
+                raise TriKernelProfileError(
+                    "Active profile references unavailable LKM providers: "
+                    + ", ".join(sorted(missing))
+                )
+            return protected
+        except TriKernelProfileError as exc:
+            raise RuntimeError(
+                f"Tri-kernel profile is invalid; refusing kernel removal: {exc}"
+            ) from exc
+
     def remove(self, entry: KernelEntry, purge: bool = False) -> Iterator[str]:
         if entry.is_running:
             raise RuntimeError("Cannot remove the currently running kernel.")
         if entry.held:
             raise RuntimeError(
                 f"Kernel {entry.display_name} is locked. Unlock it first."
+            )
+        if entry.provider_id in self._protected_provider_ids():
+            raise RuntimeError(
+                f"Kernel provider '{entry.provider_id}' is protected by the active "
+                "BDFS tri-kernel profile."
             )
         prov = self.provider(entry.provider_id)
         if prov is None:
@@ -175,14 +197,19 @@ class KernelManager:
     # ------------------------------------------------------------------
 
     def remove_old(self, keep: int = 1, purge: bool = False) -> Iterator[str]:
+        protected = self._protected_provider_ids()
         installed = sorted(
-            [e for e in self.list_installed() if not e.is_running and not e.held],
+            [
+                e for e in self.list_installed()
+                if not e.is_running and not e.held
+                and e.provider_id not in protected
+            ],
             key=lambda e: e.version,
             reverse=True,
         )
         to_remove = installed[keep:]
         if not to_remove:
-            yield "No old kernels to remove.\n"
+            yield "No unprotected old kernels to remove.\n"
             return
         for entry in to_remove:
             yield f"Removing {entry.display_name}...\n"
