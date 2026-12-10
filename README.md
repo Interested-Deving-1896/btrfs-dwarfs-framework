@@ -261,6 +261,10 @@ The repository uses GitHub Actions for continuous integration. Below are the wor
 Secrets must be configured in the repository settings for workflows requiring them.
 <!-- AI:end:ci -->
 
+## TUXEDO hardware support
+
+Optional TUXEDO driver and vendor-kernel integration is documented in [TUXEDO hardware support](doc/integrations/tuxedo-hardware-support.md). The GitHub source repositories are read-only mirrors; see that document for upstream contribution destinations and compatibility safeguards.
+
 ## Mirror chain
 
 <!-- AI:start:mirror-chain -->
@@ -318,3 +322,8 @@ for the underlying accessibility reference.
 <!-- AI:start:license -->
 [MIT](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
 <!-- AI:end:license -->
+
+
+## Framework hardware support
+
+Framework Computer hardware source provenance, model-specific compatibility requirements and safe integration boundaries are documented in [Framework hardware support](doc/integrations/framework-hardware-support.md). This is an integration contract, not a claim of tested hardware support.
