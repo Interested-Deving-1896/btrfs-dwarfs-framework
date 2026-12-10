@@ -52,6 +52,8 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run polling policy and lifecycle tests
         run: npx vitest run tests/agnostic-polling.test.ts tests/agnostic-polling-lifecycle.test.ts
+      - name: Type-check BDFS engine sources
+        run: npx tsc --noEmit
 
   validate:
     name: Profile Validation
