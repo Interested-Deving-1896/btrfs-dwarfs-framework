@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/integrations/registry/integration-manifest.schema.json",
+  "title": "BDFS Integration Registry",
+  "description": "Read-only inventory contract linking BDFS integration records to canonical upstream sources and immutable Git submodule pins.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_id", "generated_at", "authority", "entries"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "registry_id": { "const": "bdfs-integrations" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "branch", "mode"],
+      "properties": {
+        "repository": { "const": "Interested-Deving-1896/btrfs-dwarfs-framework" },
+        "branch": { "type": "string", "minLength": 1 },
+        "mode": { "const": "read-only-inventory" }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/integration" },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "ownership", "source", "checkout", "license", "provenance", "lifecycle"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "kind": { "enum": ["upstream-source", "bdfs-adapter", "interface", "build-tool", "artifact-feeder"] },
+        "ownership": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["registry", "adapter"],
+          "properties": {
+            "registry": { "const": "bdfs" },
+            "adapter": { "enum": ["bdfs", "upstream", "shared", "not-applicable"] }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["canonical_url", "host", "revision"],
+          "properties": {
+            "canonical_url": { "type": "string", "format": "uri", "pattern": "^https://(github\\.com|gitlab\\.com)/" },
+            "host": { "enum": ["github.com", "gitlab.com"] },
+            "working_fork_url": { "type": "string", "format": "uri" },
+            "mirror_urls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+            "default_branch": { "type": "string", "minLength": 1 },
+            "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+          }
+        },
+        "checkout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "gitlink_sha"],
+          "properties": {
+            "path": { "type": "string", "pattern": "^integrations/[a-zA-Z0-9._/-]+$" },
+            "gitlink_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+          }
+        },
+        "adapter_path": { "type": ["string", "null"], "pattern": "^integrations/[a-zA-Z0-9._/-]+$" },
+        "license": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "spdx"],
+          "properties": {
+            "status": { "enum": ["verified", "unverified", "not-applicable"] },
+            "spdx": { "type": ["string", "null"] },
+            "evidence_url": { "type": ["string", "null"], "format": "uri" }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "evidence"],
+          "properties": {
+            "status": { "enum": ["verified", "unverified", "incomplete"] },
+            "evidence": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "platforms": { "type": "array", "items": { "type": "string" } },
+            "architectures": { "type": "array", "items": { "type": "string" } },
+            "artifact_types": { "type": "array", "items": { "type": "string" } },
+            "status": { "enum": ["verified", "candidate", "unsupported", "unknown"] }
+          }
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": { "enum": ["passed", "failed", "pending", "not-run"] },
+            "report": { "type": ["string", "null"] },
+            "validated_revision": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" }
+          }
+        },
+        "lifecycle": { "enum": ["active", "candidate", "deprecated", "quarantined", "inventory-only"] }
+      }
+    }
+  }
+}
