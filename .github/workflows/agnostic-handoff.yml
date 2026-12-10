@@ -1,0 +1,26 @@
+name: Agnostic HandOff Quarantine Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/agnostic_handoff_stage.py'
+      - 'tests/python/test_agnostic_handoff_stage.py'
+      - '.github/workflows/agnostic-handoff.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/agnostic_handoff_stage.py'
+      - 'tests/python/test_agnostic_handoff_stage.py'
+      - '.github/workflows/agnostic-handoff.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  quarantine-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run unprivileged quarantine staging tests
+        run: python3 -m unittest discover -s tests/python -p 'test_agnostic_handoff_stage.py' -v
