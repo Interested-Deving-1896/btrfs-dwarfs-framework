@@ -1,45 +1,23 @@
 # BDFS Agnostic HandOff Engine
 
-## Purpose
+## Purpose and dependency
 
-AHE transfers artifacts and execution context between independently implemented engines and providers through a versioned, provider-neutral contract. It is a transport/orchestration boundary, not a build system, package manager, deployment engine, or authorization bypass.
+BDFS is the trusted artifact consumer and quarantine-staging boundary. UAAPI owns the canonical v1 envelope at `schemas/agnostic-handoff/v1/handoff.schema.json`. Pin the reviewed UAAPI schema revision/digest until it is released; do not assume it exists on UAAPI `main` before merge.
 
-## Shared contract and dependency
+## Implemented safe slice
 
-The canonical v1 contract is maintained by UAAPI at `schemas/agnostic-handoff/v1/handoff.schema.json`. Its initial implementation is currently proposed in [UAAPI PR #51](https://github.com/Interested-Deving-1896/unified-agnostic-api/pull/51), head commit `7370b5a9a28874669b9c09337137fc79cb1ec83a`. It is **not yet present on UAAPI `main`**. Until that dependency is merged or a versioned release is published, consumers must pin and validate against that exact reviewed revision rather than assume the path exists on `main`.
+`python3 scripts/agnostic_handoff_stage.py --envelope handoff.json --artifact payload.bin` performs offline envelope identity/version, approval-evidence, source-file, size, and SHA-256 checks without writing anything.
 
-Producers and consumers must validate the envelope before accepting a handoff. The contract carries sender/recipient identity, artifact name/media type/size/SHA-256/opaque locator, immutable provenance, authorization decision/reference, compatibility requirements, lifecycle state, and timestamps. A schema-valid `authorization` object is evidence to be checked against the receiving system's trusted policy; it is not, by itself, proof that a caller is authenticated or authorized.
+To stage a verified copy into an existing isolated directory, explicitly add `--stage --quarantine /path/to/existing/quarantine`. Staging refuses symlink sources/directories, non-plain filenames, mismatched bytes, and replay/overwrite destinations. It creates a temporary file in the quarantine directory, fsyncs it, rechecks digest and size, then links it into the final name without overwriting. It never activates or consumes the artifact.
 
-## Lifecycle
+The embedded approval reference is evidence only; it does not authenticate the sender or replace the receiving system's trusted authorization check. Use this utility only with a disposable, operator-controlled quarantine directory until the trusted policy integration is implemented.
 
-`pending → validated → staged → accepted`
+## Lifecycle and safety
 
-Terminal alternatives are `rejected`, `expired`, and `failed`. Every transition is recorded with a stable handoff ID and an auditable result. Retries must be idempotent by handoff ID plus artifact digest. A consumer verifies the digest after retrieval and before use. A mismatch, missing provenance, expired request, unsupported schema, ambiguous destination, or denied authorization fails closed. Because `expires_at` is nullable in v1, BDFS policy must define whether expiry is mandatory for a given trust boundary and reject missing expiry where that policy requires it.
+The intended lifecycle is `pending → validated → staged → accepted`, with rejected/expired/failed terminal outcomes. The current implementation validates and optionally stages; it does not persist lifecycle state, resolve remote locators, manage capacity quotas, or expose accepted artifacts to a blended namespace.
 
-## Security invariants
+Staging is not activation. No install, package-manager operation, mount activation, service start, initramfs update, boot configuration, kernel/module load, or filesystem mutation outside the explicitly supplied quarantine directory is performed.
 
-- Never serialize tokens, passwords, private keys, cookies, signing material, or other secret values into an envelope, manifest, log, or artifact.
-- Use opaque, access-controlled locators; resolve credentials only through the receiving provider's approved credential mechanism.
-- Verify SHA-256, declared size, provenance, schema version, expiry policy, and destination compatibility before acceptance.
-- Enforce least privilege, explicit destination allowlists, bounded size/time, replay protection, and audit records.
-- Authenticate the sender and independently authorize the requested receiving-side operation; do not trust an envelope's self-declared authorization decision without policy verification.
-- No implicit install, execute, deploy, publish, merge, sign, load, boot, or destructive action. Handoff approval is not authorization to perform those downstream actions.
-- Preserve original provenance and never silently rewrite source identity or qualification status.
+## Remaining work
 
-## Direction and compatibility
-
-The envelope supports push, pull, and bidirectional negotiation, but each adapter advertises only implemented modes. Architecture, OS family, consumer version, and capabilities are explicit requirements; unknown or conflicting requirements are rejected rather than guessed.
-
-## Required tests
-
-Schema positive/negative fixtures; missing and malformed digest; size mismatch; unsupported version; expired/replayed ID; denied/missing authorization; unknown destination; unavailable locator; incompatible architecture/capability; retry idempotency; secret-redaction scan; and terminal-state immutability. Tests must also prove that a syntactically valid but untrusted authorization reference cannot bypass the receiver's own policy check.
-
-## Non-goals for v1
-
-No arbitrary remote command execution, shell interpolation, automatic installation, package-manager invocation, cross-trust-domain secret transfer, or automatic privilege escalation.
-
-## BDFS integration
-
-BDFS is a trusted consumer/staging and validation boundary for artifacts entering blended namespaces, RootFS/userspace environments, and BDFS-managed subsystems. It resolves opaque locators through approved adapters, stages into a quarantine area, validates digest/size/provenance/schema/compatibility, and only then exposes an accepted artifact to the intended consumer namespace.
-
-BDFS must not duplicate source-provider build orchestration. Keep staging separate from activation: acceptance never implies installation, mount activation, package installation, service start, initramfs update, boot configuration, or filesystem mutation outside the explicitly authorized staging target. Record the source and destination namespace and retain rollback/cleanup metadata. Fail closed on path traversal, symlink escape, ambiguous namespace mapping, insufficient capacity, or unsupported architecture.
+Add trusted identity and #1011 policy verification, bounded capacity/time controls, durable replay and cleanup records, namespace mapping, artifact retention/rollback, and integration with the BDFS blended namespace consumer. Privileged loop-device/mount integration tests remain excluded from this unprivileged test tier.
