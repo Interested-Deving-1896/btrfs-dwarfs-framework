@@ -27,6 +27,4 @@ commands, writes a journal, deletes data, or modifies a snapshot.
 Run `python3 -m unittest discover -s tests/arre -p 'test_*.py' -v`.
 
 This fixture adapter does not claim end-to-end BDFS storage integration. A
-production backend still needs a versioned UAAPI lifecycle interface, durable
-journal design, atomicity/integrity guarantees, restore orchestration and
-filesystem-specific integration tests.
+production backend still needs acceptance of the draft [UAAPI ARRE v1 consumer contract](https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/feat/agnostic-recall-remembrance-engine/docs/arre-v1-consumer-contract.md), a durable journal outside the snapshot rollback domain, atomicity/integrity guarantees, restore orchestration and filesystem-specific integration tests. The contract proposal defines tombstone propagation semantics; this adapter does not yet implement them.
