@@ -4,6 +4,10 @@
 
 BDFS is the trusted artifact consumer and quarantine-staging boundary. UAAPI owns the canonical v1 envelope at `schemas/agnostic-handoff/v1/handoff.schema.json`. Pin the reviewed UAAPI schema revision/digest until it is released; do not assume it exists on UAAPI `main` before merge.
 
+## Canonical schema pin
+
+UAAPI schema revision: `f65b1fa817ed1caf7f11d2d39d697bc16f626b8d`; schema blob SHA-1: `169b61162e462c17b7e38dd52462bb395c0d775b`. This is a proposed revision on UAAPI's open draft PR, not a released or merged dependency. Do not consume an unpinned `main` copy.
+
 ## Implemented safe slice
 
 `python3 scripts/agnostic_handoff_stage.py --envelope handoff.json --artifact payload.bin` performs offline envelope identity/version, approval-evidence, source-file, size, and SHA-256 checks without writing anything.
