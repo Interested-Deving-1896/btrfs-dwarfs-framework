@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/agnostic-sovereign-esim-target.schema.json",
+  "title": "BDFS Agnostic Sovereign eSIM target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "target", "required_capabilities", "policy", "adapters"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "target": {"type": "string", "minLength": 1},
+    "required_capabilities": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["euicc.discovery", "profile.download", "profile.install", "profile.enable", "profile.disable", "profile.delete", "profile.status", "profile.notifications", "rsp.consumer", "rsp.iot", "rsp.m2m", "connectivity.provider_catalogue", "connectivity.plan_metadata", "connectivity.activation_code", "connectivity.subscription", "modem.inventory", "modem.configuration", "modem.radio_control", "hardware.attestation"]}},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_admission", "operator_authorization", "device_authorization", "profile_mutation", "purchase_or_activation", "radio_or_network_attachment", "secret_reference_provider_configured"],
+      "properties": {
+        "source_admission": {"type": "boolean"},
+        "operator_authorization": {"type": "boolean"},
+        "device_authorization": {"type": "boolean"},
+        "profile_mutation": {"type": "boolean"},
+        "purchase_or_activation": {"type": "boolean"},
+        "radio_or_network_attachment": {"type": "boolean"},
+        "secret_reference_provider_configured": {"type": "boolean"}
+      }
+    },
+    "adapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "provider", "source", "revision", "specification_family", "capabilities", "targets", "qualification", "evidence", "secret_refs"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+          "provider": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "format": "uri", "pattern": "^https://"},
+          "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "specification_family": {"type": "string", "enum": ["gsma-sgp02", "gsma-sgp22", "gsma-sgp32", "vendor-specific", "not-applicable"]},
+          "capabilities": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "targets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+          "qualification": {"type": "string", "enum": ["declared", "source-pinned", "built", "installed", "device-detected", "protocol-validated", "interoperability-tested", "security-reviewed", "operator-authorized", "qualified"]},
+          "evidence": {"type": "array", "items": {"type": "string", "format": "uri", "pattern": "^https://"}},
+          "secret_refs": {"type": "array", "items": {"type": "string", "pattern": "^[a-zA-Z0-9._:/-]+$"}}
+        }
+      }
+    }
+  }
+}
