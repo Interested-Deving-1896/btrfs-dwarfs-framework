@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "package": {
+    "name": "example-tool",
+    "version": "1.0.0",
+    "ecosystem": "debian",
+    "license_spdx": "MIT",
+    "description": "Synthetic fixture demonstrating the BDFS recipe contract."
+  },
+  "source": {
+    "url": "https://github.com/example/example-tool",
+    "ref": "v1.0.0",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "submodules": []
+  },
+  "build": {
+    "system": "cmake",
+    "steps": [["cmake", "-S", ".", "-B", "build"], ["cmake", "--build", "build"]],
+    "dependencies": ["cmake", "ninja", "gcc"],
+    "environment": {"SOURCE_DATE_EPOCH": "0"}
+  },
+  "targets": [{"os": "linux", "distribution": "debian", "release": "trixie", "architecture": "x86_64", "abi": "gnu"}],
+  "outputs": [{"path": "out/example-tool_1.0.0_amd64.deb", "format": "deb", "architecture": "x86_64", "media_type": "application/vnd.debian.binary-package"}],
+  "sandbox": {
+    "network_access": false,
+    "read_only_source": true,
+    "max_runtime_seconds": 1800,
+    "max_memory_mb": 4096,
+    "max_processes": 128
+  }
+}

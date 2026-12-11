@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/contracts/environment-dependency.schema.json",
+  "title": "BDFS Environment Dependency",
+  "description": "Immutable package reference for a BDFS environment. Resolution must not follow floating branches or tags.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "environment", "dependencies"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "target_os": { "type": "string" },
+        "target_distribution": { "type": "string" },
+        "target_release": { "type": "string" },
+        "architecture": { "type": "string", "minLength": 1 },
+        "abi": { "type": "string", "minLength": 1 }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version", "manifest_sha256", "architecture"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "minLength": 1 },
+          "manifest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "architecture": { "type": "string", "minLength": 1 },
+          "abi": { "type": "string" },
+          "runtime_dependencies": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "install_mode": { "type": "string", "enum": ["package_manager", "image_layer", "read_only_mount", "manual"] },
+          "required": { "type": "boolean", "default": true }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+name: Validate BDFS Package Contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "contracts/**"
+      - "scripts/validate-package-contract.py"
+      - "doc/package-environment-contract.md"
+      - ".github/workflows/validate-package-contract.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "contracts/**"
+      - "scripts/validate-package-contract.py"
+      - "doc/package-environment-contract.md"
+      - ".github/workflows/validate-package-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: JSON Schema and policy fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # actions/checkout@v4
+
+      - name: Validate schemas and fixtures
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bdfs-contract-venv"
+          "$RUNNER_TEMP/bdfs-contract-venv/bin/python" -m pip install --disable-pip-version-check "jsonschema==4.23.0"
+          "$RUNNER_TEMP/bdfs-contract-venv/bin/python" scripts/validate-package-contract.py
