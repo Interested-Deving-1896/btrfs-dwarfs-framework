@@ -18,6 +18,11 @@ describe("APE lifecycle planner", () => {
     expect(planPoll(policy, { targetId: "t1", consecutiveFailures: 0, paused: true }, now).lifecycle).toBe("paused");
     expect(planPoll(policy, { targetId: "t1", consecutiveFailures: 8, paused: false }, now).lifecycle).toBe("exhausted");
   });
+  it("rejects malformed checkpoint values, including while paused", () => {
+    expect(() => planPoll(policy, { targetId: "t1", consecutiveFailures: -1, paused: false }, now)).toThrow();
+    expect(() => planPoll(policy, { targetId: "t1", consecutiveFailures: 0, paused: true, leaseExpiresAt: Number.NaN }, now)).toThrow();
+    expect(() => planPoll(policy, { targetId: "t1", consecutiveFailures: 0, paused: false, cursor: 42 as unknown as string }, now)).toThrow();
+  });
   it("retains opaque cursors and waits for the deadline", () => {
     const result = planPoll(policy, { targetId: "t1", consecutiveFailures: 0, paused: false, lastAttemptAt: now, cursor: "opaque" }, now + 1);
     expect(result.lifecycle).toBe("waiting");
