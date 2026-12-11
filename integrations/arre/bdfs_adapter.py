@@ -63,9 +63,26 @@ def restored_view(
             raise RecallAdapterError("snapshot record has invalid scope")
         if scope != authorized_scope:
             continue
+        if "schema_version" in record:
+            owner = record.get("owner")
+            dimensions = record.get("scope_dimensions")
+            retention = record.get("retention")
+            if record.get("schema_version") != "arre.record.v1" or isinstance(record.get("revision"), bool) or not isinstance(record.get("revision"), int) or record["revision"] < 1:
+                raise RecallAdapterError("unsupported or invalid versioned record identity")
+            if not isinstance(owner, Mapping) or not isinstance(owner.get("principal"), str) or not owner["principal"].strip():
+                raise RecallAdapterError("versioned record owner is invalid")
+            if not isinstance(dimensions, Mapping) or not dimensions or not all(isinstance(v, str) and v.strip() for v in dimensions.values()):
+                raise RecallAdapterError("versioned record scope dimensions are invalid")
+            if not isinstance(retention, Mapping) or retention.get("policy") not in {"explicit", "ephemeral"} or not isinstance(retention.get("consent_recorded_at"), str):
+                raise RecallAdapterError("versioned record retention metadata is invalid")
+            if record.get("lifecycle") not in {"active", "expired", "forgotten"}:
+                raise RecallAdapterError("versioned record lifecycle is invalid")
+            if record["lifecycle"] != "active":
+                continue
         if record_id in forgotten:
             continue
         if record_id in visible and visible[record_id] != record:
             raise RecallAdapterError("conflicting duplicate record ID")
         visible[record_id] = record
     return [visible[key] for key in sorted(visible)]
+
