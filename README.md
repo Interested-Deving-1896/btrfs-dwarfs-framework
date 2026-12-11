@@ -293,7 +293,7 @@ _Original project — no upstream influences recorded._
 ## Resources
 
 <!-- AI:start:resources -->
-_No additional resource files found._
+[Optional SOGI educational-resource catalogue consumer contract](docs/integrations/sogi123-resource-catalog.md) — proposed metadata-only, offline-capable and opt-in consumer; not a system policy engine.
 <!-- AI:end:resources -->
 
 ## Accessibility
