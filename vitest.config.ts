@@ -4,6 +4,6 @@ export default defineConfig({
   test: {
     globals: true,
     testTimeout: 15000,
-    include: ['test/**/*.test.ts'],
+    include: ['test/**/*.test.ts', 'tests/**/*.test.ts'],
   },
 });

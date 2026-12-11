@@ -40,6 +40,21 @@ jobs:
       - name: Test boot-image signature policy
         run: bash tests/shell/test_bdfs_image_update.sh
 
+  polling-engine-tests:
+    name: Agnostic Polling Engine Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install project dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run polling policy and lifecycle tests
+        run: npx vitest run tests/agnostic-polling.test.ts tests/agnostic-polling-lifecycle.test.ts
+      - name: Type-check BDFS engine sources
+        run: npx tsc --noEmit
+
   validate:
     name: Profile Validation
     runs-on: ubuntu-latest
