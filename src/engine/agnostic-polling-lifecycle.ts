@@ -23,16 +23,22 @@ export interface PollPlan {
 
 export function planPoll(policy: PollPolicy, checkpoint: PollCheckpoint, nowMs: number): PollPlan {
   validatePollPolicy(policy);
-  if (!checkpoint.targetId || !Number.isInteger(checkpoint.consecutiveFailures) ||
-      checkpoint.consecutiveFailures < 0 || !Number.isFinite(nowMs)) {
+  if (typeof checkpoint.targetId !== "string" || !checkpoint.targetId.trim() ||
+      !Number.isInteger(checkpoint.consecutiveFailures) || checkpoint.consecutiveFailures < 0 ||
+      typeof checkpoint.paused !== "boolean" || !Number.isFinite(nowMs)) {
     throw new Error("invalid polling checkpoint or clock");
+  }
+  if (checkpoint.cursor !== undefined && typeof checkpoint.cursor !== "string") {
+    throw new Error("cursor must be an opaque string");
   }
   if (checkpoint.lastAttemptAt !== undefined && !Number.isFinite(checkpoint.lastAttemptAt)) {
     throw new Error("invalid lastAttemptAt");
   }
+  if (checkpoint.leaseExpiresAt !== undefined && !Number.isFinite(checkpoint.leaseExpiresAt)) {
+    throw new Error("invalid lease expiry");
+  }
   if (checkpoint.paused) return { targetId: checkpoint.targetId, lifecycle: "paused", dueAt: null, cursor: checkpoint.cursor };
   if (checkpoint.leaseExpiresAt !== undefined) {
-    if (!Number.isFinite(checkpoint.leaseExpiresAt)) throw new Error("invalid lease expiry");
     if (checkpoint.leaseExpiresAt > nowMs) {
       return { targetId: checkpoint.targetId, lifecycle: "in_progress", dueAt: checkpoint.leaseExpiresAt, cursor: checkpoint.cursor };
     }
