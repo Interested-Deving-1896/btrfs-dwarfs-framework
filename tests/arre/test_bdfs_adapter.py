@@ -31,6 +31,28 @@ class RestoreViewTests(unittest.TestCase):
         with self.assertRaisesRegex(RecallAdapterError, "conflicting"):
             restored_view([RECORD, conflict], [], authorized_scope=SCOPE)
 
+    def test_versioned_record_requires_typed_metadata(self):
+        versioned = dict(RECORD, schema_version="arre.record.v1", revision=1,
+            owner={"principal": "user:fixture"}, scope_dimensions={"project": "demo"},
+            retention={"policy": "explicit", "consent_recorded_at": STAMP},
+            lifecycle="active", references=[], quality={"completeness": "complete"})
+        self.assertEqual(restored_view([versioned], [], authorized_scope=SCOPE), [versioned])
+
+    def test_versioned_expired_record_is_not_exposed(self):
+        expired = dict(RECORD, schema_version="arre.record.v1", revision=1,
+            owner={"principal": "user:fixture"}, scope_dimensions={"project": "demo"},
+            retention={"policy": "explicit", "consent_recorded_at": STAMP},
+            lifecycle="expired", references=[], quality={})
+        self.assertEqual(restored_view([expired], [], authorized_scope=SCOPE), [])
+
+    def test_versioned_record_missing_owner_fails_closed(self):
+        invalid = dict(RECORD, schema_version="arre.record.v1", revision=1,
+            scope_dimensions={"project": "demo"},
+            retention={"policy": "explicit", "consent_recorded_at": STAMP},
+            lifecycle="active", references=[], quality={})
+        with self.assertRaisesRegex(RecallAdapterError, "owner"):
+            restored_view([invalid], [], authorized_scope=SCOPE)
+
     def test_inputs_are_not_mutated(self):
         rows = [dict(RECORD)]
         restored_view(rows, [], authorized_scope=SCOPE)
@@ -39,3 +61,4 @@ class RestoreViewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
