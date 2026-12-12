@@ -40,7 +40,7 @@ def _validate_tombstone(tombstone: Mapping[str, Any]) -> dict[str, str]:
     return {"id": record_id, "scope": scope, "at": stamp}
 
 
-def load_tombstone_journal(journal_path: str | Path, *, snapshot_root: str | Path) -> list[dict[str, str]]:
+def _load_tombstone_journal_unlocked(journal_path: str | Path, *, snapshot_root: str | Path) -> list[dict[str, str]]:
     """Load a durable JSONL tombstone journal kept outside the snapshot domain."""
     import json
 
@@ -68,6 +68,25 @@ def load_tombstone_journal(journal_path: str | Path, *, snapshot_root: str | Pat
     return [result[key] for key in sorted(result)]
 
 
+def load_tombstone_journal(journal_path: str | Path, *, snapshot_root: str | Path) -> list[dict[str, str]]:
+    """Read a consistent journal snapshot under a shared POSIX sidecar lock."""
+    import fcntl
+
+    journal = Path(journal_path).resolve()
+    rollback_root = Path(snapshot_root).resolve()
+    if journal == rollback_root or rollback_root in journal.parents:
+        raise RecallAdapterError("tombstone journal must be outside the snapshot rollback domain")
+    if not journal.exists():
+        return []
+    lock_path = journal.with_name(journal.name + ".lock")
+    try:
+        with lock_path.open("a", encoding="utf-8") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_SH)
+            return _load_tombstone_journal_unlocked(journal, snapshot_root=rollback_root)
+    except OSError as exc:
+        raise RecallAdapterError("cannot read authoritative tombstone journal") from exc
+
+
 def append_tombstone_journal(
     journal_path: str | Path,
     tombstone: Mapping[str, Any],
@@ -89,7 +108,7 @@ def append_tombstone_journal(
     try:
         with lock_path.open("a", encoding="utf-8") as lock:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-            existing = load_tombstone_journal(journal, snapshot_root=rollback_root)
+            existing = _load_tombstone_journal_unlocked(journal, snapshot_root=rollback_root)
             by_id = {item["id"]: item for item in existing}
             previous = by_id.get(value["id"])
             if previous is not None:
@@ -99,7 +118,12 @@ def append_tombstone_journal(
             descriptor = os.open(journal, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
             try:
                 payload = (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
-                os.write(descriptor, payload)
+                remaining = memoryview(payload)
+                while remaining:
+                    written = os.write(descriptor, remaining)
+                    if written <= 0:
+                        raise OSError("short write while appending tombstone")
+                    remaining = remaining[written:]
                 os.fsync(descriptor)
             finally:
                 os.close(descriptor)
