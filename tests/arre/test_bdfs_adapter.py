@@ -1,5 +1,7 @@
+import tempfile
 import unittest
-from integrations.arre.bdfs_adapter import RecallAdapterError, restored_view
+from pathlib import Path
+from integrations.arre.bdfs_adapter import (RecallAdapterError, restored_view, append_tombstone_journal, load_tombstone_journal)
 
 SCOPE = "project:demo/workspace:alpha"
 RECORD = {"id": "r1", "scope": SCOPE, "kind": "decision", "content": "keep", "provenance": {"source": "fixture"}}
@@ -58,6 +60,54 @@ class RestoreViewTests(unittest.TestCase):
         restored_view(rows, [], authorized_scope=SCOPE)
         self.assertEqual(rows, [RECORD])
 
+
+    def test_durable_journal_roundtrip_and_idempotence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "snapshot"
+            root.mkdir()
+            journal = Path(temp) / "authoritative" / "arre-tombstones.jsonl"
+            tombstone = {"id": "r1", "scope": SCOPE, "at": STAMP}
+            self.assertEqual(append_tombstone_journal(journal, tombstone, snapshot_root=root), tombstone)
+            self.assertEqual(append_tombstone_journal(journal, tombstone, snapshot_root=root), tombstone)
+            self.assertEqual(load_tombstone_journal(journal, snapshot_root=root), [tombstone])
+            self.assertEqual(len(journal.read_text(encoding="utf-8").splitlines()), 1)
+
+    def test_journal_is_rejected_inside_snapshot_rollback_domain(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "snapshot"
+            root.mkdir()
+            journal = root / "metadata" / "tombstones.jsonl"
+            tombstone = {"id": "r1", "scope": SCOPE, "at": STAMP}
+            with self.assertRaisesRegex(RecallAdapterError, "outside the snapshot"):
+                append_tombstone_journal(journal, tombstone, snapshot_root=root)
+
+    def test_corrupt_authoritative_journal_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "snapshot"
+            root.mkdir()
+            journal = Path(temp) / "authoritative" / "tombstones.jsonl"
+            journal.parent.mkdir()
+            journal.write_text("{broken\\n", encoding="utf-8")
+            with self.assertRaisesRegex(RecallAdapterError, "corrupt authoritative"):
+                load_tombstone_journal(journal, snapshot_root=root)
+
+    def test_journal_rejects_cross_scope_duplicate_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "snapshot"
+            root.mkdir()
+            journal = Path(temp) / "authoritative" / "tombstones.jsonl"
+            append_tombstone_journal(journal, {"id": "r1", "scope": SCOPE, "at": STAMP}, snapshot_root=root)
+            with self.assertRaisesRegex(RecallAdapterError, "conflicting tombstone scope"):
+                append_tombstone_journal(journal, {"id": "r1", "scope": "project:other", "at": STAMP}, snapshot_root=root)
+
+    def test_restore_can_consume_durable_journal(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "snapshot"
+            root.mkdir()
+            journal = Path(temp) / "authoritative" / "tombstones.jsonl"
+            append_tombstone_journal(journal, {"id": "r1", "scope": SCOPE, "at": STAMP}, snapshot_root=root)
+            tombstones = load_tombstone_journal(journal, snapshot_root=root)
+            self.assertEqual(restored_view([RECORD], tombstones, authorized_scope=SCOPE), [])
 
 if __name__ == "__main__":
     unittest.main()
