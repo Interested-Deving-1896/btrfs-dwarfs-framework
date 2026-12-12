@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from integrations.arre.bdfs_adapter import (RecallAdapterError, restored_view, append_tombstone_journal, load_tombstone_journal)
 
@@ -99,6 +100,29 @@ class RestoreViewTests(unittest.TestCase):
             append_tombstone_journal(journal, {"id": "r1", "scope": SCOPE, "at": STAMP}, snapshot_root=root)
             with self.assertRaisesRegex(RecallAdapterError, "conflicting tombstone scope"):
                 append_tombstone_journal(journal, {"id": "r1", "scope": "project:other", "at": STAMP}, snapshot_root=root)
+
+    def test_concurrent_journal_appends_remain_complete_and_unique(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "snapshot"
+            root.mkdir()
+            journal = Path(temp) / "authoritative" / "tombstones.jsonl"
+            tombstones = [
+                {"id": f"r{index}", "scope": SCOPE, "at": STAMP}
+                for index in range(24)
+            ]
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                results = list(executor.map(
+                    lambda item: append_tombstone_journal(
+                        journal, item, snapshot_root=root
+                    ),
+                    tombstones,
+                ))
+            self.assertEqual(len(results), len(tombstones))
+            loaded = load_tombstone_journal(journal, snapshot_root=root)
+            self.assertEqual({item["id"] for item in loaded},
+                             {item["id"] for item in tombstones})
+            self.assertEqual(len(journal.read_text(encoding="utf-8").splitlines()),
+                             len(tombstones))
 
     def test_restore_can_consume_durable_journal(self):
         with tempfile.TemporaryDirectory() as temp:
