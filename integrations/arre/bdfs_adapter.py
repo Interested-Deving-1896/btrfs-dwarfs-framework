@@ -27,6 +27,91 @@ def _timestamp(value: Any) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
+def _validate_tombstone(tombstone: Mapping[str, Any]) -> dict[str, str]:
+    if not isinstance(tombstone, Mapping):
+        raise RecallAdapterError("malformed tombstone")
+    record_id, scope, stamp = tombstone.get("id"), tombstone.get("scope"), tombstone.get("at")
+    if not isinstance(record_id, str) or not record_id.strip():
+        raise RecallAdapterError("malformed tombstone ID")
+    if not isinstance(scope, str) or not scope.strip():
+        raise RecallAdapterError("malformed tombstone scope")
+    _timestamp(stamp)
+    return {"id": record_id, "scope": scope, "at": stamp}
+
+
+def load_tombstone_journal(journal_path: str | Path, *, snapshot_root: str | Path) -> list[dict[str, str]]:
+    """Load a durable JSONL tombstone journal kept outside the snapshot domain."""
+    import json
+
+    journal = Path(journal_path).resolve()
+    rollback_root = Path(snapshot_root).resolve()
+    if journal == rollback_root or rollback_root in journal.parents:
+        raise RecallAdapterError("tombstone journal must be outside the snapshot rollback domain")
+    if not journal.exists():
+        return []
+    result: dict[str, dict[str, str]] = {}
+    try:
+        lines = journal.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise RecallAdapterError("cannot read authoritative tombstone journal") from exc
+    for number, line in enumerate(lines, 1):
+        try:
+            value = json.loads(line)
+            tombstone = _validate_tombstone(value)
+        except (json.JSONDecodeError, RecallAdapterError):
+            raise RecallAdapterError(f"corrupt authoritative tombstone journal at line {number}") from None
+        previous = result.get(tombstone["id"])
+        if previous is not None and previous["scope"] != tombstone["scope"]:
+            raise RecallAdapterError("conflicting tombstone scope in authoritative journal")
+        result[tombstone["id"]] = tombstone
+    return [result[key] for key in sorted(result)]
+
+
+def append_tombstone_journal(
+    journal_path: str | Path,
+    tombstone: Mapping[str, Any],
+    *,
+    snapshot_root: str | Path,
+) -> dict[str, str]:
+    """Durably append one tombstone outside the rollback domain (Linux/POSIX)."""
+    import fcntl
+    import json
+    import os
+
+    value = _validate_tombstone(tombstone)
+    journal = Path(journal_path).resolve()
+    rollback_root = Path(snapshot_root).resolve()
+    if journal == rollback_root or rollback_root in journal.parents:
+        raise RecallAdapterError("tombstone journal must be outside the snapshot rollback domain")
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = journal.with_name(journal.name + ".lock")
+    try:
+        with lock_path.open("a", encoding="utf-8") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            existing = load_tombstone_journal(journal, snapshot_root=rollback_root)
+            by_id = {item["id"]: item for item in existing}
+            previous = by_id.get(value["id"])
+            if previous is not None:
+                if previous["scope"] != value["scope"]:
+                    raise RecallAdapterError("conflicting tombstone scope for record ID")
+                return previous
+            descriptor = os.open(journal, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            try:
+                payload = (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\\n").encode("utf-8")
+                os.write(descriptor, payload)
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+            directory = os.open(journal.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+            return value
+    except OSError as exc:
+        raise RecallAdapterError("cannot durably append authoritative tombstone") from exc
+
+
 def restored_view(
     snapshot_records: Iterable[Mapping[str, Any]],
     authoritative_tombstones: Iterable[Mapping[str, Any]],
