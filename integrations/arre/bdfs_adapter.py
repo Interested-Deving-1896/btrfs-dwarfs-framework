@@ -97,7 +97,7 @@ def append_tombstone_journal(
                 return previous
             descriptor = os.open(journal, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
             try:
-                payload = (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\\n").encode("utf-8")
+                payload = (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
                 os.write(descriptor, payload)
                 os.fsync(descriptor)
             finally:
