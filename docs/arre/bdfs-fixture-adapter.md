@@ -5,7 +5,7 @@ filter**, not a production storage backend. It demonstrates one critical
 invariant: a BTRFS/DwarFS snapshot rollback must not resurrect a record whose
 forget tombstone exists in the authoritative journal outside that snapshot.
 
-The adapter receives records recovered from a snapshot and authoritative tombstones. It validates tombstone IDs, scopes and timestamps, filters to one exact authorized scope, and removes forgotten IDs before returning a deterministic view. A new POSIX local journal primitive can append/load JSONL tombstones with file locking, fsync and path validation that rejects locations inside the supplied snapshot rollback root. This primitive is not yet wired to BDFS snapshot/restore orchestration and does not mount filesystems, invoke BTRFS/DwarFS commands, delete data, or modify a snapshot.
+The adapter receives records recovered from a snapshot and authoritative tombstones. It validates tombstone IDs, scopes and timestamps, filters to one exact authorized scope, and removes forgotten IDs before returning a deterministic view. A POSIX local journal primitive appends and loads JSONL tombstones with exclusive writer/shared reader sidecar locks, complete-write handling, fsync, and path validation that rejects locations inside the supplied snapshot rollback root. Concurrent append tests verify unique, complete records. This primitive is not yet wired to BDFS snapshot/restore orchestration and does not mount filesystems, invoke BTRFS/DwarFS commands, delete data, or modify a snapshot.
 
 ## Lifecycle boundary
 
