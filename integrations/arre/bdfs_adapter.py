@@ -210,4 +210,4 @@ def restored_view_from_journal(
         tombstones,
         authorized_scope=authorized_scope,
     )
-\n
+
