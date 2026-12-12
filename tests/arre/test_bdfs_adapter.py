@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from integrations.arre.bdfs_adapter import (RecallAdapterError, restored_view, append_tombstone_journal, load_tombstone_journal)
+from integrations.arre.bdfs_adapter import (RecallAdapterError, restored_view, restored_view_from_journal, append_tombstone_journal, load_tombstone_journal)
 
 SCOPE = "project:demo/workspace:alpha"
 RECORD = {"id": "r1", "scope": SCOPE, "kind": "decision", "content": "keep", "provenance": {"source": "fixture"}}
@@ -130,8 +130,12 @@ class RestoreViewTests(unittest.TestCase):
             root.mkdir()
             journal = Path(temp) / "authoritative" / "tombstones.jsonl"
             append_tombstone_journal(journal, {"id": "r1", "scope": SCOPE, "at": STAMP}, snapshot_root=root)
-            tombstones = load_tombstone_journal(journal, snapshot_root=root)
-            self.assertEqual(restored_view([RECORD], tombstones, authorized_scope=SCOPE), [])
+            self.assertEqual(
+                restored_view_from_journal(
+                    [RECORD], journal, snapshot_root=root, authorized_scope=SCOPE
+                ),
+                [],
+            )
 
 if __name__ == "__main__":
     unittest.main()
