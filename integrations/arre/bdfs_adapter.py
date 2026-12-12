@@ -196,3 +196,18 @@ def restored_view(
         visible[record_id] = record
     return [visible[key] for key in sorted(visible)]
 
+def restored_view_from_journal(
+    snapshot_records: Iterable[Mapping[str, Any]],
+    journal_path: str | Path,
+    *,
+    snapshot_root: str | Path,
+    authorized_scope: str,
+) -> list[dict[str, Any]]:
+    """Load the authoritative journal and filter a snapshot before exposure."""
+    tombstones = load_tombstone_journal(journal_path, snapshot_root=snapshot_root)
+    return restored_view(
+        snapshot_records,
+        tombstones,
+        authorized_scope=authorized_scope,
+    )
+\n
