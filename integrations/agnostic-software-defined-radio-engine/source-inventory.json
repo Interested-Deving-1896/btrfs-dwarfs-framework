@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0.0",
+  "inventory_id": "bdfs-sdr-source-candidates",
+  "status": "research_inventory_not_admission_or_build_qualification",
+  "user_owned_candidates": [
+    {
+      "repository": "Interested-Deving-1896/gqrx",
+      "role": "desktop_receiver_and_spectrum_visualization",
+      "observed_default_branch": "master",
+      "source_status": "fork_or_mirror_relationship_not_yet_audited",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README describes a GNU Radio and Qt receiver supporting multiple SDR device families through gr-osmosdr/SoapySDR."
+    },
+    {
+      "repository": "Interested-Deving-1896/MurPhySDR",
+      "role": "AD9364_based_sdr_hardware_design",
+      "observed_default_branch": "master",
+      "source_status": "hardware_research_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "qualification": "README states software is not planned to be completed; hardware-only/research status."
+    },
+    {
+      "repository": "Interested-Deving-1896/SDR_baseband",
+      "role": "fpga_baseband_dsp",
+      "observed_default_branch": "main",
+      "source_status": "fpga_design_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README describes modulation, demodulation, filtering, sample-rate conversion and FPGA testbench concepts; claims are not independently qualified."
+    },
+    {
+      "repository": "Interested-Deving-1896/maia-sdr",
+      "role": "adalm_pluto_fpga_sdr_platform",
+      "observed_default_branch": "main",
+      "source_status": "fork_or_mirror_relationship_not_yet_audited",
+      "license_status": "component_specific_upstream_licenses_must_be_preserved",
+      "notes": "README describes FPGA, Rust host service, kernel module and WebAssembly UI; component licenses differ."
+    },
+    {
+      "repository": "Interested-Deving-1896/LimeSDR-USB",
+      "role": "limesdr_usb_hardware_design",
+      "observed_default_branch": "master",
+      "source_status": "hardware_design_candidate",
+      "license_status": "README_identifies_CC_BY_3_0_for_hardware_designs_verify_all_files",
+      "notes": "README points to separate upstream gateware, FX3 firmware and LimeSuite driver repositories."
+    },
+    {
+      "repository": "Interested-Deving-1896/GNU-Radio-Projects",
+      "role": "legacy_gnuradio_examples_and_setup_notes",
+      "observed_default_branch": "main",
+      "source_status": "legacy_documentation_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README targets GNU Radio 3.7; treat as historical reference until modernized and tested."
+    },
+    {
+      "repository": "Interested-Deving-1896/SoftNB",
+      "role": "nbiot_phy_signal_processing_research",
+      "observed_default_branch": "main",
+      "source_status": "research_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README describes NB-IoT PHY processing and sample workflows involving HackRF/USRP; protocol and spectrum use require lawful authorization."
+    },
+    {
+      "repository": "Interested-Deving-1896/RF-Transceiver",
+      "role": "microcontroller_rf_experiment",
+      "observed_default_branch": "master",
+      "source_status": "scope_review_required",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "Arduino-based RF transmitter/receiver project; not admitted to SDR runtime by default."
+    }
+  ],
+  "upstream_ecosystem_candidates": [
+    "gnuradio/gnuradio",
+    "pothosware/SoapySDR",
+    "osmocom/rtl-sdr",
+    "gqrx-sdr/gqrx",
+    "greatscottgadgets/hackrf",
+    "airspy/airspyone_host",
+    "myriadrf/LimeSuite",
+    "EttusResearch/uhd",
+    "analogdevicesinc/libiio",
+    "gnuradio/SigMF"
+  ],
+  "admission_gates": [
+    "verify_repository_identity_and_upstream_relationship",
+    "pin_exact_commit_or_release",
+    "inspect_all_license_and_notice_files",
+    "audit_submodules_and_downloaded_dependencies",
+    "review_security_and_build_scripts",
+    "validate_supported_host_and_architecture",
+    "build_in_unprivileged_disposable_workspace",
+    "run_upstream_tests_and_bdfs_contract_tests",
+    "record_hardware_and_firmware_compatibility_evidence"
+  ],
+  "excluded_from_automatic_admission": [
+    "unreviewed_firmware_or_fpga_bitstreams",
+    "unreviewed_transmit_workflows",
+    "legacy_install_scripts_that_mutate_host_state",
+    "radio_jamming_or_interference_tools",
+    "unauthorized_interception_or_transmission"
+  ]
+}
