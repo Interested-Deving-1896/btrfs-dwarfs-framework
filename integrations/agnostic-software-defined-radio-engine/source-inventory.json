@@ -78,7 +78,7 @@
     "myriadrf/LimeSuite",
     "EttusResearch/uhd",
     "analogdevicesinc/libiio",
-    "gnuradio/SigMF"
+    "sigmf/SigMF"
   ],
   "admission_gates": [
     "verify_repository_identity_and_upstream_relationship",
@@ -308,10 +308,11 @@
         "github_detected_license_spdx": "LGPL-2.1"
       },
       {
-        "repository": "gnuradio/SigMF",
-        "status": "repository_metadata_or_commit_lookup_not_resolved",
-        "head": null,
-        "github_detected_license_spdx": null
+        "repository": "sigmf/SigMF",
+        "status": "resolved_identity_and_revision",
+        "head": "60121977f5f8d1145553251a3b3d0dbe2819aa14",
+        "github_detected_license_spdx": "CC-BY-SA-4.0",
+        "default_branch": "main"
       }
     ],
     "next_gates": [
