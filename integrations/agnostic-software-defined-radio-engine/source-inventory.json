@@ -377,16 +377,16 @@
     ],
     "unresolved_license_candidates": [
       {
-        "repository": "airspy/airspyone_host",
-        "status": "root LICENSE path not found; GitHub metadata has no detected SPDX identifier; inspect source headers and packaging notices before any admission"
-      },
-      {
         "repository": "EttusResearch/uhd",
         "status": "FPGA subtree and bundled dependencies have separate licensing; not cleared"
       },
       {
         "repository": "analogdevicesinc/libiio",
         "status": "mixed LGPL/GPL/MIT license texts; exact file-to-license mapping not completed"
+      },
+      {
+        "repository": "airspy/airspyone_host",
+        "status": "root LICENSE absent; component license files reveal BSD/MIT terms for libairspy source components and GPL-2.0 for airspy-tools; remaining files, getopt component, external dependencies and complete notice mapping remain unaudited"
       }
     ],
     "submodule_evidence": [
@@ -501,5 +501,47 @@
       "Audit binary artifact origin, reproducibility, hashes, and redistribution rights before any artifact admission.",
       "Keep all hardware programming, firmware flashing, FPGA programming, and live radio operations separately gated."
     ]
-  }
+  },
+  "resolved_candidate_observation": {
+    "observed_on": "2026-12-13",
+    "sigmf": {
+      "repository": "sigmf/SigMF",
+      "default_branch": "main",
+      "observed_head": "60121977f5f8d1145553251a3b3d0dbe2819aa14",
+      "repository_identity": "verified; the earlier gnuradio/SigMF candidate was an incorrect repository identity",
+      "github_detected_license_spdx": "CC-BY-SA-4.0",
+      "role": "SigMF metadata specification and associated documentation; do not treat this repository as the SigMF Python or C++ implementation",
+      "related_software_candidates": [
+        "sigmf/sigmf-python",
+        "sigmf/libsigmf"
+      ],
+      "status": "identity_and_revision_resolved; inspect exact license and file scope before redistribution or runtime dependency admission"
+    },
+    "airspy": {
+      "repository": "airspy/airspyone_host",
+      "observed_head": "fc61ab6be57ed61f0e2bdd9c6dfae74cacef57d0",
+      "root_license": "no root LICENSE path found at the inspected revision",
+      "component_license_evidence": [
+        {
+          "path": "libairspy/LICENSE.md",
+          "observed_terms": "The file explicitly scopes BSD-style terms to src/airspy.c, src/airspy.h and src/airspy_commands.h; MIT terms to src/filters.h and the IQ converter sources. It states that libairspy has multiple separately licensed subcomponents."
+        },
+        {
+          "path": "airspy-tools/LICENSE.md",
+          "observed_terms": "GNU GPL version 2 text."
+        }
+      ],
+      "dependency_and_host_mutation_observation": "README build instructions download legacy libusb and pthreads-win32 archives for Windows; Linux instructions include optional INSTALL_UDEV_RULES=ON and sudo make install/ldconfig. These instructions must not be executed as part of an unprivileged software-only build; external dependency provenance and license notices require separate review.",
+      "status": "component_level_license_evidence_found_but_full_file_and_dependency_mapping_incomplete"
+    }
+  },
+  "next_gates": [
+    "Perform per-module license and notice mapping for ADI HDL modules actually selected by Maia.",
+    "Review Cypress FX3 SDK license and all firmware source headers/third-party components.",
+    "Review Altera/Intel Quartus license terms and generated IP provenance for LimeSDR-USB gateware.",
+    "Audit binary artifact origin, reproducibility, hashes, and redistribution rights before any artifact admission.",
+    "Complete Airspy file-to-license mapping and review downloaded libusb/pthreads dependencies; exclude host-mutating udev/install instructions from qualification.",
+    "Resolve exact SigMF specification and implementation roles separately; do not conflate metadata specification with sigmf-python or libsigmf.",
+    "Keep all hardware programming, firmware flashing, FPGA programming, host driver/udev mutation, and live radio operations separately gated."
+  ]
 }
