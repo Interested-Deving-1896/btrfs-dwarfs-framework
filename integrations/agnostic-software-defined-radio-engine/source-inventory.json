@@ -97,5 +97,98 @@
     "legacy_install_scripts_that_mutate_host_state",
     "radio_jamming_or_interference_tools",
     "unauthorized_interception_or_transmission"
-  ]
+  ],
+  "github_metadata_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "GitHub repository metadata only; not a source-tree, license, security, build, or hardware qualification audit",
+    "user_owned_candidates": [
+      {
+        "repository": "Interested-Deving-1896/gqrx",
+        "relationship": "fork",
+        "parent": "gqrx-sdr/gqrx",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/MurPhySDR",
+        "relationship": "fork",
+        "parent": "MillePoels/MurPhySDR",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SDR_baseband",
+        "relationship": "fork",
+        "parent": "ParamtapKiri/SDR_baseband",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/maia-sdr",
+        "relationship": "fork",
+        "parent": "maia-sdr/maia-sdr",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/LimeSDR-USB",
+        "relationship": "fork",
+        "parent": "myriadrf/LimeSDR-USB",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/GNU-Radio-Projects",
+        "relationship": "fork",
+        "parent": "nithishkgnani/GNU-Radio-Projects",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SoftNB",
+        "relationship": "fork",
+        "parent": "beginnerzjz/SoftNB",
+        "github_detected_license_spdx": "MIT"
+      },
+      {
+        "repository": "Interested-Deving-1896/RF-Transceiver",
+        "relationship": "fork",
+        "parent": "primo-tech/RF-Transceiver",
+        "github_detected_license_spdx": "MIT"
+      }
+    ],
+    "upstream_candidates": [
+      {
+        "repository": "gnuradio/gnuradio",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "pothosware/SoapySDR",
+        "github_detected_license_spdx": "BSL-1.0"
+      },
+      {
+        "repository": "osmocom/rtl-sdr",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "gqrx-sdr/gqrx",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "greatscottgadgets/hackrf",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "airspy/airspyone_host",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "github_detected_license_spdx": "Apache-2.0"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "github_detected_license_spdx": "NOASSERTION"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "github_detected_license_spdx": "LGPL-2.1"
+      }
+    ],
+    "caveat": "GitHub's detected license identifier is a repository-level metadata hint only. It does not establish licensing for every file, submodule, firmware blob, FPGA bitstream, generated artifact, or dependency. Null and NOASSERTION values require manual review."
+  }
 }
