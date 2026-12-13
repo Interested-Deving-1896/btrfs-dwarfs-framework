@@ -321,5 +321,114 @@
       "resolve SigMF repository identity and exact revision",
       "only then select isolated unprivileged build candidates"
     ]
+  },
+  "source_tree_audit_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "Targeted inspection of selected upstream license and submodule metadata files only. File presence and license text are evidence for those files, not a complete per-file license or dependency audit.",
+    "license_file_evidence": [
+      {
+        "repository": "gnuradio/gnuradio",
+        "path": "COPYING",
+        "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+        "observed_license": "GNU GPL version 3 text"
+      },
+      {
+        "repository": "pothosware/SoapySDR",
+        "path": "LICENSE_1_0.txt",
+        "blob_sha": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+        "observed_license": "Boost Software License 1.0 text"
+      },
+      {
+        "repository": "osmocom/rtl-sdr",
+        "path": "COPYING",
+        "blob_sha": "d511905c1647a1e311e8b20d5930a37a9c2531cd",
+        "observed_license": "GNU GPL version 2 text"
+      },
+      {
+        "repository": "gqrx-sdr/gqrx",
+        "path": "COPYING",
+        "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+        "observed_license": "GNU GPL version 3 text"
+      },
+      {
+        "repository": "greatscottgadgets/hackrf",
+        "path": "COPYING",
+        "blob_sha": "fb456fc76a6acecd61f65fc42da9db0ea70fd8f7",
+        "observed_license": "GNU GPL version 2 text"
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "path": "COPYING",
+        "blob_sha": "1fbc49a1ba9c26d62b3d39356b43c642fc262896",
+        "observed_license": "Apache License 2.0 text; repository root .gitmodules exists and is empty at observed blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "path": "LICENSE.md",
+        "blob_sha": "8d2badd6032401bc474873ea160433484fbfe4ee",
+        "observed_license": "UHD/MPM default GPLv3; file explicitly warns individual files, dependencies and FPGA directories may carry different terms; root .gitmodules exists and is empty at observed blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "path": "COPYING.txt",
+        "blob_sha": "ca4f73b7bf40d43216f5be1421cfa4688991932c",
+        "observed_license": "LGPL version 2.1 text; additional COPYING_GPL.txt and COPYING_MIT.txt files exist, indicating mixed licensing that requires file-level mapping"
+      }
+    ],
+    "unresolved_license_candidates": [
+      {
+        "repository": "airspy/airspyone_host",
+        "status": "root LICENSE path not found; GitHub metadata has no detected SPDX identifier; inspect source headers and packaging notices before any admission"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "status": "FPGA subtree and bundled dependencies have separate licensing; not cleared"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "status": "mixed LGPL/GPL/MIT license texts; exact file-to-license mapping not completed"
+      }
+    ],
+    "submodule_evidence": [
+      {
+        "repository": "Interested-Deving-1896/maia-sdr",
+        "path": ".gitmodules",
+        "blob_sha": "2ae6c455b490d7f1eb55a75ba76959b5b0e88cd9",
+        "entries": [
+          "maia-hdl/adi-hdl -> analogdevicesinc/hdl",
+          "maia-hdl/XilinxUnisimLibrary -> Xilinx/XilinxUnisimLibrary"
+        ],
+        "status": "submodule commit pins and separate license/firmware/FPGA provenance still require inspection"
+      },
+      {
+        "repository": "Interested-Deving-1896/LimeSDR-USB",
+        "path": ".gitmodules",
+        "blob_sha": "ed3e354dc074641a8f44cbb9f140742f51e6f0ff",
+        "entries": [
+          "gateware -> myriadrf/LimeSDR-USB_GW",
+          "fx3 -> myriadrf/LimeSDR-USB_FX3",
+          "limesuite -> myriadrf/LimeSuite"
+        ],
+        "status": "submodule gitlink SHAs, firmware and gateware licensing still require inspection"
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "path": ".gitmodules",
+        "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "status": "empty file at inspected repository root"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "path": ".gitmodules",
+        "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "status": "empty file at inspected repository root"
+      }
+    ],
+    "explicit_non_clearance": [
+      "No complete file-level SPDX scan or third-party notice reconciliation has been performed.",
+      "No submodule gitlink commit was independently resolved or qualified.",
+      "No firmware, FPGA bitstream, vendor toolchain, or generated artifact has been admitted.",
+      "No source has been built, installed, or hardware-qualified as part of this audit."
+    ]
   }
 }
