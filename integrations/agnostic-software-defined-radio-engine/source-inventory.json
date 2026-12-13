@@ -430,5 +430,76 @@
       "No firmware, FPGA bitstream, vendor toolchain, or generated artifact has been admitted.",
       "No source has been built, installed, or hardware-qualified as part of this audit."
     ]
+  },
+  "submodule_pin_audit_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "Resolved exact gitlink commits from the recorded user-owned fork snapshots and inspected selected upstream metadata/license files and firmware/gateware tree contents. This is provenance evidence, not full file-level license clearance, build validation, or hardware qualification.",
+    "resolved_gitlinks": [
+      {
+        "parent_repository": "Interested-Deving-1896/maia-sdr",
+        "parent_commit": "812de209c4a2fda8e2afdbb00fe512e620466797",
+        "path": "maia-hdl/adi-hdl",
+        "upstream_repository": "analogdevicesinc/hdl",
+        "gitlink_commit": "065c8f186ef87ff049d279ed5859ee8d97d91808",
+        "commit_verified": true,
+        "license_evidence": "Root LICENSE explicitly says HDL modules may carry distinct GPL/LGPL/BSD/commercial or other terms, while the build system is BSD-1-Clause; each module license must be inspected and combined bitstream compatibility evaluated.",
+        "status": "not_cleared_module_level_license_and_bitstream_provenance_required"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/maia-sdr",
+        "parent_commit": "812de209c4a2fda8e2afdbb00fe512e620466797",
+        "path": "maia-hdl/XilinxUnisimLibrary",
+        "upstream_repository": "Xilinx/XilinxUnisimLibrary",
+        "gitlink_commit": "1c8e05fd1e9a79ceb8b996a0996674122eed086f",
+        "commit_verified": true,
+        "license_evidence": "Pinned tree README states the Verilog library is Apache-2.0 and corresponds to Vivado 2020.1; root LICENSE is Apache-2.0.",
+        "status": "license_file_observed_but_vendor_toolchain_and_generated_output_not_admitted"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/LimeSDR-USB",
+        "parent_commit": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "path": "fx3",
+        "upstream_repository": "myriadrf/LimeSDR-USB_FX3",
+        "gitlink_commit": "d30041768d9914ec210b66e0de570d6082f6448b",
+        "commit_verified": true,
+        "license_evidence": "At the exact pin, root LICENSE and README.md paths were not found. Tree contains source firmware and prebuilt Debug ELF/IMG outputs. readme.txt identifies LimeSDR-USB v1.4 firmware; main.c identifies Lime Microsystems authorship and uses Cypress FX3 SDK headers. No license grant or SDK redistribution rights established.",
+        "status": "not_cleared_firmware_source_and_prebuilt_images_quarantined"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/LimeSDR-USB",
+        "parent_commit": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "path": "gateware",
+        "upstream_repository": "myriadrf/LimeSDR-USB_GW",
+        "gitlink_commit": "725c57d0198ec5f2c6608d506631249b54a53735",
+        "commit_verified": true,
+        "license_evidence": "At the exact pin, root LICENSE and README.md paths were not found. Quartus project settings identify Altera/Quartus 15.0 and contain Altera program-license restrictions. Tree includes generated output_files .jic/.pof/.rbf/.sof artifacts and generated IP files.",
+        "status": "not_cleared_vendor_toolchain_terms_and_generated_bitstream_provenance_required"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/LimeSDR-USB",
+        "parent_commit": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "path": "limesuite",
+        "upstream_repository": "myriadrf/LimeSuite",
+        "gitlink_commit": "2c63118350587785ab0ec8b25ea758ab1ce537a5",
+        "commit_verified": true,
+        "license_evidence": "Pinned root COPYING contains Apache License 2.0. Parent repository's prior root license inspection found Apache-2.0. No complete file-level dependency or notice scan performed.",
+        "status": "license_text_observed_not_fully_cleared"
+      }
+    ],
+    "explicit_findings": [
+      "All five submodule gitlink SHAs resolve to commits in their named upstream repositories.",
+      "Maia's ADI HDL dependency is not governed by one blanket license; module-level terms and bitstream compatibility remain mandatory.",
+      "LimeSDR-USB FX3 firmware and gateware repositories contain prebuilt firmware/FPGA outputs; those artifacts are excluded from admission pending independent provenance and redistribution review.",
+      "LimeSDR-USB gateware project metadata contains Altera/Quartus licensing restrictions; no vendor toolchain or programming artifact is admitted.",
+      "The FX3 source uses Cypress FX3 SDK headers; the SDK license and redistribution terms were not audited."
+    ],
+    "admission_decision": "No Maia or LimeSDR-USB submodule, firmware image, FPGA bitstream, vendor toolchain, or generated programming artifact is admitted for automated builds or installation. The resolved SHAs are provenance references only.",
+    "next_gates": [
+      "Perform per-module license and notice mapping for ADI HDL modules actually selected by Maia.",
+      "Review Cypress FX3 SDK license and all firmware source headers/third-party components.",
+      "Review Altera/Intel Quartus license terms and generated IP provenance for LimeSDR-USB gateware.",
+      "Audit binary artifact origin, reproducibility, hashes, and redistribution rights before any artifact admission.",
+      "Keep all hardware programming, firmware flashing, FPGA programming, and live radio operations separately gated."
+    ]
   }
 }
