@@ -190,5 +190,136 @@
       }
     ],
     "caveat": "GitHub's detected license identifier is a repository-level metadata hint only. It does not establish licensing for every file, submodule, firmware blob, FPGA bitstream, generated artifact, or dependency. Null and NOASSERTION values require manual review."
+  },
+  "revision_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "Default-branch HEAD snapshots retrieved from GitHub repository and commit APIs. These are reproducibility references for research only, not source admission, license clearance, security review, dependency closure, build validation, or hardware qualification. Recheck before use; upstream default branches can move.",
+    "user_owned_candidates": [
+      {
+        "repository": "Interested-Deving-1896/gqrx",
+        "default_branch": "master",
+        "head": "79645d962a9c240bdd1e4f78b5780db86b2d069c",
+        "parent": "gqrx-sdr/gqrx",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/MurPhySDR",
+        "default_branch": "master",
+        "head": "2fa50557893fb84acc6cedd09ca8fbd2f4cf20d8",
+        "parent": "MillePoels/MurPhySDR",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SDR_baseband",
+        "default_branch": "main",
+        "head": "972c4e623ca87c59281fa519bd45aed1013ef290",
+        "parent": "ParamtapKiri/SDR_baseband",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/maia-sdr",
+        "default_branch": "main",
+        "head": "812de209c4a2fda8e2afdbb00fe512e620466797",
+        "parent": "maia-sdr/maia-sdr",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/LimeSDR-USB",
+        "default_branch": "master",
+        "head": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "parent": "myriadrf/LimeSDR-USB",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/GNU-Radio-Projects",
+        "default_branch": "main",
+        "head": "3d1a36b473b3ea9a39e4b5063bb4c23ef4b5e8e6",
+        "parent": "nithishkgnani/GNU-Radio-Projects",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SoftNB",
+        "default_branch": "main",
+        "head": "42955e3118cbb24d79459c2600d1a51ef6c7040b",
+        "parent": "beginnerzjz/SoftNB",
+        "github_detected_license_spdx": "MIT"
+      },
+      {
+        "repository": "Interested-Deving-1896/RF-Transceiver",
+        "default_branch": "master",
+        "head": "caec9345450d476d276ac731ac17902a26ed83c7",
+        "parent": "primo-tech/RF-Transceiver",
+        "github_detected_license_spdx": "MIT"
+      }
+    ],
+    "upstream_candidates": [
+      {
+        "repository": "gnuradio/gnuradio",
+        "default_branch": "main",
+        "head": "651667e0ebfcf005ee8ef33903ac7eb6781ee573",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "pothosware/SoapySDR",
+        "default_branch": "master",
+        "head": "c7113ac3bf6adbda3fd97c036acb622f77012425",
+        "github_detected_license_spdx": "BSL-1.0"
+      },
+      {
+        "repository": "osmocom/rtl-sdr",
+        "default_branch": "master",
+        "head": "797f8143266d983c56d8f35d2d442527529dd8a5",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "gqrx-sdr/gqrx",
+        "default_branch": "master",
+        "head": "5f5c9afc6f4d27eabdc45dcf2d9c050781de5555",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "greatscottgadgets/hackrf",
+        "default_branch": "main",
+        "head": "6166455ade2685559d2472e8ec8e178f5279bd14",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "airspy/airspyone_host",
+        "default_branch": "master",
+        "head": "fc61ab6be57ed61f0e2bdd9c6dfae74cacef57d0",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "default_branch": "master",
+        "head": "3c53defaa338060d7d70481c68fedb6aebb41e7a",
+        "github_detected_license_spdx": "Apache-2.0"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "default_branch": "master",
+        "head": "265d7e64abd37bff42939ec65c556d9fa96f6fcc",
+        "github_detected_license_spdx": "NOASSERTION"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "default_branch": "main",
+        "head": "019b292e25d799e595dc12ffd986010bbe50da6b",
+        "github_detected_license_spdx": "LGPL-2.1"
+      },
+      {
+        "repository": "gnuradio/SigMF",
+        "status": "repository_metadata_or_commit_lookup_not_resolved",
+        "head": null,
+        "github_detected_license_spdx": null
+      }
+    ],
+    "next_gates": [
+      "inspect exact LICENSE/COPYING/NOTICE files and file-level SPDX headers at pinned commits",
+      "inspect .gitmodules, vendored code, build downloads, firmware and FPGA asset provenance",
+      "review build/install scripts and workflow permissions before any execution",
+      "resolve SigMF repository identity and exact revision",
+      "only then select isolated unprivileged build candidates"
+    ]
   }
 }
