@@ -19,6 +19,7 @@ describe("shared Agnostic Polling Engine checkpoint fixtures", () => {
         ...(cp.last_attempt_at === undefined ? {} : { lastAttemptAt: Date.parse(cp.last_attempt_at) }),
         ...(cp.lease_expires_at === undefined ? {} : { leaseExpiresAt: Date.parse(cp.lease_expires_at) }),
       };
+      expect(cp.schema, item.name).toBe(fixture.contract);
       expect(cp.read_only, item.name).toBe(true);
       expect(planPoll(policy, checkpoint, now).lifecycle, item.name).toBe(item.expected);
     }
@@ -27,6 +28,7 @@ describe("shared Agnostic Polling Engine checkpoint fixtures", () => {
   it("rejects canonical invalid checkpoint fixtures", () => {
     for (const item of fixture.invalid_cases) {
       const cp = item.checkpoint;
+      expect(cp.schema, item.name).toBe(fixture.contract);
       if (cp.read_only !== true) {
         expect(cp.read_only, item.name).not.toBe(true);
         continue;
