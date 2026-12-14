@@ -1,0 +1,638 @@
+{
+  "schema_version": "1.0.0",
+  "inventory_id": "bdfs-sdr-source-candidates",
+  "status": "research_inventory_not_admission_or_build_qualification",
+  "user_owned_candidates": [
+    {
+      "repository": "Interested-Deving-1896/gqrx",
+      "role": "desktop_receiver_and_spectrum_visualization",
+      "observed_default_branch": "master",
+      "source_status": "fork_or_mirror_relationship_not_yet_audited",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README describes a GNU Radio and Qt receiver supporting multiple SDR device families through gr-osmosdr/SoapySDR."
+    },
+    {
+      "repository": "Interested-Deving-1896/MurPhySDR",
+      "role": "AD9364_based_sdr_hardware_design",
+      "observed_default_branch": "master",
+      "source_status": "hardware_research_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "qualification": "README states software is not planned to be completed; hardware-only/research status."
+    },
+    {
+      "repository": "Interested-Deving-1896/SDR_baseband",
+      "role": "fpga_baseband_dsp",
+      "observed_default_branch": "main",
+      "source_status": "fpga_design_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README describes modulation, demodulation, filtering, sample-rate conversion and FPGA testbench concepts; claims are not independently qualified."
+    },
+    {
+      "repository": "Interested-Deving-1896/maia-sdr",
+      "role": "adalm_pluto_fpga_sdr_platform",
+      "observed_default_branch": "main",
+      "source_status": "fork_or_mirror_relationship_not_yet_audited",
+      "license_status": "component_specific_upstream_licenses_must_be_preserved",
+      "notes": "README describes FPGA, Rust host service, kernel module and WebAssembly UI; component licenses differ."
+    },
+    {
+      "repository": "Interested-Deving-1896/LimeSDR-USB",
+      "role": "limesdr_usb_hardware_design",
+      "observed_default_branch": "master",
+      "source_status": "hardware_design_candidate",
+      "license_status": "README_identifies_CC_BY_3_0_for_hardware_designs_verify_all_files",
+      "notes": "README points to separate upstream gateware, FX3 firmware and LimeSuite driver repositories."
+    },
+    {
+      "repository": "Interested-Deving-1896/GNU-Radio-Projects",
+      "role": "legacy_gnuradio_examples_and_setup_notes",
+      "observed_default_branch": "main",
+      "source_status": "legacy_documentation_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README targets GNU Radio 3.7; treat as historical reference until modernized and tested."
+    },
+    {
+      "repository": "Interested-Deving-1896/SoftNB",
+      "role": "nbiot_phy_signal_processing_research",
+      "observed_default_branch": "main",
+      "source_status": "research_candidate",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "README describes NB-IoT PHY processing and sample workflows involving HackRF/USRP; protocol and spectrum use require lawful authorization."
+    },
+    {
+      "repository": "Interested-Deving-1896/RF-Transceiver",
+      "role": "microcontroller_rf_experiment",
+      "observed_default_branch": "master",
+      "source_status": "scope_review_required",
+      "license_status": "must_verify_from_source_tree",
+      "notes": "Arduino-based RF transmitter/receiver project; not admitted to SDR runtime by default."
+    }
+  ],
+  "upstream_ecosystem_candidates": [
+    "gnuradio/gnuradio",
+    "pothosware/SoapySDR",
+    "osmocom/rtl-sdr",
+    "gqrx-sdr/gqrx",
+    "greatscottgadgets/hackrf",
+    "airspy/airspyone_host",
+    "myriadrf/LimeSuite",
+    "EttusResearch/uhd",
+    "analogdevicesinc/libiio",
+    "sigmf/SigMF"
+  ],
+  "admission_gates": [
+    "verify_repository_identity_and_upstream_relationship",
+    "pin_exact_commit_or_release",
+    "inspect_all_license_and_notice_files",
+    "audit_submodules_and_downloaded_dependencies",
+    "review_security_and_build_scripts",
+    "validate_supported_host_and_architecture",
+    "build_in_unprivileged_disposable_workspace",
+    "run_upstream_tests_and_bdfs_contract_tests",
+    "record_hardware_and_firmware_compatibility_evidence"
+  ],
+  "excluded_from_automatic_admission": [
+    "unreviewed_firmware_or_fpga_bitstreams",
+    "unreviewed_transmit_workflows",
+    "legacy_install_scripts_that_mutate_host_state",
+    "radio_jamming_or_interference_tools",
+    "unauthorized_interception_or_transmission"
+  ],
+  "github_metadata_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "GitHub repository metadata only; not a source-tree, license, security, build, or hardware qualification audit",
+    "user_owned_candidates": [
+      {
+        "repository": "Interested-Deving-1896/gqrx",
+        "relationship": "fork",
+        "parent": "gqrx-sdr/gqrx",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/MurPhySDR",
+        "relationship": "fork",
+        "parent": "MillePoels/MurPhySDR",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SDR_baseband",
+        "relationship": "fork",
+        "parent": "ParamtapKiri/SDR_baseband",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/maia-sdr",
+        "relationship": "fork",
+        "parent": "maia-sdr/maia-sdr",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/LimeSDR-USB",
+        "relationship": "fork",
+        "parent": "myriadrf/LimeSDR-USB",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/GNU-Radio-Projects",
+        "relationship": "fork",
+        "parent": "nithishkgnani/GNU-Radio-Projects",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SoftNB",
+        "relationship": "fork",
+        "parent": "beginnerzjz/SoftNB",
+        "github_detected_license_spdx": "MIT"
+      },
+      {
+        "repository": "Interested-Deving-1896/RF-Transceiver",
+        "relationship": "fork",
+        "parent": "primo-tech/RF-Transceiver",
+        "github_detected_license_spdx": "MIT"
+      }
+    ],
+    "upstream_candidates": [
+      {
+        "repository": "gnuradio/gnuradio",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "pothosware/SoapySDR",
+        "github_detected_license_spdx": "BSL-1.0"
+      },
+      {
+        "repository": "osmocom/rtl-sdr",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "gqrx-sdr/gqrx",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "greatscottgadgets/hackrf",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "airspy/airspyone_host",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "github_detected_license_spdx": "Apache-2.0"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "github_detected_license_spdx": "NOASSERTION"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "github_detected_license_spdx": "LGPL-2.1"
+      }
+    ],
+    "caveat": "GitHub's detected license identifier is a repository-level metadata hint only. It does not establish licensing for every file, submodule, firmware blob, FPGA bitstream, generated artifact, or dependency. Null and NOASSERTION values require manual review."
+  },
+  "revision_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "Default-branch HEAD snapshots retrieved from GitHub repository and commit APIs. These are reproducibility references for research only, not source admission, license clearance, security review, dependency closure, build validation, or hardware qualification. Recheck before use; upstream default branches can move.",
+    "user_owned_candidates": [
+      {
+        "repository": "Interested-Deving-1896/gqrx",
+        "default_branch": "master",
+        "head": "79645d962a9c240bdd1e4f78b5780db86b2d069c",
+        "parent": "gqrx-sdr/gqrx",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/MurPhySDR",
+        "default_branch": "master",
+        "head": "2fa50557893fb84acc6cedd09ca8fbd2f4cf20d8",
+        "parent": "MillePoels/MurPhySDR",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SDR_baseband",
+        "default_branch": "main",
+        "head": "972c4e623ca87c59281fa519bd45aed1013ef290",
+        "parent": "ParamtapKiri/SDR_baseband",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/maia-sdr",
+        "default_branch": "main",
+        "head": "812de209c4a2fda8e2afdbb00fe512e620466797",
+        "parent": "maia-sdr/maia-sdr",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/LimeSDR-USB",
+        "default_branch": "master",
+        "head": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "parent": "myriadrf/LimeSDR-USB",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "Interested-Deving-1896/GNU-Radio-Projects",
+        "default_branch": "main",
+        "head": "3d1a36b473b3ea9a39e4b5063bb4c23ef4b5e8e6",
+        "parent": "nithishkgnani/GNU-Radio-Projects",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "Interested-Deving-1896/SoftNB",
+        "default_branch": "main",
+        "head": "42955e3118cbb24d79459c2600d1a51ef6c7040b",
+        "parent": "beginnerzjz/SoftNB",
+        "github_detected_license_spdx": "MIT"
+      },
+      {
+        "repository": "Interested-Deving-1896/RF-Transceiver",
+        "default_branch": "master",
+        "head": "caec9345450d476d276ac731ac17902a26ed83c7",
+        "parent": "primo-tech/RF-Transceiver",
+        "github_detected_license_spdx": "MIT"
+      }
+    ],
+    "upstream_candidates": [
+      {
+        "repository": "gnuradio/gnuradio",
+        "default_branch": "main",
+        "head": "651667e0ebfcf005ee8ef33903ac7eb6781ee573",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "pothosware/SoapySDR",
+        "default_branch": "master",
+        "head": "c7113ac3bf6adbda3fd97c036acb622f77012425",
+        "github_detected_license_spdx": "BSL-1.0"
+      },
+      {
+        "repository": "osmocom/rtl-sdr",
+        "default_branch": "master",
+        "head": "797f8143266d983c56d8f35d2d442527529dd8a5",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "gqrx-sdr/gqrx",
+        "default_branch": "master",
+        "head": "5f5c9afc6f4d27eabdc45dcf2d9c050781de5555",
+        "github_detected_license_spdx": "GPL-3.0"
+      },
+      {
+        "repository": "greatscottgadgets/hackrf",
+        "default_branch": "main",
+        "head": "6166455ade2685559d2472e8ec8e178f5279bd14",
+        "github_detected_license_spdx": "GPL-2.0"
+      },
+      {
+        "repository": "airspy/airspyone_host",
+        "default_branch": "master",
+        "head": "fc61ab6be57ed61f0e2bdd9c6dfae74cacef57d0",
+        "github_detected_license_spdx": null
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "default_branch": "master",
+        "head": "3c53defaa338060d7d70481c68fedb6aebb41e7a",
+        "github_detected_license_spdx": "Apache-2.0"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "default_branch": "master",
+        "head": "265d7e64abd37bff42939ec65c556d9fa96f6fcc",
+        "github_detected_license_spdx": "NOASSERTION"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "default_branch": "main",
+        "head": "019b292e25d799e595dc12ffd986010bbe50da6b",
+        "github_detected_license_spdx": "LGPL-2.1"
+      },
+      {
+        "repository": "sigmf/SigMF",
+        "status": "resolved_identity_and_revision",
+        "head": "60121977f5f8d1145553251a3b3d0dbe2819aa14",
+        "github_detected_license_spdx": "CC-BY-SA-4.0",
+        "default_branch": "main"
+      }
+    ],
+    "next_gates": [
+      "inspect exact LICENSE/COPYING/NOTICE files and file-level SPDX headers at pinned commits",
+      "inspect .gitmodules, vendored code, build downloads, firmware and FPGA asset provenance",
+      "review build/install scripts and workflow permissions before any execution",
+      "resolve SigMF repository identity and exact revision",
+      "only then select isolated unprivileged build candidates"
+    ]
+  },
+  "source_tree_audit_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "Targeted inspection of selected upstream license and submodule metadata files only. File presence and license text are evidence for those files, not a complete per-file license or dependency audit.",
+    "license_file_evidence": [
+      {
+        "repository": "gnuradio/gnuradio",
+        "path": "COPYING",
+        "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+        "observed_license": "GNU GPL version 3 text"
+      },
+      {
+        "repository": "pothosware/SoapySDR",
+        "path": "LICENSE_1_0.txt",
+        "blob_sha": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+        "observed_license": "Boost Software License 1.0 text"
+      },
+      {
+        "repository": "osmocom/rtl-sdr",
+        "path": "COPYING",
+        "blob_sha": "d511905c1647a1e311e8b20d5930a37a9c2531cd",
+        "observed_license": "GNU GPL version 2 text"
+      },
+      {
+        "repository": "gqrx-sdr/gqrx",
+        "path": "COPYING",
+        "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+        "observed_license": "GNU GPL version 3 text"
+      },
+      {
+        "repository": "greatscottgadgets/hackrf",
+        "path": "COPYING",
+        "blob_sha": "fb456fc76a6acecd61f65fc42da9db0ea70fd8f7",
+        "observed_license": "GNU GPL version 2 text"
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "path": "COPYING",
+        "blob_sha": "1fbc49a1ba9c26d62b3d39356b43c642fc262896",
+        "observed_license": "Apache License 2.0 text; repository root .gitmodules exists and is empty at observed blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "path": "LICENSE.md",
+        "blob_sha": "8d2badd6032401bc474873ea160433484fbfe4ee",
+        "observed_license": "UHD/MPM default GPLv3; file explicitly warns individual files, dependencies and FPGA directories may carry different terms; root .gitmodules exists and is empty at observed blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "path": "COPYING.txt",
+        "blob_sha": "ca4f73b7bf40d43216f5be1421cfa4688991932c",
+        "observed_license": "LGPL version 2.1 text; additional COPYING_GPL.txt and COPYING_MIT.txt files exist, indicating mixed licensing that requires file-level mapping"
+      }
+    ],
+    "unresolved_license_candidates": [
+      {
+        "repository": "EttusResearch/uhd",
+        "status": "FPGA subtree and bundled dependencies have separate licensing; not cleared"
+      },
+      {
+        "repository": "analogdevicesinc/libiio",
+        "status": "mixed LGPL/GPL/MIT license texts; exact file-to-license mapping not completed"
+      },
+      {
+        "repository": "airspy/airspyone_host",
+        "status": "root LICENSE absent; component license files reveal BSD/MIT terms for libairspy source components and GPL-2.0 for airspy-tools; remaining files, getopt component, external dependencies and complete notice mapping remain unaudited"
+      }
+    ],
+    "submodule_evidence": [
+      {
+        "repository": "Interested-Deving-1896/maia-sdr",
+        "path": ".gitmodules",
+        "blob_sha": "2ae6c455b490d7f1eb55a75ba76959b5b0e88cd9",
+        "entries": [
+          "maia-hdl/adi-hdl -> analogdevicesinc/hdl",
+          "maia-hdl/XilinxUnisimLibrary -> Xilinx/XilinxUnisimLibrary"
+        ],
+        "status": "submodule commit pins and separate license/firmware/FPGA provenance still require inspection"
+      },
+      {
+        "repository": "Interested-Deving-1896/LimeSDR-USB",
+        "path": ".gitmodules",
+        "blob_sha": "ed3e354dc074641a8f44cbb9f140742f51e6f0ff",
+        "entries": [
+          "gateware -> myriadrf/LimeSDR-USB_GW",
+          "fx3 -> myriadrf/LimeSDR-USB_FX3",
+          "limesuite -> myriadrf/LimeSuite"
+        ],
+        "status": "submodule gitlink SHAs, firmware and gateware licensing still require inspection"
+      },
+      {
+        "repository": "myriadrf/LimeSuite",
+        "path": ".gitmodules",
+        "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "status": "empty file at inspected repository root"
+      },
+      {
+        "repository": "EttusResearch/uhd",
+        "path": ".gitmodules",
+        "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "status": "empty file at inspected repository root"
+      }
+    ],
+    "explicit_non_clearance": [
+      "No complete file-level SPDX scan or third-party notice reconciliation has been performed.",
+      "No submodule gitlink commit was independently resolved or qualified.",
+      "No firmware, FPGA bitstream, vendor toolchain, or generated artifact has been admitted.",
+      "No source has been built, installed, or hardware-qualified as part of this audit."
+    ]
+  },
+  "submodule_pin_audit_observation": {
+    "observed_on": "2026-12-13",
+    "scope": "Resolved exact gitlink commits from the recorded user-owned fork snapshots and inspected selected upstream metadata/license files and firmware/gateware tree contents. This is provenance evidence, not full file-level license clearance, build validation, or hardware qualification.",
+    "resolved_gitlinks": [
+      {
+        "parent_repository": "Interested-Deving-1896/maia-sdr",
+        "parent_commit": "812de209c4a2fda8e2afdbb00fe512e620466797",
+        "path": "maia-hdl/adi-hdl",
+        "upstream_repository": "analogdevicesinc/hdl",
+        "gitlink_commit": "065c8f186ef87ff049d279ed5859ee8d97d91808",
+        "commit_verified": true,
+        "license_evidence": "Root LICENSE explicitly says HDL modules may carry distinct GPL/LGPL/BSD/commercial or other terms, while the build system is BSD-1-Clause; each module license must be inspected and combined bitstream compatibility evaluated.",
+        "status": "not_cleared_module_level_license_and_bitstream_provenance_required"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/maia-sdr",
+        "parent_commit": "812de209c4a2fda8e2afdbb00fe512e620466797",
+        "path": "maia-hdl/XilinxUnisimLibrary",
+        "upstream_repository": "Xilinx/XilinxUnisimLibrary",
+        "gitlink_commit": "1c8e05fd1e9a79ceb8b996a0996674122eed086f",
+        "commit_verified": true,
+        "license_evidence": "Pinned tree README states the Verilog library is Apache-2.0 and corresponds to Vivado 2020.1; root LICENSE is Apache-2.0.",
+        "status": "license_file_observed_but_vendor_toolchain_and_generated_output_not_admitted"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/LimeSDR-USB",
+        "parent_commit": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "path": "fx3",
+        "upstream_repository": "myriadrf/LimeSDR-USB_FX3",
+        "gitlink_commit": "d30041768d9914ec210b66e0de570d6082f6448b",
+        "commit_verified": true,
+        "license_evidence": "At the exact pin, root LICENSE and README.md paths were not found. Tree contains source firmware and prebuilt Debug ELF/IMG outputs. readme.txt identifies LimeSDR-USB v1.4 firmware; main.c identifies Lime Microsystems authorship and uses Cypress FX3 SDK headers. No license grant or SDK redistribution rights established.",
+        "status": "not_cleared_firmware_source_and_prebuilt_images_quarantined"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/LimeSDR-USB",
+        "parent_commit": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "path": "gateware",
+        "upstream_repository": "myriadrf/LimeSDR-USB_GW",
+        "gitlink_commit": "725c57d0198ec5f2c6608d506631249b54a53735",
+        "commit_verified": true,
+        "license_evidence": "At the exact pin, root LICENSE and README.md paths were not found. Quartus project settings identify Altera/Quartus 15.0 and contain Altera program-license restrictions. Tree includes generated output_files .jic/.pof/.rbf/.sof artifacts and generated IP files.",
+        "status": "not_cleared_vendor_toolchain_terms_and_generated_bitstream_provenance_required"
+      },
+      {
+        "parent_repository": "Interested-Deving-1896/LimeSDR-USB",
+        "parent_commit": "c6ea7cea27b90e94625b8e49b71ee2a10a5345bb",
+        "path": "limesuite",
+        "upstream_repository": "myriadrf/LimeSuite",
+        "gitlink_commit": "2c63118350587785ab0ec8b25ea758ab1ce537a5",
+        "commit_verified": true,
+        "license_evidence": "Pinned root COPYING contains Apache License 2.0. Parent repository's prior root license inspection found Apache-2.0. No complete file-level dependency or notice scan performed.",
+        "status": "license_text_observed_not_fully_cleared"
+      }
+    ],
+    "explicit_findings": [
+      "All five submodule gitlink SHAs resolve to commits in their named upstream repositories.",
+      "Maia's ADI HDL dependency is not governed by one blanket license; module-level terms and bitstream compatibility remain mandatory.",
+      "LimeSDR-USB FX3 firmware and gateware repositories contain prebuilt firmware/FPGA outputs; those artifacts are excluded from admission pending independent provenance and redistribution review.",
+      "LimeSDR-USB gateware project metadata contains Altera/Quartus licensing restrictions; no vendor toolchain or programming artifact is admitted.",
+      "The FX3 source uses Cypress FX3 SDK headers; the SDK license and redistribution terms were not audited."
+    ],
+    "admission_decision": "No Maia or LimeSDR-USB submodule, firmware image, FPGA bitstream, vendor toolchain, or generated programming artifact is admitted for automated builds or installation. The resolved SHAs are provenance references only.",
+    "next_gates": [
+      "Perform per-module license and notice mapping for ADI HDL modules actually selected by Maia.",
+      "Review Cypress FX3 SDK license and all firmware source headers/third-party components.",
+      "Review Altera/Intel Quartus license terms and generated IP provenance for LimeSDR-USB gateware.",
+      "Audit binary artifact origin, reproducibility, hashes, and redistribution rights before any artifact admission.",
+      "Keep all hardware programming, firmware flashing, FPGA programming, and live radio operations separately gated."
+    ]
+  },
+  "resolved_candidate_observation": {
+    "observed_on": "2026-12-13",
+    "sigmf": {
+      "repository": "sigmf/SigMF",
+      "default_branch": "main",
+      "observed_head": "60121977f5f8d1145553251a3b3d0dbe2819aa14",
+      "repository_identity": "verified; the earlier gnuradio/SigMF candidate was an incorrect repository identity",
+      "github_detected_license_spdx": "CC-BY-SA-4.0",
+      "role": "SigMF metadata specification and associated documentation; do not treat this repository as the SigMF Python or C++ implementation",
+      "related_software_candidates": [
+        "sigmf/sigmf-python",
+        "sigmf/libsigmf"
+      ],
+      "status": "identity_and_revision_resolved; inspect exact license and file scope before redistribution or runtime dependency admission"
+    },
+    "airspy": {
+      "repository": "airspy/airspyone_host",
+      "observed_head": "fc61ab6be57ed61f0e2bdd9c6dfae74cacef57d0",
+      "root_license": "no root LICENSE path found at the inspected revision",
+      "component_license_evidence": [
+        {
+          "path": "libairspy/LICENSE.md",
+          "observed_terms": "The file explicitly scopes BSD-style terms to src/airspy.c, src/airspy.h and src/airspy_commands.h; MIT terms to src/filters.h and the IQ converter sources. It states that libairspy has multiple separately licensed subcomponents."
+        },
+        {
+          "path": "airspy-tools/LICENSE.md",
+          "observed_terms": "GNU GPL version 2 text."
+        }
+      ],
+      "dependency_and_host_mutation_observation": "README build instructions download legacy libusb and pthreads-win32 archives for Windows; Linux instructions include optional INSTALL_UDEV_RULES=ON and sudo make install/ldconfig. These instructions must not be executed as part of an unprivileged software-only build; external dependency provenance and license notices require separate review.",
+      "status": "component_level_license_evidence_found_but_full_file_and_dependency_mapping_incomplete"
+    },
+    "sigmf_software_implementations": {
+      "observed_on": "2026-12-13",
+      "scope": "Targeted inspection of repository metadata, exact default-branch revisions, license/notice files, Python package metadata, CMake dependency behavior and gitlink entries. This is not a complete file-level license, security, dependency, or reproducible-build audit.",
+      "sigmf_python": {
+        "repository": "sigmf/sigmf-python",
+        "default_branch": "main",
+        "observed_head": "87b809f871fa51750fbf25456077d0b17dfa8da0",
+        "relationship": "standalone upstream implementation repository; not the SigMF specification repository",
+        "license_file": {
+          "path": "COPYING-LGPL",
+          "blob_sha": "0a041280bd00a9d068f503b8ee7ce35214bd24a1",
+          "observed_terms": "GNU Lesser General Public License version 3 text"
+        },
+        "package_metadata": {
+          "path": "pyproject.toml",
+          "blob_sha": "048b73a400c262739dde8847533927510598dad5",
+          "observed_terms": "Declares COPYING-LGPL as the package license; runtime dependencies numpy, jsonschema and defusedxml; build dependencies setuptools>=65 and setuptools-scm; optional test dependencies ruff, pytest, pytest-cov and hypothesis."
+        },
+        "status": "license_file_and_declared_dependencies_observed; dependency licenses, transitive resolution, file-level headers, and package artifact provenance not audited; not admitted"
+      },
+      "libsigmf": {
+        "repository": "sigmf/libsigmf",
+        "default_branch": "main",
+        "observed_head": "fc8f6e8346c4fc8a5440b97045de10271e0ab94e",
+        "relationship": "GitHub identifies this repository as a fork of deepsig/libsigmf; inspected branch head is recorded separately and is not treated as upstream authorization",
+        "license_file": {
+          "path": "LICENSE",
+          "blob_sha": "6b0b1270ff0ca8f03867efcd09ba6ddb6392b1e1",
+          "observed_terms": "Apache License 2.0 text"
+        },
+        "notice_file": {
+          "path": "NOTICE",
+          "blob_sha": "e8b55c202cb45eb218f12d2d76e6af84607d897b",
+          "observed_terms": "Attributes libsigmf to DeepSig Inc. and contributors and states Apache-2.0"
+        },
+        "submodules": [
+          {
+            "path": "external/json",
+            "repository": "nlohmann/json",
+            "gitlink_commit": "e7452d87783fbf6e9d320d515675e26dfd1271c5",
+            "license_file": {
+              "path": "LICENSE.MIT",
+              "blob_sha": "ffef714b96ee433c5f9bbdc4829a0b9f26ef11ac",
+              "observed_terms": "MIT License text"
+            }
+          },
+          {
+            "path": "external/flatbuffers",
+            "repository": "google/flatbuffers",
+            "gitlink_commit": "a9a295fecf3fbd5a4f571f53b01f63202a3e2113",
+            "license_file": {
+              "path": "LICENSE.txt",
+              "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+              "observed_terms": "Apache License 2.0 text"
+            }
+          }
+        ],
+        "build_behavior": {
+          "path": "CMakeLists.txt",
+          "blob_sha": "4ad72dfc47170e7ac5dab18ba42f6b192c95f38f",
+          "observed_terms": "C++17 project; defaults to submodule-based FlatBuffers and nlohmann JSON dependencies and invokes git submodule update when those directories are absent; system dependency options exist but are disabled by default."
+        },
+        "status": "Apache_license_and_notice_observed; two submodule pins and their root license texts observed; fork is 16 commits behind upstream; complete submodule dependency/source mapping and security review remain; not admitted",
+        "upstream_comparison": {
+          "base_repository": "deepsig/libsigmf",
+          "base_branch": "main",
+          "base_head": "b87f8ff5163fa0dab7cc932cff22cc2d7709384e",
+          "fork_repository": "sigmf/libsigmf",
+          "fork_branch": "main",
+          "fork_head": "fc8f6e8346c4fc8a5440b97045de10271e0ab94e",
+          "comparison": "GitHub compare API reports fork branch behind upstream by 16 commits, ahead by 0 at observation time",
+          "status": "fork_is_behind; audit upstream delta before using the fork"
+        },
+        "admission_decision": "No libsigmf source, dependency, or binary is admitted to BDFS builds/runtime. The pinned nlohmann/json and FlatBuffers root license texts are MIT and Apache-2.0 respectively, but transitive notices, complete source scope and fork/upstream delta remain subject to review."
+      },
+      "specification_repository": {
+        "repository": "sigmf/SigMF",
+        "observed_head": "60121977f5f8d1145553251a3b3d0be2819aa14",
+        "license_file": {
+          "path": "LICENSE.md",
+          "blob_sha": "e04b480f52cbcd9b9eba476f2fde32b297c2e6f3",
+          "observed_terms": "Creative Commons Attribution-ShareAlike 4.0 International"
+        },
+        "status": "specification_and_documentation_only; do not conflate with either software implementation; exact scope of all repository content still requires review"
+      },
+      "admission_decision": "Neither SigMF software implementation is admitted as a BDFS build/runtime dependency. The SigMF specification repository is a documentation/specification source only. All declared and transitive dependencies, submodule pins/licenses, fork deltas, file-level notices and build behavior require further review."
+    }
+  },
+  "next_gates": [
+    "Perform per-module license and notice mapping for ADI HDL modules actually selected by Maia.",
+    "Review Cypress FX3 SDK license and all firmware source headers/third-party components.",
+    "Review Altera/Intel Quartus license terms and generated IP provenance for LimeSDR-USB gateware.",
+    "Audit binary artifact origin, reproducibility, hashes, and redistribution rights before any artifact admission.",
+    "Complete Airspy file-to-license mapping and review downloaded libusb/pthreads dependencies; exclude host-mutating udev/install instructions from qualification.",
+    "Resolve exact SigMF specification and implementation roles separately; do not conflate metadata specification with sigmf-python or libsigmf.",
+    "Keep all hardware programming, firmware flashing, FPGA programming, host driver/udev mutation, and live radio operations separately gated.",
+    "Audit sigmf-python declared and transitive dependency licenses, source headers, package build and release provenance at the recorded commit.",
+    "Resolve libsigmf fork delta against deepsig/libsigmf and audit nlohmann/json and google/flatbuffers exact gitlink commits, licenses and notices.",
+    "Review the SigMF specification repository's CC BY-SA 4.0 scope separately from software licensing; do not treat the specification as a runtime library."
+  ]
+}

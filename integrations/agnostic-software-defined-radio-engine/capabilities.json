@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "engine_id": "bdfs.agnostic.software_defined_radio",
+  "display_name": "Agnostic Software Defined Radio Engine",
+  "integration_kind": "optional_source_and_capability_consumer",
+  "qualification": "design_candidate",
+  "enabled_by_default": false,
+  "provider_neutral": true,
+  "capability_domains": [
+    "source_inventory",
+    "license_and_provenance_review",
+    "host_dependency_detection",
+    "radio_hardware_capability_discovery",
+    "driver_and_firmware_compatibility",
+    "signal_processing_build_orchestration",
+    "workflow_and_profile_management",
+    "IQ_recording_metadata",
+    "artifact_snapshot_and_rollback",
+    "offline_validation"
+  ],
+  "supported_workloads": [
+    "receive_only",
+    "signal_analysis",
+    "IQ_recording",
+    "DSP_simulation",
+    "FPGA_baseband_build",
+    "authorized_transmit_laboratory"
+  ],
+  "hardware_families": [
+    "RTL-SDR",
+    "Airspy",
+    "HackRF",
+    "BladeRF",
+    "LimeSDR",
+    "USRP",
+    "ADALM-Pluto",
+    "AD936x-based platforms",
+    "generic SoapySDR devices"
+  ],
+  "software_ecosystem": [
+    "GNU Radio",
+    "Gqrx",
+    "SoapySDR",
+    "gr-osmosdr",
+    "UHD",
+    "libiio",
+    "SigMF"
+  ],
+  "safety_policy": {
+    "receive_only_default": true,
+    "transmit_enabled_by_default": false,
+    "transmit_requires_separate_explicit_authorization": true,
+    "frequency_and_power_limits_must_be_validated_for_jurisdiction": true,
+    "prohibited_behaviors": [
+      "jamming",
+      "interference",
+      "unauthorized interception",
+      "unauthorized transmission",
+      "evasion_of_spectrum_controls"
+    ],
+    "no_automatic_device_firmware_flashing": true,
+    "no_automatic_kernel_driver_replacement": true
+  },
+  "bdfs_boundary": {
+    "owns": [
+      "source_and_dependency_manifests",
+      "build_workspace_snapshots",
+      "artifact_provenance_records",
+      "reproducible_build_profiles",
+      "offline_contract_validation"
+    ],
+    "does_not_own": [
+      "radio_spectrum_authority",
+      "device_firmware_signing_roots",
+      "kernel_driver_policy",
+      "transmit_authorization",
+      "live_radio_operation"
+    ],
+    "filesystem_mutations_require_existing_bdfs_authorization": true
+  },
+  "live_hardware_qualification": "not_performed",
+  "production_activation": false
+}
