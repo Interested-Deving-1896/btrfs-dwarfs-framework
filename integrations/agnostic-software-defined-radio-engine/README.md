@@ -57,6 +57,16 @@ or buildability. Exact commits, complete license trees, submodules, vendored
 code and build scripts must be audited before any source is used as a package
 or build input.
 
+## SigMF source qualification note
+
+The SigMF ecosystem is split into distinct repositories and license scopes:
+
+- `sigmf/SigMF` is the metadata specification/documentation repository; its inspected `LICENSE.md` is CC BY-SA 4.0. It is not the runtime implementation.
+- `sigmf/sigmf-python` is the Python implementation; its inspected package metadata declares LGPL-3.0 via `COPYING-LGPL`. Its NumPy, jsonschema, defusedxml, build and test dependencies still need license/provenance review.
+- `sigmf/libsigmf` is a C++ implementation fork; its inspected root license and notice are Apache-2.0. Its CMake defaults to git submodules for nlohmann/json and FlatBuffers, so both exact pins and their license/notice trees require separate review.
+
+These are provenance observations, not legal clearance. Neither software implementation is admitted to BDFS builds or runtime yet. See the machine-readable `source-inventory.json` record for observed commits, blob hashes, dependency pins and remaining gates.
+
 ## Layered architecture
 
 - **Source layer:** pinned upstream and user-owned projects with provenance
