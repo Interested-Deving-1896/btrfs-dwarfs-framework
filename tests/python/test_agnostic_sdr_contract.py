@@ -61,6 +61,15 @@ class AgnosticSdrContractTests(unittest.TestCase):
         self.assertIn("audit_submodules_and_downloaded_dependencies", gates)
         self.assertIn("build_in_unprivileged_disposable_workspace", gates)
 
+    def test_sigmf_specification_and_software_implementations_are_distinguished(self) -> None:
+        audit = self.inventory["resolved_candidate_observation"]["sigmf_software_implementations"]
+        self.assertEqual(audit["sigmf_python"]["license_file"]["observed_terms"], "GNU Lesser General Public License version 3 text")
+        self.assertEqual(audit["libsigmf"]["license_file"]["observed_terms"], "Apache License 2.0 text")
+        self.assertEqual(len(audit["libsigmf"]["submodules"]), 2)
+        self.assertIn("not admitted", audit["sigmf_python"]["status"])
+        self.assertIn("not admitted", audit["libsigmf"]["status"])
+        self.assertIn("not a runtime library", audit["specification_repository"]["status"])
+
     def test_sensitive_capture_and_unsafe_radio_operations_are_explicitly_excluded(self) -> None:
         for behavior in (
             "jamming",
