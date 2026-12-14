@@ -534,6 +534,72 @@
       ],
       "dependency_and_host_mutation_observation": "README build instructions download legacy libusb and pthreads-win32 archives for Windows; Linux instructions include optional INSTALL_UDEV_RULES=ON and sudo make install/ldconfig. These instructions must not be executed as part of an unprivileged software-only build; external dependency provenance and license notices require separate review.",
       "status": "component_level_license_evidence_found_but_full_file_and_dependency_mapping_incomplete"
+    },
+    "sigmf_software_implementations": {
+      "observed_on": "2026-12-13",
+      "scope": "Targeted inspection of repository metadata, exact default-branch revisions, license/notice files, Python package metadata, CMake dependency behavior and gitlink entries. This is not a complete file-level license, security, dependency, or reproducible-build audit.",
+      "sigmf_python": {
+        "repository": "sigmf/sigmf-python",
+        "default_branch": "main",
+        "observed_head": "87b809f871fa51750fbf25456077d0b17dfa8da0",
+        "relationship": "standalone upstream implementation repository; not the SigMF specification repository",
+        "license_file": {
+          "path": "COPYING-LGPL",
+          "blob_sha": "0a041280bd00a9d068f503b8ee7ce35214bd24a1",
+          "observed_terms": "GNU Lesser General Public License version 3 text"
+        },
+        "package_metadata": {
+          "path": "pyproject.toml",
+          "blob_sha": "048b73a400c262739dde8847533927510598dad5",
+          "observed_terms": "Declares COPYING-LGPL as the package license; runtime dependencies numpy, jsonschema and defusedxml; build dependencies setuptools>=65 and setuptools-scm; optional test dependencies ruff, pytest, pytest-cov and hypothesis."
+        },
+        "status": "license_file_and_declared_dependencies_observed; dependency licenses, transitive resolution, file-level headers, and package artifact provenance not audited; not admitted"
+      },
+      "libsigmf": {
+        "repository": "sigmf/libsigmf",
+        "default_branch": "main",
+        "observed_head": "fc8f6e8346c4fc8a5440b97045de10271e0ab94e",
+        "relationship": "GitHub identifies this repository as a fork of deepsig/libsigmf; inspected branch head is recorded separately and is not treated as upstream authorization",
+        "license_file": {
+          "path": "LICENSE",
+          "blob_sha": "6b0b1270ff0ca8f03867efcd09ba6ddb6392b1e1",
+          "observed_terms": "Apache License 2.0 text"
+        },
+        "notice_file": {
+          "path": "NOTICE",
+          "blob_sha": "e8b55c202cb45eb218f12d2d76e6af84607d897b",
+          "observed_terms": "Attributes libsigmf to DeepSig Inc. and contributors and states Apache-2.0"
+        },
+        "submodules": [
+          {
+            "path": "external/json",
+            "repository": "nlohmann/json",
+            "gitlink_commit": "e7452d87783fbf6e9d320d515675e26dfd1271c5"
+          },
+          {
+            "path": "external/flatbuffers",
+            "repository": "google/flatbuffers",
+            "gitlink_commit": "a9a295fecf3fbd5a4f571f53b01f63202a3e2113"
+          }
+        ],
+        "build_behavior": {
+          "path": "CMakeLists.txt",
+          "blob_sha": "4ad72dfc47170e7ac5dab18ba42f6b192c95f38f",
+          "observed_terms": "C++17 project; defaults to submodule-based FlatBuffers and nlohmann JSON dependencies and invokes git submodule update when those directories are absent; system dependency options exist but are disabled by default."
+        },
+        "status": "Apache_license_and_notice_observed; exact submodule license/commit audits, dependency provenance, fork delta, and complete source mapping remain; not admitted"
+      },
+      "specification_repository": {
+        "repository": "sigmf/SigMF",
+        "observed_head": "60121977f5f8d1145553251a3b3d0be2819aa14",
+        "license_file": {
+          "path": "LICENSE.md",
+          "blob_sha": "e04b480f52cbcd9b9eba476f2fde32b297c2e6f3",
+          "observed_terms": "Creative Commons Attribution-ShareAlike 4.0 International"
+        },
+        "status": "specification_and_documentation_only; do not conflate with either software implementation; exact scope of all repository content still requires review"
+      },
+      "admission_decision": "Neither SigMF software implementation is admitted as a BDFS build/runtime dependency. The SigMF specification repository is a documentation/specification source only. All declared and transitive dependencies, submodule pins/licenses, fork deltas, file-level notices and build behavior require further review."
     }
   },
   "next_gates": [
@@ -543,6 +609,9 @@
     "Audit binary artifact origin, reproducibility, hashes, and redistribution rights before any artifact admission.",
     "Complete Airspy file-to-license mapping and review downloaded libusb/pthreads dependencies; exclude host-mutating udev/install instructions from qualification.",
     "Resolve exact SigMF specification and implementation roles separately; do not conflate metadata specification with sigmf-python or libsigmf.",
-    "Keep all hardware programming, firmware flashing, FPGA programming, host driver/udev mutation, and live radio operations separately gated."
+    "Keep all hardware programming, firmware flashing, FPGA programming, host driver/udev mutation, and live radio operations separately gated.",
+    "Audit sigmf-python declared and transitive dependency licenses, source headers, package build and release provenance at the recorded commit.",
+    "Resolve libsigmf fork delta against deepsig/libsigmf and audit nlohmann/json and google/flatbuffers exact gitlink commits, licenses and notices.",
+    "Review the SigMF specification repository's CC BY-SA 4.0 scope separately from software licensing; do not treat the specification as a runtime library."
   ]
 }
