@@ -66,6 +66,10 @@ class AgnosticSdrContractTests(unittest.TestCase):
         self.assertEqual(audit["sigmf_python"]["license_file"]["observed_terms"], "GNU Lesser General Public License version 3 text")
         self.assertEqual(audit["libsigmf"]["license_file"]["observed_terms"], "Apache License 2.0 text")
         self.assertEqual(len(audit["libsigmf"]["submodules"]), 2)
+        submodule_terms = {item["repository"]: item["license_file"]["observed_terms"] for item in audit["libsigmf"]["submodules"]}
+        self.assertEqual(submodule_terms["nlohmann/json"], "MIT License text")
+        self.assertEqual(submodule_terms["google/flatbuffers"], "Apache License 2.0 text")
+        self.assertIn("behind upstream by 16 commits", audit["libsigmf"]["upstream_comparison"]["comparison"])
         self.assertIn("not admitted", audit["sigmf_python"]["status"])
         self.assertIn("not admitted", audit["libsigmf"]["status"])
         self.assertIn("specification_and_documentation_only", audit["specification_repository"]["status"])
