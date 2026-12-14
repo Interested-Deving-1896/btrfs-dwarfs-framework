@@ -68,7 +68,7 @@ class AgnosticSdrContractTests(unittest.TestCase):
         self.assertEqual(len(audit["libsigmf"]["submodules"]), 2)
         self.assertIn("not admitted", audit["sigmf_python"]["status"])
         self.assertIn("not admitted", audit["libsigmf"]["status"])
-        self.assertIn("not a runtime library", audit["specification_repository"]["status"])
+        self.assertIn("specification_and_documentation_only", audit["specification_repository"]["status"])
 
     def test_sensitive_capture_and_unsafe_radio_operations_are_explicitly_excluded(self) -> None:
         for behavior in (
