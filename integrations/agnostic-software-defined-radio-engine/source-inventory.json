@@ -574,12 +574,22 @@
           {
             "path": "external/json",
             "repository": "nlohmann/json",
-            "gitlink_commit": "e7452d87783fbf6e9d320d515675e26dfd1271c5"
+            "gitlink_commit": "e7452d87783fbf6e9d320d515675e26dfd1271c5",
+            "license_file": {
+              "path": "LICENSE.MIT",
+              "blob_sha": "ffef714b96ee433c5f9bbdc4829a0b9f26ef11ac",
+              "observed_terms": "MIT License text"
+            }
           },
           {
             "path": "external/flatbuffers",
             "repository": "google/flatbuffers",
-            "gitlink_commit": "a9a295fecf3fbd5a4f571f53b01f63202a3e2113"
+            "gitlink_commit": "a9a295fecf3fbd5a4f571f53b01f63202a3e2113",
+            "license_file": {
+              "path": "LICENSE.txt",
+              "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+              "observed_terms": "Apache License 2.0 text"
+            }
           }
         ],
         "build_behavior": {
@@ -587,7 +597,18 @@
           "blob_sha": "4ad72dfc47170e7ac5dab18ba42f6b192c95f38f",
           "observed_terms": "C++17 project; defaults to submodule-based FlatBuffers and nlohmann JSON dependencies and invokes git submodule update when those directories are absent; system dependency options exist but are disabled by default."
         },
-        "status": "Apache_license_and_notice_observed; exact submodule license/commit audits, dependency provenance, fork delta, and complete source mapping remain; not admitted"
+        "status": "Apache_license_and_notice_observed; two submodule pins and their root license texts observed; fork is 16 commits behind upstream; complete submodule dependency/source mapping and security review remain; not admitted",
+        "upstream_comparison": {
+          "base_repository": "deepsig/libsigmf",
+          "base_branch": "main",
+          "base_head": "b87f8ff5163fa0dab7cc932cff22cc2d7709384e",
+          "fork_repository": "sigmf/libsigmf",
+          "fork_branch": "main",
+          "fork_head": "fc8f6e8346c4fc8a5440b97045de10271e0ab94e",
+          "comparison": "GitHub compare API reports fork branch behind upstream by 16 commits, ahead by 0 at observation time",
+          "status": "fork_is_behind; audit upstream delta before using the fork"
+        },
+        "admission_decision": "No libsigmf source, dependency, or binary is admitted to BDFS builds/runtime. The pinned nlohmann/json and FlatBuffers root license texts are MIT and Apache-2.0 respectively, but transitive notices, complete source scope and fork/upstream delta remain subject to review."
       },
       "specification_repository": {
         "repository": "sigmf/SigMF",
