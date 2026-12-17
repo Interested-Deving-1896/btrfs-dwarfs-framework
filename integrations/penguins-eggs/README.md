@@ -1,0 +1,66 @@
+# Penguins-Eggs artifact integration (design contract)
+
+This integration defines the boundary between [Penguins-Eggs](https://github.com/Interested-Deving-1896/penguins-eggs-integrations) and BTRFS+DwarFS Framework (BDFS).
+
+**Status: design / metadata only. No executable adapter is included yet.**
+
+## Responsibility boundary
+
+- **Penguins-Eggs** remains responsible for distribution detection, remaster configuration, ISO production, and product-specific validation.
+- **BDFS** remains responsible for filesystem workspaces, snapshots, content-addressed integrity evidence, and DwarFS archival.
+- **penguins-eggs-integrations** owns generation-neutral integration contracts and the GME inventory. BDFS is a separate consumer; it must not import or execute GME adapter entrypoints.
+- **The host/orchestrator** owns authorization, destination selection, conflict handling, and lifecycle decisions.
+
+BDFS is an artifact-preservation backend, not an Eggs command runner or remaster engine. Neither project should become a hidden dependency of the other.
+
+## Intended artifact lifecycle
+
+The proposed flow is deliberately staged:
+
+1. **Discover** completed Eggs artifacts from an explicitly supplied output directory. Discovery is read-only and must not infer that an arbitrary ISO is safe to import or boot.
+2. **Validate** the artifact path, regular-file status, size limits, and expected format. Record the Eggs generation/version and source provenance when the host can establish them; unknown values remain unknown.
+3. **Stage** a copy into a dedicated BDFS workspace selected by the caller. Do not move or delete the source ISO.
+4. **Verify** the staged bytes against a SHA-256 digest calculated before and after the copy. A mismatch aborts the operation and preserves the source.
+5. **Snapshot/archive** only after explicit confirmation. A later implementation may use existing BDFS workspace and DwarFS capabilities, but the exact command/API mapping must be verified against the supported BDFS release before it is automated.
+6. **Report** the artifact path, byte size, SHA-256, source metadata, BDFS workspace/snapshot identity, and each completed lifecycle state.
+
+No step in this design boots an ISO, deploys an OS, changes a bootloader, publishes an artifact, or contacts a remote registry.
+
+## Required contract before implementation
+
+A future adapter must define and test:
+
+- a stable artifact record (kind, absolute path, size in bytes, SHA-256);
+- explicit source and destination paths, with no implicit /home/eggs, /var/lib/bdfs, or user-specific defaults;
+- safe handling of spaces, symlinks, non-regular files, path traversal, collisions, interrupted copies, and insufficient storage;
+- idempotent staging keyed by the verified digest, without overwriting an unrelated workspace;
+- provenance fields for Eggs version, generation, distribution identity, and source revision, with unknown values represented explicitly;
+- read-only discovery separated from filesystem mutation;
+- dry-run output and a preview of all writes before staging;
+- a user-confirmed staging boundary and a separately confirmed snapshot/archive boundary;
+- rollback/cleanup limited to newly created staging data, never the caller's source artifact;
+- tests using temporary directories and synthetic fixture files, not real system images.
+
+The adapter must not call eggs produce, eggs kill, package managers, privileged setup commands, boot/deploy tools, or network publication services. Those are outside the artifact-preservation boundary.
+
+## Current compatibility assessment
+
+| Capability | Status | Reason |
+|---|---|---|
+| Discover completed ISO artifacts | Planned / read-only | Source directory and artifact ownership must be supplied explicitly. |
+| Preserve ISO in a BDFS workspace | Planned / requires validation | The exact supported BDFS workspace API and lifecycle contract must be verified before implementation. |
+| SHA-256 integrity evidence | Required | Must be computed and rechecked around staging. |
+| DwarFS archival | Planned / requires validation | No Eggs-specific archive adapter or tested command mapping is included here. |
+| Remaster execution | Out of scope | Owned by Penguins-Eggs. |
+| Boot, deploy, publish, or mirror | Unavailable / separately governed | Not part of this integration and never implicit. |
+
+## Current implementation state
+
+This directory is documentation only. It does not install files, add a Make target, invoke BDFS, or change either product. The corresponding GME GUI and generation inventories are being developed in the separate integrations repository; their metadata does not grant BDFS execution authority.
+
+## References
+
+- [penguins-eggs-integrations](https://github.com/Interested-Deving-1896/penguins-eggs-integrations)
+- [BDFS architecture](../../doc/architecture.md)
+- [BDFS Dev Container integration](../devcontainer/README.md)
+- [BDFS OSTree integration](../ostree/README.md)
