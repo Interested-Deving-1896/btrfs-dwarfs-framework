@@ -134,3 +134,5 @@ Offline tests cover deterministic output, credential-value redaction, symlink no
 ## Remaining component qualification
 
 The frontend, backend and worker remain deferred and independently unqualified. Their dependency lockfiles and service routes require separate review before recipes are added. In particular, deployment workflows and environment examples in upstream MageTool are reference material only and must not be copied into BDFS automation or executed as part of this integration.
+
+See also the component-by-component findings and explicit packaging decisions in [the MageTool component audit](magetool-component-audit.md).
