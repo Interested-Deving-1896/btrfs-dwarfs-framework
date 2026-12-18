@@ -38,5 +38,5 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_home_storage_scrubber_planner.py' -v
       - name: Validate schema and fixture JSON
         run: |
-          python -m json.tool schemas/home-storage-scrubber-inventory.schema.json >/dev/null
-          python -m json.tool tests/fixtures/home-storage-scrubber/inventory-v1.json >/dev/null
+          for schema in schemas/home-storage-scrubber-*.schema.json; do python -m json.tool "$schema" >/dev/null; done
+          for fixture in tests/fixtures/home-storage-scrubber/*.json; do python -m json.tool "$fixture" >/dev/null; done
