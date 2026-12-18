@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0.0",
+  "name": "magetool",
+  "integration_status": "source_pinned_unqualified",
+  "source": {
+    "repository": "https://github.com/Interested-Deving-1896/magetool",
+    "owner": "Interested-Deving-1896",
+    "default_branch": "main",
+    "pinned_commit": "55fd2f15418324e80daf742ce2a813cc9ec3003d",
+    "parent_repository": "https://github.com/Aero99op/magetool",
+    "parent_owner": "Aero99op",
+    "fork": true,
+    "last_observed_commit_date": "2026-09-13T08:40:59Z"
+  },
+  "license": {
+    "spdx_id": "Apache-2.0",
+    "license_file": "LICENSE",
+    "redistribution_review": "required_for_each_component_and_dependency"
+  },
+  "components": [
+    {
+      "id": "backend",
+      "path": "backend/",
+      "language": "Python",
+      "capabilities": [
+        "media_processing_api",
+        "document_processing_api"
+      ],
+      "qualification": "pending"
+    },
+    {
+      "id": "bdfs_offline_adapter",
+      "path": "scripts/",
+      "language": "Python",
+      "runtime": "Python 3",
+      "capabilities": [
+        "bounded_workspace_inventory",
+        "sha256_file_manifest",
+        "credential_pattern_findings_without_snippets",
+        "offline_read_only_advisory_report"
+      ],
+      "transport": "local_cli",
+      "qualification": "pending"
+    },
+    {
+      "id": "cli",
+      "path": "cli/",
+      "language": "TypeScript",
+      "runtime": "Node.js >=18",
+      "capabilities": [
+        "repository_inspection",
+        "security_pattern_audit",
+        "pull_request_review_report"
+      ],
+      "transport": "local_cli",
+      "qualification": "pending"
+    },
+    {
+      "id": "frontend",
+      "path": "frontend/",
+      "language": "TypeScript",
+      "runtime": "Node.js",
+      "capabilities": [
+        "media_processing_ui",
+        "document_tools",
+        "graphic_canvas"
+      ],
+      "qualification": "pending"
+    },
+    {
+      "id": "mcp",
+      "path": "cli/src/mcp/",
+      "language": "TypeScript",
+      "runtime": "Node.js >=18",
+      "capabilities": [
+        "stdio_mcp_server",
+        "repository_inspection_tool",
+        "security_audit_tool",
+        "review_report_tool"
+      ],
+      "transport": "stdio_only_initially",
+      "qualification": "pending"
+    },
+    {
+      "id": "worker",
+      "path": "backend/worker/",
+      "language": "Python",
+      "capabilities": [
+        "background_media_processing"
+      ],
+      "qualification": "pending"
+    }
+  ],
+  "bdfs_mapping": {
+    "vendor": "vendor/magetool/",
+    "packaging": "packaging/ (future isolated recipes)",
+    "userspace": "userspace/ (optional integration after qualification)",
+    "environments": "environments/ (opt-in profiles after qualification)"
+  },
+  "safety": {
+    "default_mode": "offline_read_only",
+    "workspace_root_required_for_repository_tools": true,
+    "deny_symlink_escape": true,
+    "external_services_enabled": false,
+    "network_listener_enabled": false,
+    "automatic_file_mutation": false,
+    "automatic_pull_request_actions": false,
+    "deployment_enabled": false
+  },
+  "audit": {
+    "reviewed_ref": "55fd2f15418324e80daf742ce2a813cc9ec3003d",
+    "review_document": "docs/integrations/magetool-bdfs-integration.md",
+    "status": "initial_source_review_only",
+    "full_dependency_audit": "pending",
+    "reproducible_build": "pending",
+    "runtime_qualification": "pending"
+  }
+}

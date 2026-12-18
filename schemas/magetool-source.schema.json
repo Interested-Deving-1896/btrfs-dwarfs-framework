@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/magetool-source.schema.json",
+  "title": "BDFS MageTool Source Manifest",
+  "description": "Pinned provenance and qualification state for the MageTool upstream integration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "integration_status", "source", "license", "components", "bdfs_mapping", "safety", "audit"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "name": { "const": "magetool" },
+    "integration_status": { "enum": ["source_pinned_unqualified", "qualified", "packaged", "available_in_environment", "disabled", "rejected"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "owner", "default_branch", "pinned_commit", "parent_repository", "parent_owner", "fork", "last_observed_commit_date"],
+      "properties": {
+        "repository": { "type": "string", "format": "uri" },
+        "owner": { "type": "string", "minLength": 1 },
+        "default_branch": { "type": "string", "minLength": 1 },
+        "pinned_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "parent_repository": { "type": "string", "format": "uri" },
+        "parent_owner": { "type": "string", "minLength": 1 },
+        "fork": { "type": "boolean" },
+        "last_observed_commit_date": { "type": "string", "format": "date-time" }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spdx_id", "license_file", "redistribution_review"],
+      "properties": {
+        "spdx_id": { "const": "Apache-2.0" },
+        "license_file": { "type": "string", "minLength": 1 },
+        "redistribution_review": { "type": "string", "minLength": 1 }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "capabilities", "qualification"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+          "path": { "type": "string", "pattern": "^[a-zA-Z0-9._/-]+/$" },
+          "language": { "type": "string" },
+          "runtime": { "type": "string" },
+          "capabilities": { "type": "array", "items": { "type": "string" } },
+          "transport": { "type": "string" },
+          "qualification": { "enum": ["pending", "passed", "failed", "unsupported", "deferred"] }
+        }
+      }
+    },
+    "bdfs_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vendor", "packaging", "userspace", "environments"],
+      "properties": {
+        "vendor": { "type": "string" },
+        "packaging": { "type": "string" },
+        "userspace": { "type": "string" },
+        "environments": { "type": "string" }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_mode", "workspace_root_required_for_repository_tools", "deny_symlink_escape", "external_services_enabled", "network_listener_enabled", "automatic_file_mutation", "automatic_pull_request_actions", "deployment_enabled"],
+      "properties": {
+        "default_mode": { "const": "offline_read_only" },
+        "workspace_root_required_for_repository_tools": { "const": true },
+        "deny_symlink_escape": { "const": true },
+        "external_services_enabled": { "const": false },
+        "network_listener_enabled": { "const": false },
+        "automatic_file_mutation": { "const": false },
+        "automatic_pull_request_actions": { "const": false },
+        "deployment_enabled": { "const": false }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewed_ref", "review_document", "status", "full_dependency_audit", "reproducible_build", "runtime_qualification"],
+      "properties": {
+        "reviewed_ref": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "review_document": { "type": "string" },
+        "status": { "enum": ["initial_source_review_only", "complete", "failed"] },
+        "full_dependency_audit": { "enum": ["pending", "passed", "failed"] },
+        "reproducible_build": { "enum": ["pending", "passed", "failed"] },
+        "runtime_qualification": { "enum": ["pending", "passed", "failed"] }
+      }
+    }
+  }
+}
