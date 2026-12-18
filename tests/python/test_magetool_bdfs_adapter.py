@@ -47,6 +47,20 @@ class MageToolAdapterTests(unittest.TestCase):
             self.assertEqual(link, {"path": "outside", "type": "symlink", "escape": True})
             self.assertNotIn("outside/private.txt", [x["path"] for x in result["entries"]])
 
+    def test_internal_symlink_is_recorded_without_following(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "inside").mkdir()
+            (root / "inside" / "file.txt").write_text("inside")
+            try:
+                (root / "alias").symlink_to(root / "inside", target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks unavailable")
+            result = MODULE.audit_workspace(root)
+            link = next(x for x in result["entries"] if x["path"] == "alias")
+            self.assertEqual(link, {"path": "alias", "type": "symlink", "escape": False})
+            self.assertNotIn("alias/file.txt", [x["path"] for x in result["entries"]])
+
     def test_rejects_non_directory_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
             file_path = Path(tmp) / "file"

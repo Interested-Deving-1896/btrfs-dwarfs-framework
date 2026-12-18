@@ -100,11 +100,15 @@ def audit_workspace(
             rel = path.relative_to(root).as_posix()
             try:
                 if child.is_symlink():
-                    resolved_parent = path.parent.resolve(strict=True)
+                    try:
+                        resolved_target = path.resolve(strict=False)
+                        escapes_root = not _inside(root, resolved_target)
+                    except OSError:
+                        escapes_root = True
                     entries.append({
                         "path": rel,
                         "type": "symlink",
-                        "escape": not _inside(root, resolved_parent),
+                        "escape": escapes_root,
                     })
                     continue
                 resolved = path.resolve(strict=True)
