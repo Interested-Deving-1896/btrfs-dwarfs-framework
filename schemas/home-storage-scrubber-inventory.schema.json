@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/home-storage-scrubber-inventory-1.0.0.json",
+  "title": "BDFS Home and Storage Scrubber Inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "domain", "scope", "entries"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "domain": {"enum": ["filesystem_integrity", "filesystem_metadata", "file_content_metadata", "storage_device_metadata"]},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "scope_id"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^/"},
+        "scope_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+        "filesystem_uuid": {"type": ["string", "null"], "maxLength": 128},
+        "include_mounts": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^/"}}
+      }
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "kind"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+          "path": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^/"},
+          "kind": {"enum": ["home", "subvolume", "mount", "partition", "device", "file"]},
+          "is_symlink": {"type": "boolean"},
+          "resolved_path": {"type": ["string", "null"]},
+          "mount_boundary": {"type": "boolean"},
+          "included_mount": {"type": "boolean"},
+          "content_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+          "metadata_coverage": {"type": "array", "uniqueItems": true, "items": {"enum": ["ownership", "mode", "acl", "xattr", "capabilities", "selinux_label", "inode_flags", "timestamps", "hardlinks", "sparse_extents", "reflinks", "btrfs_subvolume", "btrfs_scrub_status", "partition_table", "filesystem_superblock", "embedded_file_metadata"]}}
+        }
+      }
+    },
+    "adapter_evidence": {"type": "array", "items": {"type": "object"}}
+  }
+}
