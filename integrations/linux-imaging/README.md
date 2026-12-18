@@ -15,7 +15,7 @@ The Linux Imaging Engine is the BDFS subsystem for coordinating Linux system-ima
 | [penguins-eggs-legacy](https://github.com/Interested-Deving-1896/penguins-eggs) | Compatibility role proposed for the existing generation during the planned migration; do not rename or move repositories as part of this contract |
 | GUI projects | Optional CLI/TUI/GUI clients; they consume the suite's stable interface and do not own imaging lifecycle policy |
 
-The exact repository mapping for current and next-generation backends remains subject to a source audit. The table records intended roles, not a claim that the repositories already implement these contracts.
+The Suite's existing generation model uses the explicit backend IDs `next` (the `oa-tools` source lineage) and `legacy` (the `penguins-eggs` All-features lineage). The Linux Imaging Engine must preserve those identities and must not invent a default or silently fall back. The table records intended roles, not a claim that either backend already implements every imaging capability.
 
 ## Responsibility boundaries
 
@@ -55,7 +55,7 @@ The first implementation milestone is **offline, deterministic, plan-only**:
 - No implicit paths, credentials, or default output destinations.
 - Mutating operations remain unavailable until their own implementation, tests, recovery design, and authorization gate are reviewed.
 
-The BDFS job schema at `schemas/bdfs/linux-imaging-job.schema.json` deliberately fixes `execution_mode` to `plan-only` and `mutations_authorized` to `false`. It is a request/plan contract, not an execution capability grant.
+The BDFS job schema at `schemas/bdfs/linux-imaging-job.schema.json` deliberately fixes `execution_mode` to `plan-only` and `mutations_authorized` to `false`. This matches the Suite planner's current `dry_run: true` and `execution_allowed: false` boundary. It is a request/plan contract, not an execution capability grant.
 
 ## Planned lifecycle
 
@@ -103,7 +103,7 @@ This engine is the higher-level orchestration layer. It must coexist with, not r
 - [Penguins-Eggs artifact boundary PR #267](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/pull/267) — artifact preservation and BDFS ownership.
 - [Penguins-eggs integrations adapter PR #215](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/pull/215) — read-only adapter discovery and compatibility boundary.
 
-Those draft PRs are not assumed merged or available on `main`. Reconciliation is required before any overlapping contract is promoted.
+Those BDFS draft PRs are not assumed merged or available on `main`. The Suite's own draft stack already defines the control-plane and generation boundary: [Suite PR #1](https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite/pull/1), [metadata adapter isolation PR #3](https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite/pull/3), and [fake-backend orchestration PR #4](https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite/pull/4). This BDFS contract consumes that architecture rather than creating a competing registry or orchestration engine. All referenced PRs remain draft/unmerged until independently reviewed; reconciliation is required before any overlapping contract is promoted.
 
 ## Acceptance criteria for the next implementation stages
 
