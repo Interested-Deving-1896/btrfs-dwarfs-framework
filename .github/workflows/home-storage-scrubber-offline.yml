@@ -1,0 +1,42 @@
+name: Home Storage Scrubber Offline
+
+on:
+  push:
+    branches:
+      - feat/home-storage-metadata-scrubber-offline
+    paths:
+      - "tools/home_storage_scrubber/**"
+      - "schemas/home-storage-scrubber-*.json"
+      - "tests/fixtures/home-storage-scrubber/**"
+      - "tests/test_home_storage_scrubber_*.py"
+      - "docs/home-storage-metadata-scrubber.md"
+      - ".github/workflows/home-storage-scrubber-offline.yml"
+  pull_request:
+    paths:
+      - "tools/home_storage_scrubber/**"
+      - "schemas/home-storage-scrubber-*.json"
+      - "tests/fixtures/home-storage-scrubber/**"
+      - "tests/test_home_storage_scrubber_*.py"
+      - "docs/home-storage-metadata-scrubber.md"
+      - ".github/workflows/home-storage-scrubber-offline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile planner and tests
+        run: python -m py_compile tools/home_storage_scrubber/planner.py tests/test_home_storage_scrubber_planner.py
+      - name: Run offline regression tests
+        run: python -m unittest discover -s tests -p 'test_home_storage_scrubber_planner.py' -v
+      - name: Validate schema and fixture JSON
+        run: |
+          python -m json.tool schemas/home-storage-scrubber-inventory.schema.json >/dev/null
+          python -m json.tool tests/fixtures/home-storage-scrubber/inventory-v1.json >/dev/null
