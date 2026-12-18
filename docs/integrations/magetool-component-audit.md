@@ -23,11 +23,11 @@ Keep MageTool registered as a pinned upstream source, but do not copy or activat
 
 **Disposition:** worker remains disabled. Require explicit origin allowlists, no wildcard credential mode, authentication between coordinator and workers, and network isolation.
 
-### High — upload limits are not enforced at the streaming boundary
+### High — upload limits and content validation are not enforced at the streaming boundary
 
-The backend's request-body middleware checks only the declared `Content-Length`; it does not establish an aggregate streaming limit for requests without that header. Several upload helpers stream chunks to disk without checking a maximum while writing. Other validation helpers read the entire upload into memory to measure size and then rewind it. The worker's upload helper similarly streams without a configured maximum.
+The backend's request-body middleware checks only the declared `Content-Length`; it does not establish an aggregate streaming limit for requests without that header. Several upload helpers stream chunks to disk without checking a maximum while writing. Other validation helpers read the entire upload into memory to measure size and then rewind it. The worker's upload helper similarly streams without a configured maximum. In addition, the upload MIME validator accepts a file when either the declared content type **or** detected content type is allow-listed, so an allow-listed client-supplied header can satisfy the check even when content detection disagrees.
 
-**Disposition:** do not package upload endpoints until limits are enforced during streaming, with quotas for concurrent jobs, disk usage, decoded media dimensions/duration, and per-job timeouts.
+**Disposition:** do not package upload endpoints until limits are enforced during streaming, content validation fails closed on disagreement, and quotas cover concurrent jobs, disk usage, decoded media dimensions/duration, and per-job timeouts.
 
 ### High — path containment check uses a string prefix
 
@@ -46,6 +46,12 @@ The pinned CLI scanner accepts a caller-supplied directory and has no canonical 
 The backend defaults to `HOST=0.0.0.0` and `DEBUG=True`; keep-alive behavior can be automatically enabled based on hosting environment variables. The worker is designed for distributed remote processing and has its own public service surface. These behaviors are unsuitable as implicit BDFS package-install side effects.
 
 **Disposition:** any future service packages must default to disabled, bind to loopback unless explicitly configured, and require an explicit deployment profile and authorization.
+
+### Medium — dependency reproducibility and install hooks are not qualified
+
+The Python backend and worker requirements use open-ended minimum-version constraints rather than a fully resolved, hash-locked environment. The Node package manifests define lifecycle scripts (including a `prepare` build hook); package installation must therefore be treated as code execution, not as a passive metadata operation. The frontend and CLI lockfiles need independent reproducibility and license checks.
+
+**Disposition:** generate per-component lock/constraint artifacts with hashes, SBOMs and license inventories. Do not execute upstream package lifecycle hooks in an acquisition or audit job; use isolated, reviewed build steps only after dependency review.
 
 ### Medium — provenance metadata needs reconciliation
 
