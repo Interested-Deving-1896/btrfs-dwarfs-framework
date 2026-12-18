@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "engine": "bdfs-home-storage-metadata-scrubber",
+  "plan_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_inventory_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "overall_status": "partial",
+  "adapter_evidence": [
+    {
+      "adapter_id": "fixture.btrfs-readonly",
+      "status": "unsupported",
+      "evidence_sha256": null,
+      "coverage": [
+        "btrfs_scrub_status"
+      ],
+      "warnings": [
+        "fixture only; no host probe performed"
+      ]
+    }
+  ],
+  "execution_performed": false,
+  "side_effects": false,
+  "live_execution": false,
+  "result_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+}
