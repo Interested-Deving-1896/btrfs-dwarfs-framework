@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/home-storage-scrubber-result-1.0.0.json",
+  "title": "BDFS Home and Storage Scrubber Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "engine",
+    "plan_sha256",
+    "source_inventory_sha256",
+    "overall_status",
+    "adapter_evidence",
+    "execution_performed",
+    "side_effects",
+    "live_execution",
+    "result_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "engine": {
+      "const": "bdfs-home-storage-metadata-scrubber"
+    },
+    "plan_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "source_inventory_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "overall_status": {
+      "enum": [
+        "passed",
+        "failed",
+        "partial",
+        "not_assessed"
+      ]
+    },
+    "adapter_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "adapter_id",
+          "status",
+          "evidence_sha256",
+          "coverage",
+          "warnings"
+        ],
+        "properties": {
+          "adapter_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "unsupported",
+              "unknown",
+              "skipped"
+            ]
+          },
+          "evidence_sha256": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "execution_performed": {
+      "const": false
+    },
+    "side_effects": {
+      "const": false
+    },
+    "live_execution": {
+      "const": false
+    },
+    "result_sha256": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
