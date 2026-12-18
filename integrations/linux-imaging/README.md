@@ -55,7 +55,7 @@ The first implementation milestone is **offline, deterministic, plan-only**:
 - No implicit paths, credentials, or default output destinations.
 - Mutating operations remain unavailable until their own implementation, tests, recovery design, and authorization gate are reviewed.
 
-The BDFS job schema at `schemas/bdfs/linux-imaging-job.schema.json` deliberately fixes `execution_mode` to `plan-only` and `mutations_authorized` to `false`. This matches the Suite planner's current `dry_run: true` and `execution_allowed: false` boundary. It is a request/plan contract, not an execution capability grant.
+The BDFS request schema at `schemas/bdfs/linux-imaging-job.schema.json` and artifact record schema at `schemas/bdfs/linux-imaging-artifact.schema.json` deliberately fixes `execution_mode` to `plan-only` and `mutations_authorized` to `false`. This matches the Suite planner's current `dry_run: true` and `execution_allowed: false` boundary. These are declarative contracts, not execution capability grants. Artifact records require SHA-256, immutable/read-only semantics, explicit source generation and revision provenance, and evidence-bearing validation status.
 
 ## Planned lifecycle
 
