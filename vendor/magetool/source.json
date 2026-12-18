@@ -19,21 +19,40 @@
   },
   "components": [
     {
-      "id": "cli",
-      "path": "cli/",
-      "language": "TypeScript",
-      "runtime": "Node.js >=18",
-      "capabilities": ["repository_inspection", "security_pattern_audit", "pull_request_review_report"],
+      "id": "backend",
+      "path": "backend/",
+      "language": "Python",
+      "capabilities": [
+        "media_processing_api",
+        "document_processing_api"
+      ],
+      "qualification": "pending"
+    },
+    {
+      "id": "bdfs_offline_adapter",
+      "path": "scripts/",
+      "language": "Python",
+      "runtime": "Python 3",
+      "capabilities": [
+        "bounded_workspace_inventory",
+        "sha256_file_manifest",
+        "credential_pattern_findings_without_snippets",
+        "offline_read_only_advisory_report"
+      ],
       "transport": "local_cli",
       "qualification": "pending"
     },
     {
-      "id": "mcp",
-      "path": "cli/src/mcp/",
+      "id": "cli",
+      "path": "cli/",
       "language": "TypeScript",
       "runtime": "Node.js >=18",
-      "capabilities": ["stdio_mcp_server", "repository_inspection_tool", "security_audit_tool", "review_report_tool"],
-      "transport": "stdio_only_initially",
+      "capabilities": [
+        "repository_inspection",
+        "security_pattern_audit",
+        "pull_request_review_report"
+      ],
+      "transport": "local_cli",
       "qualification": "pending"
     },
     {
@@ -41,21 +60,34 @@
       "path": "frontend/",
       "language": "TypeScript",
       "runtime": "Node.js",
-      "capabilities": ["media_processing_ui", "document_tools", "graphic_canvas"],
+      "capabilities": [
+        "media_processing_ui",
+        "document_tools",
+        "graphic_canvas"
+      ],
       "qualification": "pending"
     },
     {
-      "id": "backend",
-      "path": "backend/",
-      "language": "Python",
-      "capabilities": ["media_processing_api", "document_processing_api"],
+      "id": "mcp",
+      "path": "cli/src/mcp/",
+      "language": "TypeScript",
+      "runtime": "Node.js >=18",
+      "capabilities": [
+        "stdio_mcp_server",
+        "repository_inspection_tool",
+        "security_audit_tool",
+        "review_report_tool"
+      ],
+      "transport": "stdio_only_initially",
       "qualification": "pending"
     },
     {
       "id": "worker",
       "path": "backend/worker/",
       "language": "Python",
-      "capabilities": ["background_media_processing"],
+      "capabilities": [
+        "background_media_processing"
+      ],
       "qualification": "pending"
     }
   ],
