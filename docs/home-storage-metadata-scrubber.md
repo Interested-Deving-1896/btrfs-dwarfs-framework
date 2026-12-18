@@ -37,7 +37,7 @@ A Btrfs scrub is an integrity operation, not a privacy metadata remover. Removin
 6. **Verify** — read back the result and compare expected metadata/content/integrity evidence.
 7. **Reconcile** — report completed, failed, unsupported, skipped and drift-invalidated work.
 
-The current planner implements only offline validation/planning and drift detection. It deliberately has no execution adapter.
+The current planner implements offline validation/planning, drift detection and deterministic reconciliation of caller-supplied adapter evidence. `build_result()` verifies the plan digest, validates evidence identifiers/statuses/digests, and refuses to report unsupported or unknown evidence as a full pass. It deliberately has no execution adapter and does not collect evidence itself.
 
 ## Scope and path rules
 
@@ -77,7 +77,9 @@ No upstream implementation is copied or vendored in this stage. Pin exact commit
 
 - `tools/home_storage_scrubber/planner.py` — deterministic, side-effect-free planner.
 - `schemas/home-storage-scrubber-inventory.schema.json` — v1 inventory contract.
-- `tests/fixtures/home-storage-scrubber/inventory-v1.json` — fixture.
+- `schemas/home-storage-scrubber-plan.schema.json` — v1 deterministic plan contract.
+- `schemas/home-storage-scrubber-result.schema.json` — v1 result and adapter-evidence contract.
+- `tests/fixtures/home-storage-scrubber/inventory-v1.json` and `result-v1.json` — representative input/evidence fixtures.
 - `tests/test_home_storage_scrubber_planner.py` — offline boundary and drift tests.
 
 ## Run the prototype tests
@@ -85,7 +87,8 @@ No upstream implementation is copied or vendored in this stage. Pin exact commit
 ```sh
 python3 -m unittest discover -s tests -p 'test_home_storage_scrubber_planner.py' -v
 python3 -m json.tool schemas/home-storage-scrubber-inventory.schema.json >/dev/null
-python3 -m json.tool tests/fixtures/home-storage-scrubber/inventory-v1.json >/dev/null
+for schema in schemas/home-storage-scrubber-*.schema.json; do python3 -m json.tool "$schema" >/dev/null; done
+for fixture in tests/fixtures/home-storage-scrubber/*.json; do python3 -m json.tool "$fixture" >/dev/null; done
 ```
 
 ## Not enabled
