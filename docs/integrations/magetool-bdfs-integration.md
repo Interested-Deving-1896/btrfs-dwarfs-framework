@@ -105,3 +105,32 @@ Before packaging:
 ## Current limitations
 
 This tranche records architecture and provenance only. It does not claim that MageTool has been installed, built, integrated into the BDFS CLI, exposed in a userspace image, or qualified for production use.
+
+
+## BDFS-owned offline adapter (qualification tranche 2)
+
+The first adapter is deliberately BDFS-owned rather than a direct invocation of MageTool's untrusted CLI/MCP implementation. It inventories one explicitly selected local workspace, hashes regular files, and reports a small set of credential-like patterns without returning matched values or source snippets.
+
+Run it explicitly:
+
+```sh
+python3 scripts/magetool-bdfs-audit.py --workspace /path/to/approved/workspace
+```
+
+The adapter:
+- requires an existing directory and resolves the selected root before traversal;
+- does not follow symlinks, and records links as links without opening their targets;
+- rejects entries that resolve outside the approved root;
+- applies deterministic ordering and bounded depth, file-count, per-file-size and total-byte limits;
+- opens candidate files with `O_NOFOLLOW` where the platform provides it and verifies the opened object is a regular file;
+- emits only paths, rule identifiers and severity for findings; it never emits matched secret values or file excerpts;
+- produces stable JSON with no timestamps or machine-specific absolute paths;
+- does not execute Git, shell commands, package scripts, MageTool code, MCP servers or network requests.
+
+The scanner is intentionally narrow and advisory. Its patterns are not a substitute for a dedicated secret scanner, and neither positive nor negative results authorize a security decision. Symlink records contain only a boolean escape indicator, not the target path.
+
+Offline tests cover deterministic output, credential-value redaction, symlink non-following, depth/file/byte limits and non-directory roots. This adapter does not yet qualify MageTool's original CLI/MCP code; that requires a separate upstream patch review and runtime test tranche.
+
+## Remaining component qualification
+
+The frontend, backend and worker remain deferred and independently unqualified. Their dependency lockfiles and service routes require separate review before recipes are added. In particular, deployment workflows and environment examples in upstream MageTool are reference material only and must not be copied into BDFS automation or executed as part of this integration.
