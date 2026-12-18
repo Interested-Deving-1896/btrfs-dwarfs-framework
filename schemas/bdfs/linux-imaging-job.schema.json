@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/schemas/bdfs/linux-imaging-job.schema.json",
+  "title": "BDFS Linux Imaging Job Request",
+  "description": "Declarative, offline-first Linux imaging request. Version 1 is plan-only and grants no execution or mutation authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "operation",
+    "execution_mode",
+    "source",
+    "backend",
+    "authorization"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "operation": {
+      "enum": [
+        "discover",
+        "inspect",
+        "compose",
+        "customize",
+        "export",
+        "import",
+        "restore",
+        "deploy"
+      ]
+    },
+    "execution_mode": { "const": "plan-only" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "generation"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "artifact",
+            "rootfs-directory",
+            "iso",
+            "disk-image",
+            "oci-layout",
+            "unknown"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 2,
+          "pattern": "^/"
+        },
+        "generation": {
+          "enum": ["current", "legacy", "next", "unknown"]
+        },
+        "repository": { "type": "string", "format": "uri" },
+        "revision": {
+          "type": "string",
+          "pattern": "^(unknown|[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 2,
+          "pattern": "^/"
+        },
+        "artifact_format": {
+          "enum": [
+            "iso",
+            "raw",
+            "qcow2",
+            "vmdk",
+            "dwarfs",
+            "rootfs-tar",
+            "oci-layout",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "backend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection"],
+      "properties": {
+        "selection": { "enum": ["unselected", "pinned"] },
+        "backend_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(unknown|[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "requested_capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "discover",
+              "inspect",
+              "compose",
+              "customize",
+              "validate",
+              "export",
+              "import",
+              "restore",
+              "deploy"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "selection": { "const": "pinned" } } },
+          "then": { "required": ["backend_id", "revision"] }
+        },
+        {
+          "if": { "properties": { "selection": { "const": "unselected" } } },
+          "then": { "not": { "anyOf": [{ "required": ["backend_id"] }, { "required": ["revision"] }] } }
+        }
+      ]
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mutations_authorized"],
+      "properties": {
+        "mutations_authorized": { "const": false },
+        "authorization_reference": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "target_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested_by": { "type": "string", "maxLength": 128 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string", "maxLength": 2048 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": ["compose", "customize", "export", "import", "restore", "deploy"]
+          }
+        }
+      },
+      "then": { "required": ["destination"] }
+    }
+  ]
+}
