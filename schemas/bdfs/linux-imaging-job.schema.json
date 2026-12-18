@@ -54,7 +54,7 @@
           "pattern": "^/"
         },
         "generation": {
-          "enum": ["current", "legacy", "next", "unknown"]
+          "enum": ["next", "legacy", "unknown"]
         },
         "repository": { "type": "string", "format": "uri" },
         "revision": {
