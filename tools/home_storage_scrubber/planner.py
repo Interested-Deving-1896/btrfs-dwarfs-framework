@@ -174,12 +174,17 @@ def build_result(plan: dict[str, Any], adapter_evidence: list[dict[str, Any]] | 
         digest = item.get("evidence_sha256")
         if digest is not None and (not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)):
             raise PlanError("evidence_sha256 must be lowercase SHA-256")
+        coverage = item.get("coverage", [])
+        warnings = item.get("warnings", [])
+        if (not isinstance(coverage, list) or not all(isinstance(x, str) for x in coverage)
+                or not isinstance(warnings, list) or not all(isinstance(x, str) for x in warnings)):
+            raise PlanError("coverage and warnings must be string arrays")
         normalized.append({
             "adapter_id": adapter_id,
             "status": status,
             "evidence_sha256": digest,
-            "coverage": sorted(set(item.get("coverage", []))),
-            "warnings": sorted(set(item.get("warnings", []))),
+            "coverage": sorted(set(coverage)),
+            "warnings": sorted(set(warnings)),
         })
     normalized.sort(key=lambda item: item["adapter_id"])
     if any(item["status"] == "failed" for item in normalized):
