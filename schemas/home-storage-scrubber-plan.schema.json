@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/home-storage-scrubber-plan-1.0.0.json",
+  "title": "BDFS Home and Storage Scrubber Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "engine",
+    "domain",
+    "scope",
+    "source_inventory_sha256",
+    "actions",
+    "entries",
+    "side_effects",
+    "live_execution",
+    "plan_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "engine": {
+      "const": "bdfs-home-storage-metadata-scrubber"
+    },
+    "domain": {
+      "enum": [
+        "filesystem_integrity",
+        "filesystem_metadata",
+        "file_content_metadata",
+        "storage_device_metadata"
+      ]
+    },
+    "scope": {
+      "type": "object"
+    },
+    "source_inventory_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "status",
+          "authorization_required",
+          "entry_ids"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "planned_read_only",
+              "blocked_separate_authorization",
+              "unsupported_operation"
+            ]
+          },
+          "authorization_required": {
+            "type": "boolean"
+          },
+          "entry_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "home",
+              "subvolume",
+              "mount",
+              "partition",
+              "device",
+              "file"
+            ]
+          }
+        }
+      }
+    },
+    "side_effects": {
+      "const": false
+    },
+    "live_execution": {
+      "const": false
+    },
+    "plan_sha256": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
