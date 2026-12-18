@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "domain": "filesystem_metadata",
+  "scope": {
+    "root": "/home/example",
+    "scope_id": "home-example",
+    "filesystem_uuid": "fixture-btrfs-uuid",
+    "include_mounts": []
+  },
+  "entries": [
+    {
+      "id": "home-root",
+      "path": "/home/example",
+      "kind": "home",
+      "metadata_coverage": ["ownership", "mode", "acl", "xattr", "timestamps", "btrfs_subvolume"]
+    },
+    {
+      "id": "file-001",
+      "path": "/home/example/Documents/report.pdf",
+      "kind": "file",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "metadata_coverage": ["ownership", "mode", "xattr", "embedded_file_metadata"]
+    }
+  ]
+}
