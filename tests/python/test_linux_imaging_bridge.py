@@ -21,11 +21,7 @@ def fixture_job() -> dict:
         "job_id": "fixture-linux-image-002",
         "operation": "inspect",
         "execution_mode": "plan-only",
-        "source": {
-            "kind": "iso",
-            "path": "/fixtures/example.iso",
-            "generation": "next",
-        },
+        "source": {"kind": "iso", "path": "/fixtures/example.iso", "generation": "next"},
         "backend": {
             "selection": "pinned",
             "backend_id": "next",
@@ -38,7 +34,7 @@ def fixture_job() -> dict:
 
 def fixture_description() -> dict:
     return {
-        "contract_version": "1.0.0",
+        "contract_version": "v1",
         "backend_id": "next",
         "generation": "next",
         "display_name": "Next generation",
@@ -68,13 +64,42 @@ class LinuxImagingBridgeTests(unittest.TestCase):
             (ROOT / "schemas/bdfs/linux-imaging-job.schema.json").read_text(encoding="utf-8")
         )
 
-    def test_matching_suite_snapshot_produces_blocked_non_executable_plan(self) -> None:
+    def test_unverified_inventory_produces_blocked_non_executable_plan(self) -> None:
         result = build_plan(fixture_job(), fixture_description(), fixture_capabilities(), self.schema)
         self.assertEqual("blocked", result["result"])
         self.assertEqual("unverified", result["inventory_status"])
         self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["mutations_authorized"])
         self.assertFalse(result["writes_performed"])
+
+    def test_reviewed_supported_capability_produces_metadata_only_plan(self) -> None:
+        capabilities = fixture_capabilities()
+        capabilities["inventory_status"] = "reviewed"
+        capabilities["capabilities"] = [{
+            "id": "inspect",
+            "status": "supported",
+            "evidence": [{
+                "source_revision": "a" * 40,
+                "evidence_ref": "tests/fixtures/inspect-contract.json",
+                "kind": "automated-test",
+            }],
+        }]
+        result = build_plan(fixture_job(), fixture_description(), capabilities, self.schema)
+        self.assertEqual("plan-only", result["result"])
+        self.assertFalse(result["execution_allowed"])
+        self.assertFalse(result["mutations_authorized"])
+        self.assertFalse(result["writes_performed"])
+
+    def test_partial_capability_does_not_qualify_request(self) -> None:
+        capabilities = fixture_capabilities()
+        capabilities["inventory_status"] = "reviewed"
+        capabilities["capabilities"] = [{
+            "id": "inspect", "status": "partial",
+            "evidence": [{"source_revision": "a" * 40, "evidence_ref": "docs/audit.md", "kind": "audit"}],
+        }]
+        result = build_plan(fixture_job(), fixture_description(), capabilities, self.schema)
+        self.assertEqual("blocked", result["result"])
+        self.assertIn("inspect", result["unsupported_or_unverified_capabilities"])
 
     def test_backend_revision_mismatch_is_rejected(self) -> None:
         description = fixture_description()
@@ -100,6 +125,30 @@ class LinuxImagingBridgeTests(unittest.TestCase):
         with self.assertRaises(PlanError):
             build_plan(job, fixture_description(), fixture_capabilities(), self.schema)
 
+    def test_malformed_or_duplicate_capabilities_are_rejected(self) -> None:
+        for entries in (
+            ["not-an-object"],
+            [{"id": "Inspect", "status": "supported", "evidence": [{"source_revision": "a" * 40, "evidence_ref": "x", "kind": "test"}]}],
+            [
+                {"id": "inspect", "status": "unverified", "evidence": []},
+                {"id": "inspect", "status": "unverified", "evidence": []},
+            ],
+        ):
+            capabilities = fixture_capabilities()
+            capabilities["capabilities"] = entries
+            with self.subTest(entries=entries), self.assertRaises(PlanError):
+                build_plan(fixture_job(), fixture_description(), capabilities, self.schema)
+
+    def test_stale_capability_evidence_is_rejected(self) -> None:
+        capabilities = fixture_capabilities()
+        capabilities["inventory_status"] = "reviewed"
+        capabilities["capabilities"] = [{
+            "id": "inspect", "status": "supported",
+            "evidence": [{"source_revision": "b" * 40, "evidence_ref": "tests/test.py", "kind": "test"}],
+        }]
+        with self.assertRaises(PlanError):
+            build_plan(fixture_job(), fixture_description(), capabilities, self.schema)
+
     def test_cli_runs_against_fixture_files_without_backend_execution(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             paths = {}
@@ -113,16 +162,12 @@ class LinuxImagingBridgeTests(unittest.TestCase):
                 paths[name] = str(path)
             completed = subprocess.run(
                 [
-                    sys.executable,
-                    str(ROOT / "scripts/linux_imaging_plan.py"),
+                    sys.executable, str(ROOT / "scripts/linux_imaging_plan.py"),
                     "--job", paths["job"],
                     "--suite-description", paths["description"],
                     "--suite-capabilities", paths["capabilities"],
                 ],
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=10,
+                check=False, capture_output=True, text=True, timeout=10,
             )
             self.assertEqual(0, completed.returncode, completed.stderr)
             result = json.loads(completed.stdout)
