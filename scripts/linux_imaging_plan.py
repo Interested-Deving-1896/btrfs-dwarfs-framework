@@ -62,11 +62,15 @@ def build_plan(
     for field, expected in required_description.items():
         if description.get(field) != expected:
             raise PlanError(f"Suite description {field!r} does not match the pinned request")
+    if description.get("generation") != job["source"]["generation"]:
+        raise PlanError("Suite generation does not match the job source generation")
 
     if capabilities.get("backend_id") != backend_id:
         raise PlanError("Suite capability snapshot backend_id does not match the request")
     if capabilities.get("source_revision") != revision:
         raise PlanError("Suite capability snapshot source_revision does not match the request")
+    if capabilities.get("source_repository") != description.get("source_repository"):
+        raise PlanError("Suite capability snapshot source_repository does not match its description")
     if capabilities.get("adapter_mode") != "metadata-only":
         raise PlanError("Suite capability snapshot is not metadata-only")
     if capabilities.get("execution_available") is not False:
