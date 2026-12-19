@@ -57,6 +57,16 @@ The first implementation milestone is **offline, deterministic, plan-only**:
 
 The BDFS request schema at `schemas/bdfs/linux-imaging-job.schema.json` and artifact record schema at `schemas/bdfs/linux-imaging-artifact.schema.json` deliberately fixes `execution_mode` to `plan-only` and `mutations_authorized` to `false`. This matches the Suite planner's current `dry_run: true` and `execution_allowed: false` boundary. These are declarative contracts, not execution capability grants. Artifact records require SHA-256, immutable/read-only semantics, explicit source generation and revision provenance, and evidence-bearing validation status.
 
+## Offline Suite metadata bridge
+
+`scripts/linux_imaging_plan.py` reconciles a BDFS job with caller-supplied JSON snapshots from the Suite `MetadataOnlyBackendAdapter.describe()` and `.capabilities()` methods. Example:
+
+```sh
+python3 scripts/linux_imaging_plan.py --job job.json --suite-description suite-description.json --suite-capabilities suite-capabilities.json
+```
+
+The bridge checks the explicit backend ID, immutable revision, generation, source-repository identity, and metadata-only/no-execution flags. It emits deterministic JSON and exits nonzero for malformed or mismatched inputs. With the Suite's current `inventory_status=unverified` and empty capability lists, the result is `blocked`; it never promotes a backend or enables execution. The bridge consumes supplied snapshots only: it does not import the Suite, contact GitHub, discover backends, inspect the host, or spawn backend processes. The fixtures are contract evidence, not live Suite runtime evidence.
+
 ## Planned lifecycle
 
 1. **Discover** explicitly supplied source roots and registered backend descriptors (read-only).
