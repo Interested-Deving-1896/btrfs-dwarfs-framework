@@ -65,7 +65,7 @@ The BDFS request schema at `schemas/bdfs/linux-imaging-job.schema.json` and arti
 python3 scripts/linux_imaging_plan.py --job job.json --suite-description suite-description.json --suite-capabilities suite-capabilities.json
 ```
 
-The bridge checks the explicit backend ID, immutable revision, generation, source-repository identity, and metadata-only/no-execution flags. It emits deterministic JSON and exits nonzero for malformed or mismatched inputs. With the Suite's current `inventory_status=unverified` and empty capability lists, the result is `blocked`; it never promotes a backend or enables execution. The bridge consumes supplied snapshots only: it does not import the Suite, contact GitHub, discover backends, inspect the host, or spawn backend processes. The fixtures are contract evidence, not live Suite runtime evidence.
+The bridge checks the explicit backend ID, immutable revision, generation, source-repository identity, and metadata-only/no-execution flags. It follows the Suite v1 capability contract: inventory states are `unverified` or `reviewed`, and individual capability states are `supported`, `partial`, `unsupported`, or `unverified`. A requested capability qualifies for a `plan-only` result only when the inventory is reviewed and that capability is explicitly `supported` with evidence tied to the exact pinned source revision. The Suite's current unverified, empty inventories therefore produce `blocked`; malformed, duplicate, stale-evidence, or identity-mismatched snapshots are rejected. The bridge consumes supplied snapshots only: it does not import the Suite, contact GitHub, discover backends, inspect the host, or spawn backend processes. The fixtures are contract evidence, not live Suite runtime evidence.
 
 ## Planned lifecycle
 
