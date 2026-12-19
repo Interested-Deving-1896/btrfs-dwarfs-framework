@@ -64,3 +64,19 @@ This directory is documentation only. It does not install files, add a Make targ
 - [BDFS architecture](../../doc/architecture.md)
 - [BDFS Dev Container integration](../devcontainer/README.md)
 - [BDFS OSTree integration](../ostree/README.md)
+
+
+## Verified BDFS workspace interface (source inspection)
+
+The current BDFS `main` implementation has now been inspected at the command and backend level:
+
+- `bdfs dev create --name NAME --source PATH --backend btrfs|overlay|dwarfs` creates a managed workspace. The backend implementation requires `PATH` to be a directory (`[[ -d "$source" ]]`), so an ISO file cannot be passed directly as the workspace source.
+- The BTRFS backend requires a BTRFS filesystem and creates a snapshot or subvolume.
+- The overlay backend bind-mounts the source as a read-only lower layer, mounts a tmpfs or caller-provided upper layer, and mounts an overlayfs merged view.
+- `bdfs dev demote NAME --compression ALGO --keep` uses `mkdwarfs` to create `$BDFS_STATE_DIR/NAME/NAME.dwarfs`. Without `--keep`, the backend workspace is torn down after demotion.
+- `bdfs dev drop` removes the managed workspace; optional OSTree commit/publish operations write repository state and can deploy a new boot target.
+- The Dev Container integration's export/import helpers are container-image operations; they do not define a generic ISO-file import contract.
+
+This resolves part of the API-discovery question but not the artifact adapter itself. A safe future ISO workflow would first need a host-controlled staging directory, copy the caller's ISO into that directory without moving the source, verify the copy by SHA-256, and only then create a BDFS workspace from the directory. The host must also own workspace naming, cleanup, and explicit confirmation before DwarFS demotion. No such copy, workspace creation, or demotion is implemented by this PR.
+
+These findings supersede the earlier uncertainty about the exact workspace command syntax, but they do **not** establish a safe single-file import API or make workspace lifecycle operations suitable for automatic invocation.
