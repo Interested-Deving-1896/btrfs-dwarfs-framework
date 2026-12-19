@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BDFS local vault descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "vault_id", "kind", "format_id", "storage_class", "source_sha", "enabled"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "vault_id": {"type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9][a-z0-9._-]+$"},
+    "kind": {"enum": ["encrypted_file", "secret_encryption", "kms", "knowledge", "snippet", "audit"]},
+    "format_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "storage_class": {"type": "string", "minLength": 1, "maxLength": 100},
+    "source_sha": {"type": ["string", "null"], "pattern": "^[0-9a-fA-F]{40,64}$"},
+    "enabled": {"const": false},
+    "notes": {"type": "string", "maxLength": 2000}
+  }
+}
