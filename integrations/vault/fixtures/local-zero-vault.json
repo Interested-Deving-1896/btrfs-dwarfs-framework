@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "vault_id": "local-zero-vault",
+  "kind": "encrypted_file",
+  "format_id": "zerovault-format-unqualified",
+  "storage_class": "local_file",
+  "source_sha": null,
+  "enabled": false,
+  "notes": "Fixture metadata only; not evidence of a qualified format."
+}
