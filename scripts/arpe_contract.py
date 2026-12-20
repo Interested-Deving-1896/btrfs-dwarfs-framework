@@ -69,9 +69,9 @@ def validate_job(job: Any) -> list[str]:
             elif parsed.scheme != "file" and not parsed.hostname:
                 errors.append("source.repository must include a host")
         if not _is_digest(source.get("commit"), GIT_SHA_RE):
-            errors.append("source.commit must be a full 40-character lowercase Git SHA")
+            errors.append("source.commit must be a full 40- or 64-character lowercase Git SHA")
         if not _is_digest(source.get("tree_sha"), GIT_SHA_RE):
-            errors.append("source.tree_sha must be a full 40-character lowercase Git tree SHA")
+            errors.append("source.tree_sha must be a full 40- or 64-character lowercase Git tree SHA")
         if not _is_digest(source.get("source_manifest_sha256"), SHA256_RE):
             errors.append("source.source_manifest_sha256 must be a SHA-256 digest")
     recipe = job.get("recipe")
