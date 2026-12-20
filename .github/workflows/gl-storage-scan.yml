@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Scan all projects storage (all pages)
         run: |
+          # shellcheck disable=SC1036,SC1083,SC1088,SC2259,SC2261
+          # This step embeds Python source in python3 -c strings; ShellCheck otherwise parses Python syntax as shell.
           set -euo pipefail
 
           # Fetch all projects under openos-project recursively, all pages
