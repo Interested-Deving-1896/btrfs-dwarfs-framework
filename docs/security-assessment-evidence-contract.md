@@ -60,7 +60,7 @@ This draft deliberately does not define BUN fields or assert a BUN mapping. BUN 
 
 ## Validation
 
-The schema uses JSON Schema Draft 2020-12. The lightweight Python test checks schema/fixture invariants using the standard library; it is **not** a complete JSON Schema validator. The BDFS CI profile-validation job now installs the pinned `jsonschema==4.24.0` dependency and runs `tests/security/validate_security_assessment_schema.py`, which performs full Draft 2020-12 schema validation against the synthetic positive and negative fixtures. It also verifies that an unreviewed record cannot be promoted to `qualified` and that unknown root fields are rejected.
+The schema uses JSON Schema Draft 2020-12. The lightweight Python test checks schema/fixture invariants using the standard library; it is **not** a complete JSON Schema validator. The BDFS CI profile-validation job now installs the pinned `jsonschema==4.24.0` dependency and runs `tests/security/validate_security_assessment_schema.py`, which performs full Draft 2020-12 schema validation against the synthetic positive and negative fixtures. It also verifies that an unreviewed record cannot be promoted to `qualified`, unknown root fields are rejected, and cross-field invariants hold: assessment completion cannot precede its start, finding line ranges must provide both endpoints in ascending order, and subject identities and finding IDs must be unique. These semantic checks are implemented in the validation harness because portable JSON Schema cannot compare two instance values.
 
 Run the lightweight standard-library guard locally:
 
