@@ -81,7 +81,8 @@
         "conclusion",
         "execution_mode",
         "phase_inventory_complete",
-        "phase_results"
+        "phase_results",
+        "repository"
       ],
       "properties": {
         "workflow_name": {
@@ -155,6 +156,23 @@
         },
         "phase_inventory_complete": {
           "const": true
+        },
+        "repository": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "canonical_url"
+          ],
+          "properties": {
+            "provider": {
+              "const": "github"
+            },
+            "canonical_url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
         }
       }
     },
