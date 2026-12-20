@@ -30,6 +30,7 @@ class SecurityAssessmentContractTests(unittest.TestCase):
         self.assertEqual(fixture["schema_version"], "0.1.0-draft")
         self.assertEqual(fixture["provider"]["id"], "artex")
         self.assertTrue(fixture["provenance"]["mapper_id"])
+        self.assertEqual(fixture["findings"][0]["source_values"]["severity"], "informational")
         self.assertTrue(fixture["provenance"]["retrieved_at"])
 
     def test_qualified_records_require_review_provenance_in_schema(self):
