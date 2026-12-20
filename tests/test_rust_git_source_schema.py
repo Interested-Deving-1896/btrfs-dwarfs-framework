@@ -19,6 +19,7 @@ class RustGitSourceSchemaTests(unittest.TestCase):
         self.assertTrue({"full_pipeline_flush", "rust", "source_revision", "source_release_id"} <= required)
         flush = self.schema["properties"]["full_pipeline_flush"]
         self.assertEqual("live", flush["properties"]["execution_mode"]["const"])
+        self.assertIn("repository", flush["required"])
         self.assertEqual("success", flush["properties"]["conclusion"]["const"])
         self.assertIs(True, flush["properties"]["phase_inventory_complete"]["const"])
         phases = flush["properties"]["phase_results"]
