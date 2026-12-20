@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Full Draft 2020-12 validation for the draft security evidence contract.
+
+Requires the pinned jsonschema dependency installed by the BDFS CI job.
+The fixtures are synthetic and contain no live assessment data.
+"""
+from copy import deepcopy
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA_PATH = ROOT / "schemas/bdfs/security-assessment-evidence.schema.json"
+VALID_PATH = ROOT / "tests/fixtures/security-assessment/valid-artex-fixture.json"
+INVALID_PATH = ROOT / "tests/fixtures/security-assessment/invalid-missing-required-fields.json"
+
+
+def load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def main() -> int:
+    schema = load(SCHEMA_PATH)
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+
+    valid = load(VALID_PATH)
+    errors = list(validator.iter_errors(valid))
+    if errors:
+        raise SystemExit("valid synthetic fixture rejected:\n" + "\n".join(
+            f"- {error.json_path}: {error.message}" for error in errors
+        ))
+    if valid.get("qualification", {}).get("status") != "unqualified":
+        raise SystemExit("synthetic fixture must remain unqualified")
+
+    invalid = load(INVALID_PATH)
+    invalid_errors = list(validator.iter_errors(invalid))
+    if not invalid_errors:
+        raise SystemExit("negative fixture unexpectedly passed schema validation")
+
+    qualified_without_review = deepcopy(valid)
+    qualified_without_review["qualification"]["status"] = "qualified"
+    qualified_errors = list(validator.iter_errors(qualified_without_review))
+    if not qualified_errors:
+        raise SystemExit("qualified record without review provenance unexpectedly passed")
+
+    unknown_root_field = deepcopy(valid)
+    unknown_root_field["unexpected_untrusted_field"] = True
+    if not list(validator.iter_errors(unknown_root_field)):
+        raise SystemExit("unknown root field unexpectedly passed strict schema validation")
+
+    print(
+        "BDFS security-assessment draft schema: valid fixture accepted; "
+        "negative, unreviewed-qualified, and unknown-field fixtures rejected."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
