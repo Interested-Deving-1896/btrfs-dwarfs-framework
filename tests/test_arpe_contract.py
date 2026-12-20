@@ -127,6 +127,19 @@ class ArpeContractTests(unittest.TestCase):
             errors = arpe_contract.verify_artifact_manifest(manifest, output)
             self.assertTrue(any("symlink" in error for error in errors))
 
+    def test_artifact_verifier_detects_persisted_manifest_tampering(self):
+        job = self.load_job()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "main.rs").write_text("fn main() {}\\n", encoding="utf-8")
+            output = root / "artifact"
+            manifest = arpe_contract.fake_build(job, source, output)
+            (output / "artifact-manifest.json").write_text("{}\\n", encoding="utf-8")
+            errors = arpe_contract.verify_artifact_manifest(manifest, output)
+            self.assertTrue(any("persisted artifact manifest differs" in error for error in errors))
+
     def test_source_symlinks_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
