@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1.0-draft",
+  "assessment_id": "invalid-fixture",
+  "provider": { "id": "artex", "name": "ARTEX" },
+  "assessment": { "kind": "security-assessment", "status": "completed" },
+  "subjects": [],
+  "findings": [],
+  "coverage": { "status": "unknown" },
+  "provenance": {
+    "source": "synthetic://invalid",
+    "retrieved_at": "2026-12-19T10:06:00Z",
+    "mapper_id": "uaapi-artex",
+    "mapper_version": "0.1.0"
+  },
+  "qualification": { "status": "qualified", "reasons": [] }
+}
