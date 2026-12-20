@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "engine": "KPort ARPE",
+  "package": "fixture",
+  "source_url": "https://example.invalid/fixture/source.git",
+  "requested_revision": "v1.0.0",
+  "resolved_commit": "1111111111111111111111111111111111111111",
+  "resolved_tree": "2222222222222222222222222222222222222222",
+  "namespace_path": "packages/fixture/1111111111111111111111111111111111111111",
+  "files": [
+    {
+      "path": "Cargo.toml",
+      "size": 1,
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ]
+}
