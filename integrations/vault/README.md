@@ -15,6 +15,8 @@ BDFS owns local filesystem/storage, encrypted-artifact staging and format descri
 - `snippet`: developer snippet stores.
 - `audit`: classification only; central audit-vault ownership remains with FSA #1446.
 
+FSA additionally distinguishes `key_recovery` and `credential_vault` as cross-repository classification categories. They are intentionally not BDFS storage kinds: key recovery is a cryptographic primitive rather than a storage format, and credential-vault classification does not authorize BDFS to read, store, migrate, expose, or operate credentials.
+
 A repository is not a secrets backend merely because its name contains "Vault".
 
 ## Validation
