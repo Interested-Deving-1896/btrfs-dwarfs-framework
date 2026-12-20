@@ -318,3 +318,7 @@ for the underlying accessibility reference.
 <!-- AI:start:license -->
 [MIT](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
 <!-- AI:end:license -->
+
+## Meta Mirror BDFS Blended Namespace
+
+The [Meta Mirror BDFS Blended Namespace](Meta%20Mirror%20BDFS%20Blended%20Namespace/README.md) is the verified release-package namespace for repositories that pass FSA's full-pipeline, mirror, Rust-build, and trusted-provenance gates. It includes separate [FSA Backend](Meta%20Mirror%20BDFS%20Blended%20Namespace/FSA%20Backend/README.md) and [KPort Backend](Meta%20Mirror%20BDFS%20Blended%20Namespace/KPort%20Backend/README.md) contracts and a shared Rust validation core.
