@@ -25,7 +25,7 @@ jobs:
             COUNT=$(printf '%s' "${BATCH}" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))")
             echo "Page ${PAGE}: ${COUNT} projects"
             if [ "${COUNT}" -eq 0 ]; then break; fi
-            printf '%s\\n' "${BATCH}" >> "${PAGES_FILE}"
+            printf '%s\n' "${BATCH}" >> "${PAGES_FILE}"
             PAGE=$((PAGE + 1))
             if [ "${PAGE}" -gt 20 ]; then break; fi  # safety cap
           done
