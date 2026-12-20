@@ -311,6 +311,16 @@ def verify_artifact_manifest(manifest: dict[str, Any], artifact_root: Path) -> l
         return ["artifact_root does not exist or cannot be resolved"]
     if not root.is_dir():
         return ["artifact_root must be a directory"]
+    manifest_path = root / "artifact-manifest.json"
+    if manifest_path.is_symlink() or not manifest_path.is_file():
+        errors.append("persisted artifact-manifest.json is missing or unsafe")
+    else:
+        try:
+            persisted = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if persisted != manifest:
+                errors.append("persisted artifact manifest differs from the supplied manifest")
+        except (OSError, json.JSONDecodeError):
+            errors.append("persisted artifact manifest is unreadable or invalid")
     expected = {item["path"]: item for item in manifest["outputs"]}
     actual: set[str] = set()
     for path in sorted(root.rglob("*")):
