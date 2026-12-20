@@ -71,3 +71,10 @@ class MetapackageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_unicode_repository_identity_uses_fsa_canonical_json_rules(self):
+        p=component(owner="org",name="repo")
+        p["repository"]["canonical_url"]="https://example.invalid/caf\u00e9"
+        p["package_id"]=module.expected_package_id(p)
+        self.assertEqual([],module.validate_component(p))
