@@ -75,7 +75,10 @@
         "identifier": { "type": "string", "minLength": 1, "maxLength": 2048 },
         "display_name": { "type": "string", "maxLength": 512 },
         "version": { "type": "string", "maxLength": 256 },
-        "digest": { "type": "string", "pattern": "^(sha256|sha384|sha512):[A-Fa-f0-9]+$" }
+        "digest": {
+          "type": "string",
+          "pattern": "^(sha256:[A-Fa-f0-9]{64}|sha384:[A-Fa-f0-9]{96}|sha512:[A-Fa-f0-9]{128})$"
+        }
       }
     },
     "finding": {
