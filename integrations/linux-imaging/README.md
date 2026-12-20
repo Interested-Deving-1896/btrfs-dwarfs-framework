@@ -67,6 +67,17 @@ python3 scripts/linux_imaging_plan.py --job job.json --suite-description suite-d
 
 The bridge checks the explicit backend ID, immutable revision, generation, source-repository identity, and metadata-only/no-execution flags. It follows the Suite v1 capability contract: inventory states are `unverified` or `reviewed`, and individual capability states are `supported`, `partial`, `unsupported`, or `unverified`. A requested capability qualifies for a `plan-only` result only when the inventory is reviewed and that capability is explicitly `supported` with evidence tied to the exact pinned source revision. The Suite's current unverified, empty inventories therefore produce `blocked`; malformed, duplicate, stale-evidence, or identity-mismatched snapshots are rejected. The bridge consumes supplied snapshots only: it does not import the Suite, contact GitHub, discover backends, inspect the host, or spawn backend processes. The fixtures are contract evidence, not live Suite runtime evidence.
 
+
+## Read-only artifact integrity verification
+
+`scripts/linux_imaging_artifact_verify.py` verifies an existing artifact record against the bytes at its explicit path. Example:
+
+```sh
+python3 scripts/linux_imaging_artifact_verify.py --record artifact-record.json
+```
+
+The verifier validates the record against `schemas/bdfs/linux-imaging-artifact.schema.json`, requires a canonical absolute path to a regular non-symlink file, opens it read-only, streams SHA-256, and checks the recorded byte size and digest. It rejects a file that changes while being read. It emits a verification result only; it does not create or update records, copy artifacts, change permissions, mount filesystems, or invoke a backend. A successful digest check establishes byte integrity against the supplied record, not image bootability, authenticity, safety, or backend qualification. The test suite uses synthetic fixture bytes only.
+
 ## Planned lifecycle
 
 1. **Discover** explicitly supplied source roots and registered backend descriptors (read-only).
