@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -229,7 +230,13 @@ def fake_build(job: dict[str, Any], source_root: Path, artifact_root: Path) -> d
     source_files, inventory_digest = inventory_source(source_root)
     if artifact_root.exists() or artifact_root.is_symlink():
         raise ValueError("artifact_root must not already exist")
-    artifact_root.mkdir(parents=True, exist_ok=False)
+    temp_root = Path(tempfile.gettempdir()).resolve(strict=True)
+    parent = artifact_root.parent.resolve(strict=True)
+    try:
+        parent.relative_to(temp_root)
+    except ValueError as exc:
+        raise ValueError("fake-builder output must remain below the system temporary directory") from exc
+    artifact_root.mkdir(parents=False, exist_ok=False)
     output_payload = {
         "fixture_only": True,
         "job_id": job["job_id"],
