@@ -34,6 +34,9 @@ jobs:
       - name: Run unit tests
         run: bash tests/run-unit-tests.sh
 
+      - name: Test shallow-reclone safety gates
+        run: python3 tests/test_shallow_reclone_safety.py
+
       - name: Test GitLab Enhanced Go toolchain guards
         run: bash tests/test-go-toolchain.sh
 
