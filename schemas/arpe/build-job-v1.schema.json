@@ -3,68 +3,187 @@
   "title": "BDFS ARPE Fake-Builder Job Contract v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "job_id", "mode", "execution_authorized", "source", "recipe", "target", "toolchain", "isolation", "resource_limits"],
+  "required": [
+    "schema_version",
+    "job_id",
+    "mode",
+    "execution_authorized",
+    "source",
+    "recipe",
+    "target",
+    "toolchain",
+    "isolation",
+    "resource_limits"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "job_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{2,63}$"},
-    "mode": {"const": "fake-builder-contract"},
-    "execution_authorized": {"const": false},
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,63}$"
+    },
+    "mode": {
+      "const": "fake-builder-contract"
+    },
+    "execution_authorized": {
+      "const": false
+    },
     "source": {
-      "type": "object", "additionalProperties": false,
-      "required": ["repository", "commit", "tree_sha", "source_manifest_sha256"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "tree_sha",
+        "source_manifest_sha256"
+      ],
       "properties": {
-        "repository": {"type": "string", "minLength": 1},
-        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-        "tree_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-        "source_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "tree_sha": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "source_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "recipe": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "version", "sha256"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"},
-        "version": {"type": "string", "minLength": 1},
-        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "target": {
-      "type": "object", "additionalProperties": false,
-      "required": ["triple", "os", "architecture", "abi", "libc"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "triple",
+        "os",
+        "architecture",
+        "abi",
+        "libc"
+      ],
       "properties": {
-        "triple": {"type": "string", "minLength": 1},
-        "os": {"type": "string", "minLength": 1},
-        "architecture": {"type": "string", "minLength": 1},
-        "abi": {"type": "string", "minLength": 1},
-        "libc": {"type": "string", "minLength": 1}
+        "triple": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "libc": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "toolchain": {
-      "type": "object", "additionalProperties": false,
-      "required": ["name", "version", "sha256"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "sha256"
+      ],
       "properties": {
-        "name": {"type": "string", "minLength": 1},
-        "version": {"type": "string", "minLength": 1},
-        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "isolation": {
-      "type": "object", "additionalProperties": false,
-      "required": ["sandbox", "network", "secrets", "host_writes"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sandbox",
+        "network",
+        "secrets",
+        "host_writes"
+      ],
       "properties": {
-        "sandbox": {"const": "fixture-only"},
-        "network": {"const": false},
-        "secrets": {"const": "none"},
-        "host_writes": {"const": false}
+        "sandbox": {
+          "const": "fixture-only"
+        },
+        "network": {
+          "const": false
+        },
+        "secrets": {
+          "const": "none"
+        },
+        "host_writes": {
+          "const": false
+        }
       }
     },
     "resource_limits": {
-      "type": "object", "additionalProperties": false,
-      "required": ["timeout_seconds", "memory_mb", "disk_mb"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeout_seconds",
+        "memory_mb",
+        "disk_mb"
+      ],
       "properties": {
-        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 86400},
-        "memory_mb": {"type": "integer", "minimum": 1, "maximum": 1048576},
-        "disk_mb": {"type": "integer", "minimum": 1, "maximum": 1048576}
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "disk_mb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        }
       }
     }
   }
