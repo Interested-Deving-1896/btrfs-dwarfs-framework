@@ -190,6 +190,8 @@ def _sha256_file(path: Path) -> str:
 
 
 def inventory_source(source_root: Path) -> tuple[list[dict[str, Any]], str]:
+    if source_root.is_symlink():
+        raise ValueError("source_root must not be a symlink")
     root = source_root.resolve(strict=True)
     if not root.is_dir():
         raise ValueError("source_root must be a directory")
@@ -265,10 +267,27 @@ def fake_build(job: dict[str, Any], source_root: Path, artifact_root: Path) -> d
     return manifest
 
 
+def _safe_output_path(root: Path, relative: str) -> Path:
+    if not _safe_relative(relative):
+        raise ValueError("artifact output path is not a safe relative path")
+    current = root
+    for part in Path(relative).parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("artifact output path contains a symlink")
+        try:
+            current.resolve(strict=False).relative_to(root)
+        except ValueError as exc:
+            raise ValueError("artifact output path escapes the artifact root") from exc
+    return current
+
+
 def verify_artifact_manifest(manifest: dict[str, Any], artifact_root: Path) -> list[str]:
     errors = validate_artifact_manifest(manifest)
     if errors:
         return errors
+    if artifact_root.is_symlink():
+        return ["artifact_root must not be a symlink"]
     root = artifact_root.resolve(strict=True)
     if not root.is_dir():
         return ["artifact_root must be a directory"]
@@ -290,10 +309,12 @@ def verify_artifact_manifest(manifest: dict[str, Any], artifact_root: Path) -> l
     if actual != set(expected):
         errors.append("artifact file set does not match the manifest output list")
     for rel, item in expected.items():
-        if not _safe_relative(rel):
+        try:
+            path = _safe_output_path(root, rel)
+        except ValueError as exc:
+            errors.append(f"artifact output is unsafe: {rel}: {exc}")
             continue
-        path = root / rel
-        if path.is_symlink() or not path.is_file():
+        if not path.is_file():
             errors.append(f"artifact output is missing or unsafe: {rel}")
             continue
         if path.stat().st_size != item["size_bytes"]:
