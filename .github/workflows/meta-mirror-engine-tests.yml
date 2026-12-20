@@ -6,6 +6,7 @@ on:
       - "Meta Mirror BDFS Blended Namespace/**"
       - "scripts/meta_mirror_metapackage.py"
       - "tests/test_meta_mirror_metapackage.py"
+      - "tests/test_rust_git_source_schema.py"
       - "Makefile"
       - ".github/workflows/meta-mirror-engine-tests.yml"
   push:
@@ -39,8 +40,9 @@ jobs:
       - name: Python composer tests
         run: |
           python3 -m py_compile scripts/meta_mirror_metapackage.py tests/test_meta_mirror_metapackage.py
-          python3 -m unittest tests/test_meta_mirror_metapackage.py -v
+          python3 -m unittest tests/test_meta_mirror_metapackage.py tests/test_rust_git_source_schema.py -v
       - name: JSON schema syntax
         run: |
           python3 -m json.tool "Meta Mirror BDFS Blended Namespace/shared/package-manifest.schema.json" >/dev/null
           python3 -m json.tool "Meta Mirror BDFS Blended Namespace/shared/metapackage.schema.json" >/dev/null
+          python3 -m json.tool "Meta Mirror BDFS Blended Namespace/shared/rust-git-source.schema.json" >/dev/null
