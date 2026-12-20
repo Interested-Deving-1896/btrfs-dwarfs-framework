@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "job_id": "arpe-fixture-001",
+  "mode": "fake-builder-contract",
+  "execution_authorized": false,
+  "source": {
+    "repository": "https://example.invalid/fixture/source.git",
+    "commit": "1111111111111111111111111111111111111111",
+    "tree_sha": "2222222222222222222222222222222222222222",
+    "source_manifest_sha256": "8a79cc84697205701339f7d35bd29329df351ec08509fd69531a8318d2f66f03"
+  },
+  "recipe": {
+    "id": "fixture-rust-project",
+    "version": "1.0.0",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "target": {
+    "triple": "x86_64-unknown-linux-gnu",
+    "os": "linux",
+    "architecture": "x86_64",
+    "abi": "gnu",
+    "libc": "glibc"
+  },
+  "toolchain": {
+    "name": "rustc",
+    "version": "1.84.1",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "isolation": {
+    "sandbox": "fixture-only",
+    "network": false,
+    "secrets": "none",
+    "host_writes": false
+  },
+  "resource_limits": {
+    "timeout_seconds": 30,
+    "memory_mb": 256,
+    "disk_mb": 128
+  }
+}

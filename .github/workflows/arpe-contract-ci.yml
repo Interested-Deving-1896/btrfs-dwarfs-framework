@@ -1,0 +1,46 @@
+name: ARPE Contract CI
+
+on:
+  pull_request:
+    paths:
+      - "schemas/arpe/**"
+      - "fixtures/arpe/**"
+      - "scripts/arpe_contract.py"
+      - "tests/test_arpe_contract.py"
+      - "docs/arpe-build-job-contract.md"
+      - ".github/workflows/arpe-contract-ci.yml"
+  push:
+    branches:
+      - "feat/arpe-build-job-contract"
+    paths:
+      - "schemas/arpe/**"
+      - "fixtures/arpe/**"
+      - "scripts/arpe_contract.py"
+      - "tests/test_arpe_contract.py"
+      - "docs/arpe-build-job-contract.md"
+      - ".github/workflows/arpe-contract-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Offline ARPE job and fake-builder contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Validate JSON schemas and fixtures
+        run: |
+          python3 -m json.tool schemas/arpe/build-job-v1.schema.json > /dev/null
+          python3 -m json.tool schemas/arpe/artifact-manifest-v1.schema.json > /dev/null
+          python3 -m json.tool fixtures/arpe/build-job-valid-v1.json > /dev/null
+          python3 -m json.tool fixtures/arpe/kport-release-manifest-v1.json > /dev/null
+          python3 -m json.tool fixtures/arpe/artifact-manifest-valid-v1.json > /dev/null
+      - name: Run offline contract tests
+        run: python3 -m unittest discover -s tests -p 'test_arpe_contract.py' -v
+      - name: Validate fixture contracts
+        run: |
+          python3 scripts/arpe_contract.py validate-job fixtures/arpe/build-job-valid-v1.json
+          python3 scripts/arpe_contract.py validate-artifact fixtures/arpe/artifact-manifest-valid-v1.json

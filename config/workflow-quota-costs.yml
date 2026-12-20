@@ -820,6 +820,14 @@ workflows:
   basis: code-audit
   synopsis: Regenerates docs/workflow-triggers.md and docs/workflow-triggers.txt whenever a workflow file changes on main.
     Commits the result directly to main.
+- name: ARPE Contract CI
+  min_quota: 1
+  cost_low: 0
+  cost_mid: 0
+  cost_high: 0
+  basis: code-audit
+  notes: Offline JSON validation and local Python unit tests only; no provider API calls or external network access.
+  synopsis: Validates the fixture-only BDFS ARPE job/artifact contract and deterministic fake-builder conformance tests.
 - name: Validate README Render
   min_quota: 50
   cost_low: 5

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "artifact_id": "arpe-fixture-arpe-fixture-001",
+  "job_id": "arpe-fixture-001",
+  "source": {
+    "repository": "https://example.invalid/fixture/source.git",
+    "commit": "1111111111111111111111111111111111111111",
+    "tree_sha": "2222222222222222222222222222222222222222",
+    "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "inventory_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "recipe": {
+    "id": "fixture-rust-project",
+    "version": "1.0.0",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "target": {
+    "triple": "x86_64-unknown-linux-gnu",
+    "os": "linux",
+    "architecture": "x86_64",
+    "abi": "gnu",
+    "libc": "glibc"
+  },
+  "builder": {
+    "kind": "fake",
+    "version": "fixture-v1",
+    "sandbox": "fixture-only",
+    "network": false,
+    "secrets": "none",
+    "host_writes": false
+  },
+  "outputs": [
+    {
+      "path": "fixture-output.json",
+      "size_bytes": 1,
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ],
+  "qualification": {
+    "status": "fixture_only",
+    "release_eligible": false
+  },
+  "signing": "not_performed",
+  "publication": "not_performed"
+}
