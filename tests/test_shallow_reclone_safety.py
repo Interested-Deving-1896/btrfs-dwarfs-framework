@@ -28,6 +28,9 @@ class ShallowRecloneSafetyTests(unittest.TestCase):
         self.assertNotIn("|| true", HELPER)
         self.assertNotIn("|| :", HELPER)
 
+    def test_read_only_api_failures_are_not_reported_as_missing_projects(self):
+        self.assertNotIn("|| echo '{}'", WORKFLOW)
+
     def test_housekeeping_is_not_an_automatic_side_effect(self):
         self.assertNotIn("-X POST", HELPER)
         self.assertIn("housekeeping is intentionally not triggered automatically", HELPER)
