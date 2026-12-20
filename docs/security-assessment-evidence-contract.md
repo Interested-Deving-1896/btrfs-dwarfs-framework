@@ -36,7 +36,7 @@ No layer may use this contract to expose ARTEX task creation, finding retests, s
 1. **Default unqualified.** New records must start as `unqualified`; mapping success is not qualification.
 2. **No implicit promotion.** Only an independently reviewed BDFS process may set `qualified`, with reviewer, timestamp, and policy ID recorded.
 3. **Preserve uncertainty.** Unknown severity, status, coverage, and assessment state remain representable. Adapters must not invent values.
-4. **Preserve source identity.** Keep provider finding IDs and source revision where available; do not replace them with unstable array positions.
+4. **Preserve source identity and semantics.** Keep provider finding IDs and source revision where available; do not replace them with unstable array positions. Preserve source-reported severity, status, confidence, and category in bounded `source_values` separately from normalized BDFS classifications.
 5. **Digest evidence, do not inline secrets.** Evidence is referenced by digest. Raw credentials, tokens, cookies, exploit payloads, private keys, and sensitive egress metadata must not be copied into normalized records.
 6. **Bound and redact.** Adapters must impose response-size, string-length, array-count, and time bounds before normalization; redact sensitive values before persistence.
 7. **No remote dereference.** A locator is inert metadata. Consumers must not automatically fetch URLs or execute referenced artifacts.
