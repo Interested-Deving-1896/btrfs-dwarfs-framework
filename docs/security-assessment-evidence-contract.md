@@ -39,6 +39,8 @@ No layer may use this contract to expose ARTEX task creation, finding retests, s
 4. **Preserve source identity and semantics.** Keep provider finding IDs and source revision where available; do not replace them with unstable array positions. Preserve source-reported severity, status, confidence, and category in bounded `source_values` separately from normalized BDFS classifications.
 5. **Digest evidence, do not inline secrets.** Evidence is referenced by digest. Raw credentials, tokens, cookies, exploit payloads, private keys, and sensitive egress metadata must not be copied into normalized records.
 6. **Bound and redact.** Adapters must impose response-size, string-length, array-count, and time bounds before normalization; redact sensitive values before persistence.
+
+The draft schema also caps normalized collection sizes: 256 subjects, 10,000 findings, 1,000 evidence references per finding, 1,000 included and 1,000 excluded coverage entries, 256 coverage limitations, and 256 qualification reasons. These are contract-level ceilings, not recommended provider page sizes; adapters should use lower per-request and aggregate limits where practical.
 7. **No remote dereference.** A locator is inert metadata. Consumers must not automatically fetch URLs or execute referenced artifacts.
 8. **Strict extensions.** Provider extensions are namespaced and cannot override normalized fields.
 9. **No scope expansion.** Subjects and coverage describe the approved assessment; the contract is not authorization to change scope or initiate work.
