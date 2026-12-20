@@ -58,7 +58,9 @@ jobs:
           fi
 
       - name: Run agnostic check
-        run: bash scripts/check-vendor-agnostic.sh "${{ steps.target.outputs.dir }}"
+        env:
+          SCAN_TARGET: ${{ steps.target.outputs.dir }}
+        run: bash scripts/check-vendor-agnostic.sh "$SCAN_TARGET"
 
       - name: Write summary
         if: always()
