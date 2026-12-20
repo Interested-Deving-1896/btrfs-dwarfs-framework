@@ -3,75 +3,201 @@
   "title": "BDFS ARPE Fixture Artifact Manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "artifact_id", "job_id", "source", "recipe", "target", "builder", "outputs", "qualification", "signing", "publication"],
+  "required": [
+    "schema_version",
+    "artifact_id",
+    "job_id",
+    "source",
+    "recipe",
+    "target",
+    "builder",
+    "outputs",
+    "qualification",
+    "signing",
+    "publication"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "artifact_id": {"type": "string", "minLength": 1},
-    "job_id": {"type": "string", "minLength": 1},
+    "schema_version": {
+      "const": 1
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "source": {
-      "type": "object", "additionalProperties": false,
-      "required": ["repository", "commit", "tree_sha", "source_manifest_sha256", "inventory_sha256"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "tree_sha",
+        "source_manifest_sha256",
+        "inventory_sha256"
+      ],
       "properties": {
-        "repository": {"type": "string", "minLength": 1},
-        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-        "tree_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-        "source_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "inventory_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "tree_sha": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "source_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "inventory_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "recipe": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "version", "sha256"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
       "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "version": {"type": "string", "minLength": 1},
-        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "target": {
-      "type": "object", "additionalProperties": false,
-      "required": ["triple", "os", "architecture", "abi", "libc"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "triple",
+        "os",
+        "architecture",
+        "abi",
+        "libc"
+      ],
       "properties": {
-        "triple": {"type": "string", "minLength": 1},
-        "os": {"type": "string", "minLength": 1},
-        "architecture": {"type": "string", "minLength": 1},
-        "abi": {"type": "string", "minLength": 1},
-        "libc": {"type": "string", "minLength": 1}
+        "triple": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "libc": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "builder": {
-      "type": "object", "additionalProperties": false,
-      "required": ["kind", "version", "sandbox", "network", "secrets", "host_writes"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "version",
+        "sandbox",
+        "network",
+        "secrets",
+        "host_writes"
+      ],
       "properties": {
-        "kind": {"const": "fake"},
-        "version": {"type": "string", "minLength": 1},
-        "sandbox": {"const": "fixture-only"},
-        "network": {"const": false},
-        "secrets": {"const": "none"},
-        "host_writes": {"const": false}
+        "kind": {
+          "const": "fake"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sandbox": {
+          "const": "fixture-only"
+        },
+        "network": {
+          "const": false
+        },
+        "secrets": {
+          "const": "none"
+        },
+        "host_writes": {
+          "const": false
+        }
       }
     },
     "outputs": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["path", "size_bytes", "sha256"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "size_bytes",
+          "sha256"
+        ],
         "properties": {
-          "path": {"type": "string", "minLength": 1},
-          "size_bytes": {"type": "integer", "minimum": 0},
-          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
         }
       }
     },
     "qualification": {
-      "type": "object", "additionalProperties": false,
-      "required": ["status", "release_eligible"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "release_eligible"
+      ],
       "properties": {
-        "status": {"const": "fixture_only"},
-        "release_eligible": {"const": false}
+        "status": {
+          "const": "fixture_only"
+        },
+        "release_eligible": {
+          "const": false
+        }
       }
     },
-    "signing": {"const": "not_performed"},
-    "publication": {"const": "not_performed"}
+    "signing": {
+      "const": "not_performed"
+    },
+    "publication": {
+      "const": "not_performed"
+    }
   }
 }
