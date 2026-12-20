@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.invalid/schemas/btr-fs-git-source.schema.json",
+  "title": "BDFS btr-fs-git Source Snapshot Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "format",
+    "status",
+    "upstream_rust_git_source",
+    "backend",
+    "snapshot",
+    "execution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "format": {
+      "const": "bdfs-btr-fs-git-source-plan-v1"
+    },
+    "status": {
+      "const": "plan_only"
+    },
+    "upstream_rust_git_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "package_id",
+        "source_revision",
+        "source_release_id",
+        "full_chain_flush_run_id",
+        "rust_artifact_sha256"
+      ],
+      "properties": {
+        "format": {
+          "const": "fsa-rust-git-source-v1"
+        },
+        "package_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{40}$"
+        },
+        "source_release_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "full_chain_flush_run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rust_artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "backend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integration_path",
+        "integration_name",
+        "operation"
+      ],
+      "properties": {
+        "integration_path": {
+          "const": "integrations/btr-fs-git"
+        },
+        "integration_name": {
+          "const": "btr-fs-git"
+        },
+        "operation": {
+          "const": "local_commit"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subvolume_id",
+        "subvolume_path",
+        "source_revision"
+      ],
+      "properties": {
+        "subvolume_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subvolume_path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{40}$"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executed",
+        "provider_write",
+        "namespace_mutated",
+        "published"
+      ],
+      "properties": {
+        "executed": {
+          "const": false
+        },
+        "provider_write": {
+          "const": false
+        },
+        "namespace_mutated": {
+          "const": false
+        },
+        "published": {
+          "const": false
+        }
+      }
+    }
+  }
+}

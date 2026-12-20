@@ -38,7 +38,7 @@ AUTOSNAP_STATEDIR ?= /var/lib/autosnap
         install-autosnap uninstall-autosnap \
         install-gitlab-enhanced install-pin-helper install-bfg check-go \
         submodule-init \
-        clean clean-kernel clean-userspace test check fmt
+        clean clean-kernel clean-userspace test check meta-mirror-test meta-mirror-compose fmt
 
 all: kernel userspace
 
@@ -265,6 +265,17 @@ check:
 	cd build/tests && ctest --output-on-failure
 
 # ── Formatting ───────────────────────────────────────────────────────────────
+
+# ── Meta Mirror BDFS Blended Namespace ────────────────────────────────────────
+
+# Runs the Rust validation core and offline package-composition regression suite.
+meta-mirror-test:
+	cargo test --locked --offline --manifest-path "Meta Mirror BDFS Blended Namespace/engine/Cargo.toml"
+	python3 -m unittest tests/test_meta_mirror_metapackage.py -v
+
+# Compose a local KDE-style collection; pass arguments through META_MIRROR_ARGS.
+meta-mirror-compose:
+	python3 scripts/meta_mirror_metapackage.py $(META_MIRROR_ARGS)
 
 fmt:
 	find kernel userspace include -name '*.c' -o -name '*.h' | \
