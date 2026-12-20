@@ -1,4 +1,5 @@
 """Offline ARPE job/artifact contract and fake-builder conformance tests."""
+import hashlib
 import importlib.util
 import json
 import tempfile
@@ -14,11 +15,25 @@ SPEC.loader.exec_module(arpe_contract)
 ROOT = Path(__file__).resolve().parents[1]
 JOB_FIXTURE = ROOT / "fixtures" / "arpe" / "build-job-valid-v1.json"
 ARTIFACT_FIXTURE = ROOT / "fixtures" / "arpe" / "artifact-manifest-valid-v1.json"
+KPORT_MANIFEST_FIXTURE = ROOT / "fixtures" / "arpe" / "kport-release-manifest-v1.json"
 
 
 class ArpeContractTests(unittest.TestCase):
     def load_job(self):
         return json.loads(JOB_FIXTURE.read_text(encoding="utf-8"))
+
+    def test_kport_release_manifest_maps_to_bdfs_job_by_exact_bytes(self):
+        raw = KPORT_MANIFEST_FIXTURE.read_bytes()
+        source_manifest = json.loads(raw)
+        job = self.load_job()
+        self.assertEqual(source_manifest["engine"], "KPort ARPE")
+        self.assertEqual(job["source"]["repository"], source_manifest["source_url"])
+        self.assertEqual(job["source"]["commit"], source_manifest["resolved_commit"])
+        self.assertEqual(job["source"]["tree_sha"], source_manifest["resolved_tree"])
+        self.assertEqual(
+            job["source"]["source_manifest_sha256"],
+            hashlib.sha256(raw).hexdigest(),
+        )
 
     def test_versioned_fake_job_fixture_is_valid(self):
         self.assertEqual(arpe_contract.validate_job(self.load_job()), [])
