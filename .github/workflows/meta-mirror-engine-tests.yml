@@ -10,6 +10,7 @@ on:
     branches: ["feat/meta-mirror-bdfs-blended-namespace-*"]
     paths:
       - "Meta Mirror BDFS Blended Namespace/**"
+      - "Makefile"
       - ".github/workflows/meta-mirror-engine-tests.yml"
 
 permissions:
