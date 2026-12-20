@@ -80,6 +80,17 @@ class ArpeContractTests(unittest.TestCase):
             self.assertEqual(manifest["publication"], "not_performed")
             self.assertEqual(arpe_contract.verify_artifact_manifest(manifest, output), [])
 
+    def test_fake_builder_refuses_output_outside_temporary_directory(self):
+        job = self.load_job()
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source"
+            source.mkdir()
+            (source / "main.rs").write_text("fn main() {}\\n", encoding="utf-8")
+            output = ROOT / "arpe-unsafe-test-output"
+            with self.assertRaisesRegex(ValueError, "temporary directory"):
+                arpe_contract.fake_build(job, source, output)
+            self.assertFalse(output.exists())
+
     def test_fake_builder_output_tampering_and_extra_files_are_detected(self):
         job = self.load_job()
         with tempfile.TemporaryDirectory() as tmp:
