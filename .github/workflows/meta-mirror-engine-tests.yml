@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "Meta Mirror BDFS Blended Namespace/**"
+      - "Makefile"
       - ".github/workflows/meta-mirror-engine-tests.yml"
   push:
     branches: ["feat/meta-mirror-bdfs-blended-namespace-*"]
