@@ -104,7 +104,18 @@
         },
         "provider_reference": { "type": "string", "maxLength": 512 },
         "remediation_reference": { "type": "string", "maxLength": 2048 },
-        "confidence": { "enum": ["high", "medium", "low", "unknown"] }
+        "confidence": { "enum": ["high", "medium", "low", "unknown"] },
+        "source_values": {
+          "type": "object",
+          "description": "Bounded source-reported values retained separately from normalized BDFS classifications.",
+          "additionalProperties": false,
+          "properties": {
+            "severity": { "type": "string", "maxLength": 128 },
+            "status": { "type": "string", "maxLength": 128 },
+            "confidence": { "type": "string", "maxLength": 128 },
+            "category": { "type": "string", "maxLength": 128 }
+          }
+        }
       }
     },
     "evidence_reference": {
