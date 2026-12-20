@@ -8,7 +8,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = ROOT / "schemas/bdfs/security-assessment-evidence.schema.json"
@@ -23,7 +23,7 @@ def load(path: Path):
 def main() -> int:
     schema = load(SCHEMA_PATH)
     Draft202012Validator.check_schema(schema)
-    validator = Draft202012Validator(schema)
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
 
     valid = load(VALID_PATH)
     errors = list(validator.iter_errors(valid))
@@ -45,6 +45,11 @@ def main() -> int:
     if not qualified_errors:
         raise SystemExit("qualified record without review provenance unexpectedly passed")
 
+    malformed_timestamp = deepcopy(valid)
+    malformed_timestamp["assessment"]["started_at"] = "not-a-date-time"
+    if not list(validator.iter_errors(malformed_timestamp)):
+        raise SystemExit("malformed date-time unexpectedly passed format validation")
+
     unknown_root_field = deepcopy(valid)
     unknown_root_field["unexpected_untrusted_field"] = True
     if not list(validator.iter_errors(unknown_root_field)):
@@ -52,7 +57,7 @@ def main() -> int:
 
     print(
         "BDFS security-assessment draft schema: valid fixture accepted; "
-        "negative, unreviewed-qualified, and unknown-field fixtures rejected."
+        "negative, unreviewed-qualified, malformed-date, and unknown-field fixtures rejected."
     )
     return 0
 
