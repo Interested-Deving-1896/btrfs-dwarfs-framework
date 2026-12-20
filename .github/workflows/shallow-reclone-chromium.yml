@@ -49,7 +49,7 @@ jobs:
             "openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FOpenFyde%2Fchromium" \
             "openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FFyde%2520Innovations%2Fchromium-raspberry_pi"; do
             RESULT=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
-              "${GL_API}/projects/${ENCODED}?statistics=true" || echo '{}')
+              "${GL_API}/projects/${ENCODED}?statistics=true")
             echo "${RESULT}" | python3 -c "
           import sys, json
           d = json.load(sys.stdin)
