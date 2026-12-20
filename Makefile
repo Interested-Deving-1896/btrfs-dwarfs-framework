@@ -266,6 +266,17 @@ check:
 
 # ── Formatting ───────────────────────────────────────────────────────────────
 
+# ── Meta Mirror BDFS Blended Namespace ────────────────────────────────────────
+
+# Runs the Rust validation core and offline package-composition regression suite.
+meta-mirror-test:
+	cargo test --locked --offline --manifest-path "Meta Mirror BDFS Blended Namespace/engine/Cargo.toml"
+	python3 -m unittest tests/test_meta_mirror_metapackage.py -v
+
+# Compose a local KDE-style collection; pass arguments through META_MIRROR_ARGS.
+meta-mirror-compose:
+	python3 scripts/meta_mirror_metapackage.py $(META_MIRROR_ARGS)
+
 fmt:
 	find kernel userspace include -name '*.c' -o -name '*.h' | \
 		xargs clang-format -i --style=file 2>/dev/null || \
