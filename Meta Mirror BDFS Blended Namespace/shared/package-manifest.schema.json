@@ -1,0 +1,21 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://bdfs.invalid/schemas/meta-mirror-package-manifest.schema.json",
+  "title":"Meta Mirror BDFS Blended Namespace Package Manifest",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schema_version","format","package_id","namespace","status","source_revision","assembly_sha256","mirror_run_id","rust_artifact_sha256","publication","merge"],
+  "properties":{
+    "schema_version":{"const":1},
+    "format":{"const":"bdfs-meta-mirror-package-v1"},
+    "package_id":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "namespace":{"const":"Meta Mirror BDFS Blended Namespace"},
+    "status":{"enum":["eligible","blocked"]},
+    "source_revision":{"type":"string","pattern":"^[0-9a-fA-F]{40}$"},
+    "assembly_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "mirror_run_id":{"type":"string","minLength":1},
+    "rust_artifact_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "publication":{"type":"object","additionalProperties":false,"required":["published","namespace_mutated","provider_write"],"properties":{"published":{"const":false},"namespace_mutated":{"const":false},"provider_write":{"const":false}}},
+    "merge":{"type":"object","additionalProperties":false,"required":["requested","authorized"],"properties":{"requested":{"const":false},"authorized":{"const":false}}}
+  }
+}
