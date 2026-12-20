@@ -32,6 +32,11 @@ class ShallowRecloneSafetyTests(unittest.TestCase):
         self.assertNotIn("-X POST", HELPER)
         self.assertIn("housekeeping is intentionally not triggered automatically", HELPER)
 
+    def test_gitlab_token_is_step_scoped_not_job_scoped(self):
+        job_env = WORKFLOW.split("jobs:", 1)[1].split("steps:", 1)[0]
+        self.assertNotIn("GITLAB_TOKEN:", job_env)
+        self.assertEqual(WORKFLOW.count("GITLAB_TOKEN:"), 3)
+
 
 if __name__ == "__main__":
     unittest.main()
