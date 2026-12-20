@@ -68,6 +68,9 @@ def verify_artifact_record(
         flags |= os.O_CLOEXEC
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
+    # A caller-supplied FIFO must fail closed rather than block indefinitely.
+    if hasattr(os, "O_NONBLOCK"):
+        flags |= os.O_NONBLOCK
     try:
         descriptor = os.open(raw_path, flags)
     except OSError as exc:
