@@ -26,3 +26,18 @@ The initial backend is read-only and contract-only. It does not call GitHub or G
 ## Rust Git-Source input
 
 The backend's new versioned Rust Git-Source input contract is `shared/rust-git-source.schema.json`. It accepts only the `fsa-rust-git-source-v1` manifest produced after a successful live FSA Full Chain Flush and a project-specific locked, network-disabled Rust adapter build for the exact same immutable source revision. See `DOCS/rust-git-source-contract.md`. This schema is an offline contract; live ingest and namespace writes remain disabled and require fresh #1011 authorization.
+
+
+## BTRFS Git Source Snapshot Pipeline
+
+The BTRFS Git Source Snapshot Pipeline reuses the existing `integrations/btr-fs-git`
+submodule and its documented `local_commit` capability. Its versioned plan
+contract is `shared/btr-fs-git-source.schema.json`; see
+`DOCS/btr-fs-git-source-pipeline.md`.
+
+This is a BTRFS-native snapshot stage downstream of the verified Rust
+Git-Source manifest. It is not a generic remote Git fetcher and does not replace
+the existing Rust Git-Source contract. The current implementation is plan-only:
+it does not invoke BFG, create snapshots, ingest namespace objects, publish, or
+mutate provider state. Runtime snapshot creation and subsequent namespace writes
+require separate #1011 authorization.
