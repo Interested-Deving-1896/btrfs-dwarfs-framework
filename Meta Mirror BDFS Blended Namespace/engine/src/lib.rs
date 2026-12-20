@@ -92,11 +92,18 @@ pub fn validate_metapackage(
     if components.len() != meta.component_package_ids.len() {
         return Err(ValidationError::ComponentInventoryMismatch);
     }
+    let mut verified_component_ids = std::collections::BTreeSet::new();
     for component in components {
+        if !verified_component_ids.insert(component.package_id.clone()) {
+            return Err(ValidationError::DuplicateComponent);
+        }
         if !meta.component_package_ids.contains(&component.package_id) {
             return Err(ValidationError::ComponentInventoryMismatch);
         }
         validate_package(component).map_err(|_| ValidationError::ComponentNotEligible)?;
+    }
+    if verified_component_ids.len() != seen.len() {
+        return Err(ValidationError::ComponentInventoryMismatch);
     }
     if !meta.all_components_verified { return Err(ValidationError::ComponentsNotVerified); }
     if meta.published { return Err(ValidationError::PublicationForbidden); }
@@ -184,6 +191,10 @@ mod tests {
     }
     #[test] fn rejects_duplicate_metapackage_component() {
         let mut m=valid_meta(); m.component_package_ids.push("a".repeat(64));
+        assert_eq!(validate_metapackage(&m, &[valid(), valid()]),Err(ValidationError::DuplicateComponent));
+    }
+    #[test] fn rejects_duplicate_component_inventory() {
+        let mut m=valid_meta(); m.component_package_ids.push("9".repeat(64));
         assert_eq!(validate_metapackage(&m, &[valid(), valid()]),Err(ValidationError::DuplicateComponent));
     }
     #[test] fn rejects_published_metapackage() {
