@@ -36,6 +36,7 @@ jobs:
           python3 -m json.tool schemas/arpe/build-job-v1.schema.json > /dev/null
           python3 -m json.tool schemas/arpe/artifact-manifest-v1.schema.json > /dev/null
           python3 -m json.tool fixtures/arpe/build-job-valid-v1.json > /dev/null
+          python3 -m json.tool fixtures/arpe/kport-release-manifest-v1.json > /dev/null
           python3 -m json.tool fixtures/arpe/artifact-manifest-valid-v1.json > /dev/null
       - name: Run offline contract tests
         run: python3 -m unittest discover -s tests -p 'test_arpe_contract.py' -v
