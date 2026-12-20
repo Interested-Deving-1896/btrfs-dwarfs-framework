@@ -13,7 +13,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+GIT_SHA_RE = re.compile(r"^([0-9a-f]{40}|[0-9a-f]{64})$")
 JOB_ID_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{2,63}$")
 RECIPE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 
