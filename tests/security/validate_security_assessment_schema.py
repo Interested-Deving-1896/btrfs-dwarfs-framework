@@ -45,6 +45,11 @@ def main() -> int:
     if not qualified_errors:
         raise SystemExit("qualified record without review provenance unexpectedly passed")
 
+    malformed_subject_digest = deepcopy(valid)
+    malformed_subject_digest["subjects"][0]["digest"] = "sha256:abc"
+    if not list(validator.iter_errors(malformed_subject_digest)):
+        raise SystemExit("malformed subject digest unexpectedly passed")
+
     malformed_timestamp = deepcopy(valid)
     malformed_timestamp["assessment"]["started_at"] = "not-a-date-time"
     if not list(validator.iter_errors(malformed_timestamp)):
