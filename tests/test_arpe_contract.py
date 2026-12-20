@@ -34,6 +34,12 @@ class ArpeContractTests(unittest.TestCase):
             job[field] = value
             self.assertTrue(arpe_contract.validate_job(job), field)
 
+    def test_job_accepts_full_sha256_git_object_ids(self):
+        job = self.load_job()
+        job["source"]["commit"] = "a" * 64
+        job["source"]["tree_sha"] = "b" * 64
+        self.assertEqual(arpe_contract.validate_job(job), [])
+
     def test_job_rejects_credentials_and_unpinned_source_or_recipe(self):
         job = self.load_job()
         job["source"]["repository"] = "https://user:secret@example.invalid/source.git"
