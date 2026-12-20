@@ -38,7 +38,7 @@ AUTOSNAP_STATEDIR ?= /var/lib/autosnap
         install-autosnap uninstall-autosnap \
         install-gitlab-enhanced install-pin-helper install-bfg check-go \
         submodule-init \
-        clean clean-kernel clean-userspace test check meta-mirror-test fmt
+        clean clean-kernel clean-userspace test check meta-mirror-test meta-mirror-compose fmt
 
 all: kernel userspace
 
