@@ -47,8 +47,8 @@ The Android backend must consume explicit upstream manifests and immutable
 source revisions; it must not treat a local fork, toolkit repository, cached
 checkout, or image mirror as the upstream source authority.
 
-The Waydroid Toolkit is a consumer of BDFS. Its adapter contract is
-`bdfs.android-build.v1`, invoked as `bdfs build android --request-stdin`.
+The Waydroid Toolkit is a consumer of the BDFS OS-build service. Its adapter contract is
+`bdfs.android-build.v1`, invoked as `bdfs-os build android --request-stdin`. This is a dedicated executable namespace: the existing `bdfs` binary manages BTRFS/DwarFS filesystem operations, and `eggs-ai` is a separate Penguins-Eggs AI assistant. Neither binary implements this OS-build protocol.
 The request is JSON on stdin; the image manifest is JSON on stdout; logs are
 written to stderr. BDFS must implement and test this contract before the
 toolkit adapter can run a real build. No `penguins-eggs` dependency is
@@ -94,3 +94,8 @@ required by this path.
    image build.
 6. Integrate consumers through versioned adapters and retain compatibility
    tests for each protocol version.
+
+
+## Executable and product boundaries
+
+Do not overload the existing `bdfs` filesystem CLI with operating-system build commands. Do not repurpose the `eggs-ai` package as the OS build engine: it is explicitly an AI agent for Penguins-Eggs. The OS build engine should be a separately versioned `bdfs-os` service/CLI with family backends and its own tests, dependency graph, and release lifecycle. It may reuse approved BDFS libraries/contracts, but must not inherit Penguins-Eggs as a mandatory runtime build dependency.
