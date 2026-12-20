@@ -5,7 +5,6 @@
   "assessment": { "kind": "security-assessment", "status": "completed" },
   "subjects": [],
   "findings": [],
-  "coverage": { "status": "unknown" },
   "provenance": {
     "source": "synthetic://invalid",
     "retrieved_at": "2026-12-19T10:06:00Z",
