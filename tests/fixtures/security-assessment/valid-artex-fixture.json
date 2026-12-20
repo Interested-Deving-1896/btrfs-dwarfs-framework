@@ -1,0 +1,68 @@
+{
+  "schema_version": "0.1.0-draft",
+  "assessment_id": "fixture-task-001",
+  "provider": {
+    "id": "artex",
+    "name": "ARTEX",
+    "version": "fixture-version",
+    "adapter_id": "uaapi-artex",
+    "adapter_version": "0.1.0"
+  },
+  "assessment": {
+    "kind": "security-assessment",
+    "status": "completed",
+    "started_at": "2026-12-19T10:00:00Z",
+    "completed_at": "2026-12-19T10:05:00Z",
+    "policy_id": "fixture-read-only-policy",
+    "policy_version": "1"
+  },
+  "subjects": [
+    {
+      "subject_type": "repository",
+      "identifier": "fixture://repository/example",
+      "display_name": "Synthetic example repository",
+      "version": "fixture-revision",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "fixture-finding-1",
+      "title": "Synthetic informational finding",
+      "category": "configuration",
+      "severity": "informational",
+      "status": "open",
+      "description": "Synthetic fixture only; contains no real target data.",
+      "location": { "path": "config/example.yml", "start_line": 4, "end_line": 4 },
+      "evidence": [
+        {
+          "kind": "report",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "media_type": "application/json",
+          "redacted": true,
+          "locator": "fixture://evidence/report-1"
+        }
+      ],
+      "provider_reference": "fixture-native-finding-1",
+      "confidence": "high"
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "included": ["synthetic configuration fixture"],
+    "excluded": ["all live systems"],
+    "limitations": ["No scanner or provider was contacted."]
+  },
+  "provenance": {
+    "source": "synthetic://artex-fixture",
+    "source_revision": "fixture-revision",
+    "retrieved_at": "2026-12-19T10:06:00Z",
+    "raw_payload_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "mapper_id": "uaapi-artex",
+    "mapper_version": "0.1.0"
+  },
+  "qualification": {
+    "status": "unqualified",
+    "reasons": ["Synthetic fixture; draft contract; no independent review."]
+  }
+}
