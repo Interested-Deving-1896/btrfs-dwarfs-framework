@@ -10,8 +10,13 @@ on:
       dry_run:
         description: 'Report project IDs without pushing'
         required: false
-        default: false
+        default: true
         type: boolean
+      confirm_destructive_reclone:
+        description: 'Type REPLACE_MIRROR_HISTORY to authorize destructive mirror history replacement'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   reclone:
@@ -24,6 +29,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+
+      - name: Validate destructive-operation authorization
+        if: ${{ inputs.dry_run != true }}
+        env:
+          CONFIRMATION: ${{ inputs.confirm_destructive_reclone }}
+        run: |
+          set -euo pipefail
+          if [[ "${CONFIRMATION}" != "REPLACE_MIRROR_HISTORY" ]]; then
+            echo "::error::Destructive mirror replacement requires confirm_destructive_reclone=REPLACE_MIRROR_HISTORY."
+            exit 1
+          fi
 
       - name: Report current sizes
         run: |
@@ -49,8 +65,9 @@ jobs:
           done
 
       - name: Shallow-reclone chromium
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && inputs.confirm_destructive_reclone == 'REPLACE_MIRROR_HISTORY' }}
         env:
+          AUTHORIZE_DESTRUCTIVE_RECLONE: ${{ inputs.confirm_destructive_reclone }}
           UPSTREAM_URL: https://x-access-token:${{ secrets.SYNC_TOKEN }}@github.com/FydeOS-OpenFyde/chromium.git
           GITLAB_URL: https://oauth2:${{ secrets.GITLAB_SYNC_TOKEN }}@gitlab.com/openos-project/Chromium_Browser_OS_Deving/FydeOS-OpenFyde/OpenFyde/chromium.git
         run: |
@@ -58,12 +75,17 @@ jobs:
           ENCODED="openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FOpenFyde%2Fchromium"
           PID=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "${GL_API}/projects/${ENCODED}" \
             | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          if [[ -z "${PID}" ]]; then
+            echo "::error::Could not resolve the target GitLab project ID."
+            exit 1
+          fi
           export GITLAB_PROJECT_ID="${PID}"
           bash scripts/shallow-reclone-gl.sh
 
       - name: Shallow-reclone chromium-raspberry_pi
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && inputs.confirm_destructive_reclone == 'REPLACE_MIRROR_HISTORY' }}
         env:
+          AUTHORIZE_DESTRUCTIVE_RECLONE: ${{ inputs.confirm_destructive_reclone }}
           UPSTREAM_URL: https://x-access-token:${{ secrets.SYNC_TOKEN }}@github.com/FydeOS-OpenFyde/chromium-raspberry_pi.git
           GITLAB_URL: https://oauth2:${{ secrets.GITLAB_SYNC_TOKEN }}@gitlab.com/openos-project/Chromium_Browser_OS_Deving/FydeOS-OpenFyde/Fyde%20Innovations/chromium-raspberry_pi.git
         run: |
@@ -71,6 +93,10 @@ jobs:
           ENCODED="openos-project%2FChromium_Browser_OS_Deving%2FFydeOS-OpenFyde%2FFyde%2520Innovations%2Fchromium-raspberry_pi"
           PID=$(curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "${GL_API}/projects/${ENCODED}" \
             | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          if [[ -z "${PID}" ]]; then
+            echo "::error::Could not resolve the target GitLab project ID."
+            exit 1
+          fi
           export GITLAB_PROJECT_ID="${PID}"
           bash scripts/shallow-reclone-gl.sh
 
