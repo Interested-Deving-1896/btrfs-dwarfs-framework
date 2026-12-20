@@ -1,0 +1,46 @@
+name: Meta Mirror BDFS Engine Tests
+
+on:
+  pull_request:
+    paths:
+      - "Meta Mirror BDFS Blended Namespace/**"
+      - "scripts/meta_mirror_metapackage.py"
+      - "tests/test_meta_mirror_metapackage.py"
+      - "Makefile"
+      - ".github/workflows/meta-mirror-engine-tests.yml"
+  push:
+    branches: ["feat/meta-mirror-bdfs-blended-namespace-*"]
+    paths:
+      - "Meta Mirror BDFS Blended Namespace/**"
+      - "scripts/meta_mirror_metapackage.py"
+      - "tests/test_meta_mirror_metapackage.py"
+      - "Makefile"
+      - ".github/workflows/meta-mirror-engine-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-mirror-bdfs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Rust offline tests
+        run: cargo test --locked --manifest-path "Meta Mirror BDFS Blended Namespace/engine/Cargo.toml" --offline
+      - name: Python composer tests
+        run: |
+          python3 -m py_compile scripts/meta_mirror_metapackage.py tests/test_meta_mirror_metapackage.py
+          python3 -m unittest tests/test_meta_mirror_metapackage.py -v
+      - name: JSON schema syntax
+        run: |
+          python3 -m json.tool "Meta Mirror BDFS Blended Namespace/shared/package-manifest.schema.json" >/dev/null
+          python3 -m json.tool "Meta Mirror BDFS Blended Namespace/shared/metapackage.schema.json" >/dev/null
