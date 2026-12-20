@@ -17,7 +17,7 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def canonical_json(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def sha256(value: bytes) -> str:
@@ -56,9 +56,13 @@ def validate_component(manifest: dict[str, Any]) -> list[str]:
     if manifest.get("status") != "eligible":
         errors.append("component package is not eligible")
     repository = manifest.get("repository") if isinstance(manifest.get("repository"), dict) else {}
-    for field in ("provider", "owner", "name", "canonical_url"):
+    if repository.get("provider") not in {"github", "gitlab"}:
+        errors.append("repository provider must be github or gitlab")
+    for field in ("owner", "name", "canonical_url"):
         if not isinstance(repository.get(field), str) or not repository[field].strip():
             errors.append(f"repository identity missing: {field}")
+    if isinstance(repository.get("canonical_url"), str) and not repository["canonical_url"].startswith("https://"):
+        errors.append("canonical repository URL must use HTTPS")
     revision = manifest.get("source_revision")
     if not isinstance(revision, str) or not HEX40.fullmatch(revision):
         errors.append("source_revision is not a full commit SHA")
