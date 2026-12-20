@@ -57,6 +57,22 @@ class SecurityAssessmentContractTests(unittest.TestCase):
         self.assertEqual(fixture["qualification"]["status"], "qualified")
         self.assertNotIn("reviewer", fixture["qualification"])
 
+    def test_assessment_arrays_have_explicit_resource_bounds(self):
+        self.assertEqual(self.schema["properties"]["subjects"]["maxItems"], 256)
+        self.assertEqual(self.schema["properties"]["findings"]["maxItems"], 10000)
+        self.assertEqual(
+            self.schema["$defs"]["finding"]["properties"]["evidence"]["maxItems"],
+            1000,
+        )
+        coverage = self.schema["$defs"]["coverage"]["properties"]
+        self.assertEqual(coverage["included"]["maxItems"], 1000)
+        self.assertEqual(coverage["excluded"]["maxItems"], 1000)
+        self.assertEqual(coverage["limitations"]["maxItems"], 256)
+        self.assertEqual(
+            self.schema["$defs"]["qualification"]["properties"]["reasons"]["maxItems"],
+            256,
+        )
+
     def test_schema_disallows_unbounded_provider_extension_values(self):
         extensions = self.schema["properties"]["extensions"]
         self.assertEqual(extensions["additionalProperties"], {"type": "object"})
