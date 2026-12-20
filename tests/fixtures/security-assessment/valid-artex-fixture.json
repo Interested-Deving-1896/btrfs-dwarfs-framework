@@ -44,7 +44,13 @@
         }
       ],
       "provider_reference": "fixture-native-finding-1",
-      "confidence": "high"
+      "confidence": "high",
+      "source_values": {
+        "severity": "informational",
+        "status": "open",
+        "confidence": "high",
+        "category": "configuration"
+      }
     }
   ],
   "coverage": {
