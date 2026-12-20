@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.invalid/schemas/rust-git-source.schema.json",
+  "title": "BDFS Rust Git-Source Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "format",
+    "package_id",
+    "status",
+    "repository",
+    "source_revision",
+    "source_release_id",
+    "full_pipeline_flush",
+    "rust",
+    "trust",
+    "publication",
+    "merge"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "format": {
+      "const": "fsa-rust-git-source-v1"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "const": "eligible"
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "owner",
+        "name",
+        "canonical_url"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "source_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{40}$"
+    },
+    "source_release_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "full_pipeline_flush": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflow_name",
+        "run_id",
+        "conclusion",
+        "execution_mode",
+        "stage_inventory_complete",
+        "phase_results"
+      ],
+      "properties": {
+        "workflow_name": {
+          "const": "Full Chain Flush"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conclusion": {
+          "const": "success"
+        },
+        "execution_mode": {
+          "const": "live"
+        },
+        "stage_inventory_complete": {
+          "const": true
+        },
+        "phase_results": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_phase",
+            "content_phase",
+            "readme_finish_phase",
+            "enrichment_phase",
+            "source_mirror_phase",
+            "mirror_phase",
+            "gitlab_mirror_phase",
+            "reconcile_phase",
+            "post_reconcile_phase",
+            "publish_phase",
+            "deploy_phase",
+            "finalize"
+          ],
+          "properties": {
+            "source_phase": {
+              "const": "success"
+            },
+            "content_phase": {
+              "const": "success"
+            },
+            "readme_finish_phase": {
+              "const": "success"
+            },
+            "enrichment_phase": {
+              "const": "success"
+            },
+            "source_mirror_phase": {
+              "const": "success"
+            },
+            "mirror_phase": {
+              "const": "success"
+            },
+            "gitlab_mirror_phase": {
+              "const": "success"
+            },
+            "reconcile_phase": {
+              "const": "success"
+            },
+            "post_reconcile_phase": {
+              "const": "success"
+            },
+            "publish_phase": {
+              "const": "success"
+            },
+            "deploy_phase": {
+              "const": "success"
+            },
+            "finalize": {
+              "const": "success"
+            }
+          }
+        }
+      }
+    },
+    "rust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "toolchain",
+        "target",
+        "cargo_lock_sha256",
+        "artifact_sha256",
+        "locked",
+        "network_disabled"
+      ],
+      "properties": {
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolchain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cargo_lock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "locked": {
+          "const": true
+        },
+        "network_disabled": {
+          "const": true
+        }
+      }
+    },
+    "trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verifier_id",
+        "statement_sha256"
+      ],
+      "properties": {
+        "status": {
+          "const": "verified"
+        },
+        "verifier_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "published",
+        "provider_write",
+        "namespace_mutated"
+      ],
+      "properties": {
+        "published": {
+          "const": false
+        },
+        "provider_write": {
+          "const": false
+        },
+        "namespace_mutated": {
+          "const": false
+        }
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "authorized"
+      ],
+      "properties": {
+        "requested": {
+          "const": false
+        },
+        "authorized": {
+          "const": false
+        }
+      }
+    }
+  }
+}
