@@ -2,67 +2,62 @@
 # shallow-reclone-gl.sh
 #
 # Replaces a GitLab repository's full history with a shallow clone from its
-# upstream source. Reduces storage by ~95% for large repos (e.g. Chromium).
-#
-# Strategy:
-#   1. Shallow-clone upstream (--depth=50 --no-tags per branch)
-#   2. Fetch tags shallowly (--depth=1)
-#   3. Force-push all refs to the GitLab mirror
-#   4. Run GitLab housekeeping API to trigger GC immediately
+# upstream source. This operation is destructive and must be explicitly
+# authorized by the workflow's confirmation input.
 #
 # Required env vars:
-#   GITLAB_TOKEN      — GitLab PAT with write access to the target project
-#   UPSTREAM_URL      — source to clone from (GitHub URL with token embedded)
-#   GITLAB_URL        — GitLab project URL (with token embedded)
-#   GITLAB_PROJECT_ID — numeric project ID (for housekeeping API call)
+#   AUTHORIZE_DESTRUCTIVE_RECLONE — exact value REPLACE_MIRROR_HISTORY
+#   GITLAB_TOKEN                  — GitLab PAT with write access to the target
+#   UPSTREAM_URL                  — source URL (credential-bearing URL)
+#   GITLAB_URL                    — GitLab target URL (credential-bearing URL)
+#   GITLAB_PROJECT_ID             — numeric target project ID (audit context)
 #
 # Optional:
-#   DEPTH             — shallow depth (default: 50)
-#   GL_API            — GitLab API base (default: https://gitlab.com/api/v4)
+#   DEPTH                          — shallow depth (default: 50)
 
 set -euo pipefail
 
-DEPTH="${DEPTH:-50}"
-GL_API="${GL_API:-https://gitlab.com/api/v4}"
+if [[ "${AUTHORIZE_DESTRUCTIVE_RECLONE:-}" != "REPLACE_MIRROR_HISTORY" ]]; then
+    echo "[shallow-reclone] ERROR: destructive mirror replacement is not authorized." >&2
+    exit 64
+fi
 
-info()  { echo "[shallow-reclone] $*"; }
-warn()  { echo "[shallow-reclone] WARN: $*" >&2; }
+for required_var in GITLAB_TOKEN UPSTREAM_URL GITLAB_URL GITLAB_PROJECT_ID; do
+    if [[ -z "${!required_var:-}" ]]; then
+        echo "[shallow-reclone] ERROR: required variable ${required_var} is missing." >&2
+        exit 64
+    fi
+done
+
+DEPTH="${DEPTH:-50}"
+if [[ ! "${DEPTH}" =~ ^[1-9][0-9]*$ ]]; then
+    echo "[shallow-reclone] ERROR: DEPTH must be a positive integer." >&2
+    exit 64
+fi
+
+info() { echo "[shallow-reclone] $*"; }
 
 info "Upstream: ${UPSTREAM_URL//*@/***@}"
 info "GitLab:   ${GITLAB_URL//*@/***@}"
 info "Depth:    ${DEPTH}"
+info "Target project ID: ${GITLAB_PROJECT_ID}"
 
 work_dir=$(mktemp -d)
-trap 'rm -rf "$work_dir"' EXIT
+trap 'rm -rf "${work_dir}"' EXIT
 
-# 1. Shallow-clone all branches from upstream
 info "Cloning upstream (depth=${DEPTH})..."
-if ! git clone --bare --depth="${DEPTH}" --no-tags \
-    "${UPSTREAM_URL}" "${work_dir}" 2>&1; then
-    warn "Clone failed — aborting"
-    exit 1
-fi
+git clone --bare --depth="${DEPTH}" --no-tags "${UPSTREAM_URL}" "${work_dir}"
 
-# 2. Fetch tags shallowly
 info "Fetching tags (depth=1)..."
-git -C "${work_dir}" fetch --depth=1 --tags origin 2>/dev/null || true
+git -C "${work_dir}" fetch --depth=1 --tags origin
 
-# 3. Force-push all refs to GitLab
-info "Force-pushing to GitLab..."
+info "Force-pushing branches to GitLab..."
 git -C "${work_dir}" push --force "${GITLAB_URL}" \
-    '+refs/heads/*:refs/heads/*' 2>&1 || true
+    '+refs/heads/*:refs/heads/*'
+
+info "Force-pushing tags to GitLab..."
 git -C "${work_dir}" push --force "${GITLAB_URL}" \
-    '+refs/tags/*:refs/tags/*' 2>&1 || true
+    '+refs/tags/*:refs/tags/*'
 
-info "Push complete."
-
-# 4. Trigger GitLab housekeeping to reclaim storage immediately
-if [[ -n "${GITLAB_PROJECT_ID:-}" ]]; then
-    info "Triggering GitLab housekeeping for project ${GITLAB_PROJECT_ID}..."
-    HTTP=$(curl -sf -o /dev/null -w "%{http_code}" \
-        -X POST -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
-        "${GL_API}/projects/${GITLAB_PROJECT_ID}/housekeeping" || true)
-    info "Housekeeping response: ${HTTP}"
-fi
-
-info "Done."
+info "Branch and tag pushes completed successfully."
+info "GitLab housekeeping is intentionally not triggered automatically."
