@@ -39,3 +39,25 @@ No provider writes, package publication, namespace mutation, mirror propagation,
 ## KDE-style metapackages
 
 Individual repositories are packaged as independently verified components. A separate metapackage manifest composes an explicit, revision-pinned set of those component package IDs, with a deterministic component-set digest and compatibility metadata. This gives KPort a KDE-metapackage-like collection layer without weakening per-repository eligibility. No wildcard or implicit repository inclusion is allowed, and every component must independently pass all release gates. The schema is in shared/metapackage.schema.json; publication and namespace mutation remain disabled.
+
+
+## Offline metapackage composition
+
+BDFS includes a local composer at scripts/meta_mirror_metapackage.py. It accepts only individually eligible FSA package manifests, independently recomputes each package ID from the canonical source/provenance identity, rejects missing or mismatched full-pipeline/mirror/Rust/trust evidence, and emits a deterministic collection manifest with a sorted component-set digest. The composer never accesses the network or publishes the result.
+
+Example:
+
+    python3 scripts/meta_mirror_metapackage.py \
+      --component /path/to/fsa-package.json \
+      --component /path/to/another-package.json \
+      --collection-id kde.neon.core \
+      --name "KDE Neon Core" \
+      --architecture amd64 --architecture arm64 \
+      --edition neon-user \
+      --output /tmp/kde-neon-core.metapackage.json
+
+Run the combined offline Rust and composer tests with:
+
+    make meta-mirror-test
+
+The Rust core validates typed package and metapackage descriptors; the Python composer parses manifests and recomputes SHA-256 package/component identities. Signature verification and live namespace ingest remain separate future adapters.
