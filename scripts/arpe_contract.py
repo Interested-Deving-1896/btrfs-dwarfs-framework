@@ -122,15 +122,24 @@ def validate_artifact_manifest(manifest: Any) -> list[str]:
         errors.append("artifact manifest must contain exactly the v1 contract fields")
     if isinstance(manifest.get("schema_version"), bool) or manifest.get("schema_version") != 1:
         errors.append("schema_version must be integer 1")
-    if not _nonempty(manifest.get("artifact_id")) or not _nonempty(manifest.get("job_id")):
-        errors.append("artifact_id and job_id are required")
+    if not _nonempty(manifest.get("artifact_id")):
+        errors.append("artifact_id is required")
+    if not isinstance(manifest.get("job_id"), str) or not JOB_ID_RE.fullmatch(manifest["job_id"]):
+        errors.append("job_id must be a stable lowercase identifier")
     source = manifest.get("source")
     source_fields = {"repository", "commit", "tree_sha", "source_manifest_sha256", "inventory_sha256"}
     if not isinstance(source, dict) or set(source) != source_fields:
         errors.append("artifact source provenance fields are incomplete")
     else:
-        if not _nonempty(source.get("repository")):
+        repository = source.get("repository")
+        if not _nonempty(repository):
             errors.append("artifact source.repository is required")
+        else:
+            parsed = urlsplit(repository)
+            if parsed.scheme not in {"https", "ssh", "file"} or parsed.username or parsed.password:
+                errors.append("artifact source.repository must not contain embedded credentials")
+            elif parsed.scheme != "file" and not parsed.hostname:
+                errors.append("artifact source.repository must include a host")
         for field in ("commit", "tree_sha"):
             if not _is_digest(source.get(field), GIT_SHA_RE):
                 errors.append(f"artifact source.{field} must be a full Git SHA")
@@ -140,7 +149,8 @@ def validate_artifact_manifest(manifest: Any) -> list[str]:
     recipe = manifest.get("recipe")
     if not isinstance(recipe, dict) or set(recipe) != {"id", "version", "sha256"}:
         errors.append("artifact recipe fields are incomplete")
-    elif not _nonempty(recipe.get("id")) or not _nonempty(recipe.get("version")) or not _is_digest(recipe.get("sha256"), SHA256_RE):
+    elif (not isinstance(recipe.get("id"), str) or not RECIPE_ID_RE.fullmatch(recipe["id"])
+          or not _nonempty(recipe.get("version")) or not _is_digest(recipe.get("sha256"), SHA256_RE)):
         errors.append("artifact recipe identity or digest is invalid")
     target = manifest.get("target")
     target_fields = {"triple", "os", "architecture", "abi", "libc"}
@@ -288,7 +298,10 @@ def verify_artifact_manifest(manifest: dict[str, Any], artifact_root: Path) -> l
         return errors
     if artifact_root.is_symlink():
         return ["artifact_root must not be a symlink"]
-    root = artifact_root.resolve(strict=True)
+    try:
+        root = artifact_root.resolve(strict=True)
+    except OSError:
+        return ["artifact_root does not exist or cannot be resolved"]
     if not root.is_dir():
         return ["artifact_root must be a directory"]
     expected = {item["path"]: item for item in manifest["outputs"]}
