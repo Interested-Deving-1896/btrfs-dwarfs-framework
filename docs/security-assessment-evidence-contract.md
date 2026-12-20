@@ -63,7 +63,7 @@ The schema uses JSON Schema Draft 2020-12. The accompanying fixtures are illustr
 Run the current lightweight guard:
 
 ```sh
-python3 -m unittest tests.security.test_security_assessment_contract
+python3 tests/security/test_security_assessment_contract.py
 ```
 
 ## Adoption gates
