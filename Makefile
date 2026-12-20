@@ -38,7 +38,7 @@ AUTOSNAP_STATEDIR ?= /var/lib/autosnap
         install-autosnap uninstall-autosnap \
         install-gitlab-enhanced install-pin-helper install-bfg check-go \
         submodule-init \
-        clean clean-kernel clean-userspace test check fmt
+        clean clean-kernel clean-userspace test test-security-contract check fmt
 
 all: kernel userspace
 
@@ -252,9 +252,13 @@ clean: clean-kernel clean-userspace
 
 # ── Tests ────────────────────────────────────────────────────────────────────
 
-test: userspace
+test: userspace test-security-contract
 	@echo "Running integration tests..."
 	bash tests/integration/run_all.sh
+
+# Lightweight standard-library guard for the draft security evidence contract.
+test-security-contract:
+	python3 tests/security/test_security_assessment_contract.py
 
 check:
 	cmake -S userspace -B build/tests \
