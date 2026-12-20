@@ -58,6 +58,12 @@ class ArpeContractTests(unittest.TestCase):
         artifact["qualification"]["release_eligible"] = True
         self.assertTrue(arpe_contract.validate_artifact_manifest(artifact))
 
+    def test_artifact_manifest_rejects_embedded_source_credentials(self):
+        artifact = json.loads(ARTIFACT_FIXTURE.read_text(encoding="utf-8"))
+        artifact["source"]["repository"] = "https://user:secret@example.invalid/source.git"
+        errors = arpe_contract.validate_artifact_manifest(artifact)
+        self.assertTrue(any("embedded credentials" in error for error in errors))
+
     def test_fake_builder_produces_fixture_only_manifest_and_verifies_bytes(self):
         job = self.load_job()
         with tempfile.TemporaryDirectory() as tmp:
