@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      GITLAB_TOKEN: ${{ secrets.GITLAB_SYNC_TOKEN }}
       GL_API: https://gitlab.com/api/v4
       DEPTH: ${{ inputs.depth || '50' }}
 
@@ -42,6 +41,8 @@ jobs:
           fi
 
       - name: Report current sizes
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_SYNC_TOKEN }}
         run: |
           set -euo pipefail
           for ENCODED in \
@@ -67,6 +68,7 @@ jobs:
       - name: Shallow-reclone chromium
         if: ${{ inputs.dry_run != true && inputs.confirm_destructive_reclone == 'REPLACE_MIRROR_HISTORY' }}
         env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_SYNC_TOKEN }}
           AUTHORIZE_DESTRUCTIVE_RECLONE: ${{ inputs.confirm_destructive_reclone }}
           UPSTREAM_URL: https://x-access-token:${{ secrets.SYNC_TOKEN }}@github.com/FydeOS-OpenFyde/chromium.git
           GITLAB_URL: https://oauth2:${{ secrets.GITLAB_SYNC_TOKEN }}@gitlab.com/openos-project/Chromium_Browser_OS_Deving/FydeOS-OpenFyde/OpenFyde/chromium.git
@@ -85,6 +87,7 @@ jobs:
       - name: Shallow-reclone chromium-raspberry_pi
         if: ${{ inputs.dry_run != true && inputs.confirm_destructive_reclone == 'REPLACE_MIRROR_HISTORY' }}
         env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_SYNC_TOKEN }}
           AUTHORIZE_DESTRUCTIVE_RECLONE: ${{ inputs.confirm_destructive_reclone }}
           UPSTREAM_URL: https://x-access-token:${{ secrets.SYNC_TOKEN }}@github.com/FydeOS-OpenFyde/chromium-raspberry_pi.git
           GITLAB_URL: https://oauth2:${{ secrets.GITLAB_SYNC_TOKEN }}@gitlab.com/openos-project/Chromium_Browser_OS_Deving/FydeOS-OpenFyde/Fyde%20Innovations/chromium-raspberry_pi.git
