@@ -1,10 +1,15 @@
 """Offline ARPE job/artifact contract and fake-builder conformance tests."""
+import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import arpe_contract
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "arpe_contract.py"
+SPEC = importlib.util.spec_from_file_location("arpe_contract", SCRIPT)
+assert SPEC and SPEC.loader
+arpe_contract = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(arpe_contract)
 
 ROOT = Path(__file__).resolve().parents[1]
 JOB_FIXTURE = ROOT / "fixtures" / "arpe" / "build-job-valid-v1.json"
