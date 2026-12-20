@@ -821,7 +821,7 @@ workflows:
   synopsis: Regenerates docs/workflow-triggers.md and docs/workflow-triggers.txt whenever a workflow file changes on main.
     Commits the result directly to main.
 - name: ARPE Contract CI
-  min_quota: 0
+  min_quota: 1
   cost_low: 0
   cost_mid: 0
   cost_high: 0
