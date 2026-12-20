@@ -80,7 +80,7 @@
         "run_id",
         "conclusion",
         "execution_mode",
-        "stage_inventory_complete",
+        "phase_inventory_complete",
         "phase_results"
       ],
       "properties": {
@@ -96,9 +96,6 @@
         },
         "execution_mode": {
           "const": "live"
-        },
-        "stage_inventory_complete": {
-          "const": true
         },
         "phase_results": {
           "type": "object",
@@ -155,6 +152,9 @@
               "const": "success"
             }
           }
+        },
+        "phase_inventory_complete": {
+          "const": true
         }
       }
     },
