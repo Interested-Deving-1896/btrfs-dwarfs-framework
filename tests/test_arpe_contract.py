@@ -47,7 +47,7 @@ class ArpeContractTests(unittest.TestCase):
         job["recipe"]["sha256"] = "not-a-digest"
         errors = arpe_contract.validate_job(job)
         self.assertTrue(any("embedded credentials" in error for error in errors))
-        self.assertTrue(any("full 40-character" in error for error in errors))
+        self.assertTrue(any("full 40- or 64-character" in error for error in errors))
         self.assertTrue(any("recipe.sha256" in error for error in errors))
 
     def test_job_rejects_unknown_fields_and_boolean_resource_limits(self):
