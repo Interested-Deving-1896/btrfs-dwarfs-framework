@@ -11,8 +11,8 @@ This contract is the next offline implementation stage for BDFS #74 and ARPE #20
 
 ## v1 is deliberately fixture-only
 
-The current v1 contract accepts only `mode=fake-builder-contract` with `execution_authorized=false`. It requires:
-- exact Git commit and tree IDs plus a source-manifest SHA-256;
+The KPort source manifest's `resolved_commit` and `resolved_tree` map directly to BDFS `source.commit` and `source.tree_sha`; the receiving adapter computes `source_manifest_sha256` over the exact `arpe-release.json` bytes. The current v1 contract accepts only `mode=fake-builder-contract` with `execution_authorized=false`. It requires:
+- exact 40- or 64-character Git commit and tree IDs plus a SHA-256 of the exact KPort source-manifest bytes;
 - a versioned recipe and recipe digest;
 - a complete target tuple (triple, OS, architecture, ABI and libc);
 - a named/versioned toolchain with digest;
