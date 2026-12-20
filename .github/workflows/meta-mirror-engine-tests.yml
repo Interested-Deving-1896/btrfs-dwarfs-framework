@@ -29,6 +29,6 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Rust offline tests
-        run: cargo test --manifest-path "Meta Mirror BDFS Blended Namespace/engine/Cargo.toml" --offline
+        run: cargo test --locked --manifest-path "Meta Mirror BDFS Blended Namespace/engine/Cargo.toml" --offline
       - name: JSON schema syntax
         run: python3 -m json.tool "Meta Mirror BDFS Blended Namespace/shared/package-manifest.schema.json" >/dev/null
