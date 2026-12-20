@@ -47,10 +47,13 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Install profile validator dependencies
-        run: python3 -m pip install --disable-pip-version-check jsonschema
+        run: python3 -m pip install --disable-pip-version-check 'jsonschema==4.24.0'
 
       - name: Validate tracked BDFS and xnulinux profiles
         run: python3 scripts/bdfs-validate-manifests.py --profiles-root profiles
+
+      - name: Validate draft security assessment evidence schema and fixtures
+        run: python3 tests/security/validate_security_assessment_schema.py
 
   fhe-dte:
     name: FHE-DTE Contracts
