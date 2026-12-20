@@ -82,7 +82,9 @@
         "execution_mode",
         "phase_inventory_complete",
         "phase_results",
-        "repository"
+        "repository",
+        "run_attempt",
+        "source_revision"
       ],
       "properties": {
         "workflow_name": {
@@ -173,6 +175,14 @@
               "format": "uri"
             }
           }
+        },
+        "run_attempt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{40}$"
         }
       }
     },
