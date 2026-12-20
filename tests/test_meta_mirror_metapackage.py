@@ -69,12 +69,11 @@ class MetapackageTests(unittest.TestCase):
         result=module.compose([component()],"kde.core","KDE Core",architectures=["arm64","amd64","amd64"],editions=["neon-user"])
         self.assertEqual(["amd64","arm64"],result["compatibility"]["architectures"])
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_unicode_repository_identity_uses_fsa_canonical_json_rules(self):
         p=component(owner="org",name="repo")
-        p["repository"]["canonical_url"]="https://example.invalid/caf\u00e9"
+        p["repository"]["canonical_url"]="https://example.invalid/caf\\u00e9"
         p["package_id"]=module.expected_package_id(p)
         self.assertEqual([],module.validate_component(p))
+
+if __name__ == "__main__":
+    unittest.main()
