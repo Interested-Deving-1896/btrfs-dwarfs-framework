@@ -34,3 +34,8 @@ The service exposes a local client interface and a server-side namespace provide
 ## Safety
 
 No provider writes, package publication, namespace mutation, mirror propagation, deployment, or merge is performed by this change. Live ingest requires separate #1011 authorization at the final write boundary.
+
+
+## KDE-style metapackages
+
+Individual repositories are packaged as independently verified components. A separate metapackage manifest composes an explicit, revision-pinned set of those component package IDs, with a deterministic component-set digest and compatibility metadata. This gives KPort a KDE-metapackage-like collection layer without weakening per-repository eligibility. No wildcard or implicit repository inclusion is allowed, and every component must independently pass all release gates. The schema is in shared/metapackage.schema.json; publication and namespace mutation remain disabled.
