@@ -91,6 +91,15 @@ class LinuxImagingArtifactVerificationTests(unittest.TestCase):
             with self.assertRaises(ArtifactVerificationError):
                 verify_artifact_record(record, self.schema)
 
+    def test_fifo_path_is_rejected_without_blocking(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.fifo"
+            import os
+            os.mkfifo(path)
+            record = self.make_record(path, b"")
+            with self.assertRaises(ArtifactVerificationError):
+                verify_artifact_record(record, self.schema)
+
     def test_cli_verifies_record_file(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
