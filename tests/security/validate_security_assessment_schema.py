@@ -60,6 +60,35 @@ def main() -> int:
     if not list(validator.iter_errors(unknown_root_field)):
         raise SystemExit("unknown root field unexpectedly passed strict schema validation")
 
+    # Array limits are part of the contract's input/resource bounds.
+    oversized_cases = []
+    candidate = deepcopy(valid)
+    candidate["subjects"] = candidate["subjects"] * 257
+    oversized_cases.append(("subjects", candidate))
+    candidate = deepcopy(valid)
+    candidate["findings"] = candidate["findings"] * 10001
+    oversized_cases.append(("findings", candidate))
+    candidate = deepcopy(valid)
+    candidate["coverage"]["included"] = ["item"] * 1001
+    oversized_cases.append(("coverage.included", candidate))
+    candidate = deepcopy(valid)
+    candidate["coverage"]["excluded"] = ["item"] * 1001
+    oversized_cases.append(("coverage.excluded", candidate))
+    candidate = deepcopy(valid)
+    candidate["coverage"]["limitations"] = ["item"] * 257
+    oversized_cases.append(("coverage.limitations", candidate))
+    candidate = deepcopy(valid)
+    candidate["qualification"]["reasons"] = ["reason"] * 257
+    oversized_cases.append(("qualification.reasons", candidate))
+    candidate = deepcopy(valid)
+    candidate["findings"][0]["evidence"] = [
+        {"kind": "report", "digest": "sha256:" + "a" * 64}
+    ] * 1001
+    oversized_cases.append(("finding.evidence", candidate))
+    for label, oversized in oversized_cases:
+        if not list(validator.iter_errors(oversized)):
+            raise SystemExit(f"oversized {label} array unexpectedly passed")
+
     print(
         "BDFS security-assessment draft schema: valid fixture accepted; "
         "negative, unreviewed-qualified, malformed-date, and unknown-field fixtures rejected."
