@@ -7,7 +7,7 @@
     "repository": "https://example.invalid/fixture/source.git",
     "commit": "1111111111111111111111111111111111111111",
     "tree_sha": "2222222222222222222222222222222222222222",
-    "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    "source_manifest_sha256": "8a79cc84697205701339f7d35bd29329df351ec08509fd69531a8318d2f66f03"
   },
   "recipe": {
     "id": "fixture-rust-project",
