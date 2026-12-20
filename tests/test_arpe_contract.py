@@ -157,7 +157,7 @@ class ArpeContractTests(unittest.TestCase):
             (source / "main.rs").write_text("fn main() {}\\n", encoding="utf-8")
             output = root / "artifact"
             manifest = arpe_contract.fake_build(job, source, output)
-            (output / "artifact-manifest.json").write_text("{}\\n", encoding="utf-8")
+            (output / "artifact-manifest.json").write_text("{}", encoding="utf-8")
             errors = arpe_contract.verify_artifact_manifest(manifest, output)
             self.assertTrue(any("persisted artifact manifest differs" in error for error in errors))
 
