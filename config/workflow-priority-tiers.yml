@@ -107,6 +107,8 @@ tiers:
     tier: 3
   - name: "Validate README Render"
     tier: 3
+  - name: "ARPE Contract CI"
+    tier: 3
   - name: "Check Accessibility"
     tier: 3
   - name: "Inject Built-with-Ona Badges"
