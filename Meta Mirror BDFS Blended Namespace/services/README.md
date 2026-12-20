@@ -5,7 +5,7 @@ The BDFS Meta Mirror service is a single contract with two deployment roles:
 - **Client role:** discovers package indexes, fetches package manifests, verifies content digests, and requests read-only package access.
 - **Server role:** validates FSA manifests, stores immutable content-addressed objects, maintains indexes, and serves read-only package data.
 
-The client and server share the same Rust validation core and package identity algorithm. Transport and persistence are adapters; they must not weaken the package schema or provenance checks.
+The client and server share the Rust validation core and package-identity contract. FSA generates the content-addressed package ID; the current Rust core validates identifier shape and eligibility fields but does not yet recompute SHA-256 identities or parse the JSON manifest itself. Transport and persistence adapters must not weaken the package schema or provenance checks.
 
 ## Planned service boundaries
 
