@@ -38,7 +38,7 @@ jobs:
           python3 -m json.tool fixtures/arpe/build-job-valid-v1.json > /dev/null
           python3 -m json.tool fixtures/arpe/artifact-manifest-valid-v1.json > /dev/null
       - name: Run offline contract tests
-        run: python3 -m unittest tests.test_arpe_contract -v
+        run: python3 -m unittest discover -s tests -p 'test_arpe_contract.py' -v
       - name: Validate fixture contracts
         run: |
           python3 scripts/arpe_contract.py validate-job fixtures/arpe/build-job-valid-v1.json
