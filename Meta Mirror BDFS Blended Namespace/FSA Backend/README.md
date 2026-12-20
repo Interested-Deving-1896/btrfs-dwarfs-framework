@@ -21,3 +21,8 @@ FSA does not get to bypass BDFS validation. The backend verifies the package con
 ## Trust boundary
 
 The initial backend is read-only and contract-only. It does not call GitHub or GitLab, execute workflows, push branches, publish packages, or write namespace objects. FSA remains responsible for its own #1011 authorization decisions.
+
+
+## Rust Git-Source input
+
+The backend's new versioned Rust Git-Source input contract is `shared/rust-git-source.schema.json`. It accepts only the `fsa-rust-git-source-v1` manifest produced after a successful live FSA Full Chain Flush and a project-specific locked, network-disabled Rust adapter build for the exact same immutable source revision. See `DOCS/rust-git-source-contract.md`. This schema is an offline contract; live ingest and namespace writes remain disabled and require fresh #1011 authorization.
