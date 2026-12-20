@@ -20,11 +20,29 @@ pub struct PackageDescriptor {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MetapackageDescriptor {
+    pub schema_version: u32,
+    pub format: String,
+    pub metapackage_id: String,
+    pub collection_id: String,
+    pub display_name: String,
+    pub component_package_ids: Vec<String>,
+    pub component_set_sha256: String,
+    pub all_components_verified: bool,
+    pub published: bool,
+    pub namespace_mutated: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ValidationError {
     UnsupportedSchema, WrongFormat, InvalidPackageId, MissingRepositoryIdentity,
     InvalidSourceRevision, InvalidAssemblyDigest, InvalidRustArtifactDigest,
     MissingPipelineRun, MissingMirrorRun, NotEligible, UntrustedEvidence,
     MirrorsIncomplete, FullPipelineUnverified, RustBuildUnverified,
+    InvalidMetapackageId, InvalidCollectionId, MissingDisplayName,
+    MissingComponents, DuplicateComponent, InvalidComponentSetDigest,
+    ComponentInventoryMismatch, ComponentNotEligible, ComponentsNotVerified,
+    PublicationForbidden, NamespaceMutationForbidden,
 }
 
 fn is_hex(value: &str, len: usize) -> bool {
@@ -46,6 +64,43 @@ pub fn validate_package(p: &PackageDescriptor) -> Result<(), ValidationError> {
     if !p.all_mirrors_verified { return Err(ValidationError::MirrorsIncomplete); }
     if !p.full_pipeline_verified { return Err(ValidationError::FullPipelineUnverified); }
     if !p.rust_build_verified { return Err(ValidationError::RustBuildUnverified); }
+    Ok(())
+}
+
+/// Validates an explicit metapackage against its complete component inventory.
+/// Each component is independently revalidated; collection membership cannot
+/// promote an ineligible or untrusted repository package.
+pub fn validate_metapackage(
+    meta: &MetapackageDescriptor,
+    components: &[PackageDescriptor],
+) -> Result<(), ValidationError> {
+    if meta.schema_version != 1 { return Err(ValidationError::UnsupportedSchema); }
+    if meta.format != "bdfs-meta-mirror-metapackage-v1" { return Err(ValidationError::WrongFormat); }
+    if !is_hex(&meta.metapackage_id, 64) { return Err(ValidationError::InvalidMetapackageId); }
+    if meta.collection_id.trim().is_empty()
+        || !meta.collection_id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.' || b == b'-') {
+        return Err(ValidationError::InvalidCollectionId);
+    }
+    if meta.display_name.trim().is_empty() { return Err(ValidationError::MissingDisplayName); }
+    if meta.component_package_ids.is_empty() { return Err(ValidationError::MissingComponents); }
+    if !is_hex(&meta.component_set_sha256, 64) { return Err(ValidationError::InvalidComponentSetDigest); }
+    let mut seen = std::collections::BTreeSet::new();
+    for id in &meta.component_package_ids {
+        if !is_hex(id, 64) { return Err(ValidationError::InvalidPackageId); }
+        if !seen.insert(id) { return Err(ValidationError::DuplicateComponent); }
+    }
+    if components.len() != meta.component_package_ids.len() {
+        return Err(ValidationError::ComponentInventoryMismatch);
+    }
+    for component in components {
+        if !meta.component_package_ids.contains(&component.package_id) {
+            return Err(ValidationError::ComponentInventoryMismatch);
+        }
+        validate_package(component).map_err(|_| ValidationError::ComponentNotEligible)?;
+    }
+    if !meta.all_components_verified { return Err(ValidationError::ComponentsNotVerified); }
+    if meta.published { return Err(ValidationError::PublicationForbidden); }
+    if meta.namespace_mutated { return Err(ValidationError::NamespaceMutationForbidden); }
     Ok(())
 }
 
@@ -82,6 +137,15 @@ mod tests {
             all_mirrors_verified: true, full_pipeline_verified: true, rust_build_verified: true,
         }
     }
+    fn valid_meta() -> MetapackageDescriptor {
+        MetapackageDescriptor {
+            schema_version: 1, format: "bdfs-meta-mirror-metapackage-v1".into(),
+            metapackage_id: "e".repeat(64), collection_id: "kde.neon.core".into(),
+            display_name: "KDE Neon Core".into(), component_package_ids: vec!["a".repeat(64)],
+            component_set_sha256: "f".repeat(64), all_components_verified: true,
+            published: false, namespace_mutated: false,
+        }
+    }
     #[test] fn accepts_complete_verified_package() { assert_eq!(validate_package(&valid()), Ok(())); }
     #[test] fn rejects_partial_mirror_run() {
         let mut p=valid(); p.all_mirrors_verified=false;
@@ -106,5 +170,28 @@ mod tests {
     #[test] fn rejects_malformed_revision() {
         let mut p=valid(); p.source_revision="short".into();
         assert_eq!(validate_package(&p),Err(ValidationError::InvalidSourceRevision));
+    }
+    #[test] fn accepts_verified_metapackage() {
+        assert_eq!(validate_metapackage(&valid_meta(), &[valid()]), Ok(()));
+    }
+    #[test] fn rejects_metapackage_with_blocked_component() {
+        let mut p=valid(); p.trusted=false;
+        assert_eq!(validate_metapackage(&valid_meta(), &[p]),Err(ValidationError::ComponentNotEligible));
+    }
+    #[test] fn rejects_metapackage_with_missing_component() {
+        let mut m=valid_meta(); m.component_package_ids.push("9".repeat(64));
+        assert_eq!(validate_metapackage(&m, &[valid()]),Err(ValidationError::ComponentInventoryMismatch));
+    }
+    #[test] fn rejects_duplicate_metapackage_component() {
+        let mut m=valid_meta(); m.component_package_ids.push("a".repeat(64));
+        assert_eq!(validate_metapackage(&m, &[valid(), valid()]),Err(ValidationError::DuplicateComponent));
+    }
+    #[test] fn rejects_published_metapackage() {
+        let mut m=valid_meta(); m.published=true;
+        assert_eq!(validate_metapackage(&m, &[valid()]),Err(ValidationError::PublicationForbidden));
+    }
+    #[test] fn rejects_incomplete_metapackage_trust() {
+        let mut m=valid_meta(); m.all_components_verified=false;
+        assert_eq!(validate_metapackage(&m, &[valid()]),Err(ValidationError::ComponentsNotVerified));
     }
 }
