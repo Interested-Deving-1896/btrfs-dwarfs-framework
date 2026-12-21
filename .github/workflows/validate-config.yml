@@ -102,7 +102,7 @@ jobs:
       managed: ${{ steps.fsa.outputs.managed }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -135,7 +135,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -161,7 +161,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -185,7 +185,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -218,7 +218,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -242,7 +242,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -266,7 +266,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -290,7 +290,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -314,7 +314,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -338,7 +338,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -391,7 +391,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -437,7 +437,7 @@ jobs:
     if: always()
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -544,7 +544,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -590,7 +590,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
@@ -645,7 +645,7 @@ jobs:
     if: always()
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # ratchet:step-security/harden-runner@v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2
         with:
           egress-policy: audit
           disable-sudo: false
