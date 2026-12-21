@@ -57,6 +57,7 @@ Each subdirectory under `integrations/` bridges bdfs with a specific ecosystem.
 | [`integrations/bootc/`](integrations/bootc/) | `bdfs-bootc` | Create bdfs workspaces from a live bootc root, pack them back into OCI images via podman, switch/upgrade the booted image, export root as DwarFS. |
 | [`integrations/incus-os/`](integrations/incus-os/) | `bdfs-incusos` | Create bdfs workspaces from a live IncusOS root, export as DwarFS, import DwarFS archives as Incus container/VM images, trigger in-place updates. |
 | [`integrations/devcontainer/`](integrations/devcontainer/) | `bdfs-devcontainer` | Snapshot running dev containers into bdfs workspaces, export/import via DwarFS for offline distribution, wrap `devcontainer up` with pre-snapshots. |
+| [`integrations/automotive-grade/`](integrations/automotive-grade/) | `bdfs-automotive` (proposed) | AGL/Yocto source provenance, isolated workspace planning, SBOM/artifact staging and snapshots; initial contract is metadata-only and does not execute upstream builds or vehicle operations. |
 
 ### Upstream submodules
 
