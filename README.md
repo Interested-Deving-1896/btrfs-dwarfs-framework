@@ -80,6 +80,23 @@ These track upstream source repos and feed the GitLab mirror pipeline:
 | `integrations/devcontainers-action/` | [devcontainers/action](https://github.com/devcontainers/action) | GitHub Action for publishing features/templates |
 | `integrations/devcontainers-ci/` | [devcontainers/ci](https://github.com/devcontainers/ci) | GitHub Action / Azure DevOps Task for CI |
 
+
+## OS Build Engine
+
+BDFS is developing a shared, family-adapted OS build engine. The initial
+Linux distribution lane reuses the Debian/Devuan/Ubuntu work tracked by
+[#29](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/issues/29)
+and [#102](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/issues/102);
+the existing [nine-target userspace compile matrix](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/pull/169)
+validates the BDFS daemon/CLI build and is not a rootfs/image-build qualification.
+
+- [OS build family architecture](docs/os-build-engine-families.md)
+- [Versioned OS-build API contract](docs/os-build-api.md)
+
+The dedicated `bdfs-os` service/API is a proposed contract and is not yet a
+runnable build service. Existing `bdfs` remains the filesystem CLI.
+
+
 ## Install
 
 <!-- Add installation instructions here. This section is yours — the AI will not modify it. -->
