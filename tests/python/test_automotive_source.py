@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Offline tests for the BDFS automotive Gerrit metadata adapter."""
+"""Offline tests for the BDFS automotive GitHub and Gerrit metadata adapters."""
 from __future__ import annotations
 
 import importlib.util
@@ -20,6 +20,14 @@ assert SPEC and SPEC.loader
 ADAPTER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ADAPTER)
 
+OBSERVED_AT = "2026-12-21T00:00:00Z"
+LICENSE = {
+    "license_expression": "NOASSERTION",
+    "license_evidence_url": "https://example.invalid/license-evidence",
+    "redistribution_review": "not_reviewed",
+    "observed_at": OBSERVED_AT,
+}
+
 
 def sample_change() -> dict:
     return {
@@ -29,6 +37,14 @@ def sample_change() -> dict:
         "current_revision": "0123456789abcdef0123456789abcdef01234567",
         "status": "NEW",
         "work_in_progress": False,
+    }
+
+
+def sample_github_repository() -> dict:
+    return {
+        "full_name": "automotive-grade-linux/meta-agl",
+        "html_url": "https://github.com/automotive-grade-linux/meta-agl",
+        "default_branch": "trout-sodev",
     }
 
 
@@ -44,11 +60,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
 
     def test_gerrit_metadata_converts_to_valid_fail_closed_record(self) -> None:
         record = ADAPTER.build_source_record(
-            sample_change(), base_url="https://gerrit.automotivelinux.org",
-            license_expression="NOASSERTION",
-            license_evidence_url="https://example.invalid/license-evidence",
-            redistribution_review="not_reviewed",
-            observed_at="2026-12-21T00:00:00Z",
+            sample_change(), base_url="https://gerrit.automotivelinux.org", **LICENSE
         )
         self.assertEqual(list(self.validator.iter_errors(record)), [])
         self.assertEqual(record["trust"], {
@@ -56,15 +68,31 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         })
         self.assertEqual(record["revision_kind"], "gerrit_patchset")
 
+    def test_github_repository_metadata_requires_and_pins_commit(self) -> None:
+        record = ADAPTER.build_github_source_record(
+            sample_github_repository(),
+            revision="abcdef0123456789abcdef0123456789abcdef01",
+            **LICENSE,
+        )
+        self.assertEqual(list(self.validator.iter_errors(record)), [])
+        self.assertEqual(record["provider"], "github")
+        self.assertEqual(record["branch"], "trout-sodev")
+        self.assertEqual(record["revision_kind"], "git_commit")
+        self.assertFalse(record["trust"]["execution_allowed"])
+
+    def test_github_repository_rejects_non_github_canonical_url(self) -> None:
+        repository = sample_github_repository()
+        repository["html_url"] = "https://attacker.invalid/automotive-grade-linux/meta-agl"
+        with self.assertRaisesRegex(ValueError, "https://github.com"):
+            ADAPTER.build_github_source_record(
+                repository, revision="abcdef0123456789abcdef0123456789abcdef01", **LICENSE
+            )
+
     def test_work_in_progress_is_not_mislabeled_open(self) -> None:
         change = sample_change()
         change["work_in_progress"] = True
         record = ADAPTER.build_source_record(
-            change, base_url="https://gerrit.automotivelinux.org",
-            license_expression="NOASSERTION",
-            license_evidence_url="https://example.invalid/license-evidence",
-            redistribution_review="not_reviewed",
-            observed_at="2026-12-21T00:00:00Z",
+            change, base_url="https://gerrit.automotivelinux.org", **LICENSE
         )
         self.assertEqual(record["review_state"], "work_in_progress")
 
@@ -73,21 +101,23 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         change["current_revision"] = "main"
         with self.assertRaisesRegex(ValueError, "full 40- to 64-character"):
             ADAPTER.build_source_record(
-                change, base_url="https://gerrit.automotivelinux.org",
-                license_expression="NOASSERTION",
-                license_evidence_url="https://example.invalid/license-evidence",
-                redistribution_review="not_reviewed",
-                observed_at="2026-12-21T00:00:00Z",
+                change, base_url="https://gerrit.automotivelinux.org", **LICENSE
             )
 
     def test_license_evidence_is_never_inferred(self) -> None:
+        license_data = dict(LICENSE)
+        license_data["license_evidence_url"] = "http://insecure.example/license"
         with self.assertRaisesRegex(ValueError, "license evidence URL"):
             ADAPTER.build_source_record(
-                sample_change(), base_url="https://gerrit.automotivelinux.org",
-                license_expression="NOASSERTION",
-                license_evidence_url="http://insecure.example/license",
-                redistribution_review="not_reviewed",
-                observed_at="2026-12-21T00:00:00Z",
+                sample_change(), base_url="https://gerrit.automotivelinux.org", **license_data
+            )
+
+    def test_malformed_observation_time_is_rejected(self) -> None:
+        license_data = dict(LICENSE)
+        license_data["observed_at"] = "not-a-time"
+        with self.assertRaisesRegex(ValueError, "RFC 3339"):
+            ADAPTER.build_source_record(
+                sample_change(), base_url="https://gerrit.automotivelinux.org", **license_data
             )
 
     def test_query_response_xssi_prefix_and_selection(self) -> None:
@@ -95,7 +125,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "gerrit.json"
             path.write_text(")]}'\n" + json.dumps(payload), encoding="utf-8")
-            parsed = ADAPTER.load_gerrit_response(path)
+            parsed = ADAPTER.load_provider_response(path)
         selected = ADAPTER.select_change(parsed, 12345)
         self.assertEqual(selected["project"], "AGL/example-project")
 
