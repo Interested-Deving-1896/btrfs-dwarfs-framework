@@ -439,3 +439,19 @@ automatically publish an OTA channel or initiate device updates.
    rollback and channel authorization are designed and independently tested.
 7. Run fixture-backed offline tests first. Live builds, signing, publishing,
    mirror propagation and device updates remain separately gated.
+
+
+## Standalone Linux Distro Build Engine repository
+
+The Linux distribution family is being assembled in the standalone
+[Linux-Distro-Build-Engine](https://github.com/Interested-Deving-1896/Linux-Distro-Build-Engine)
+repository. That repository owns the distro orchestration layer and adapters
+for stage3, optional Gentoo Prefix, recovery, and OTA. BDFS remains the
+framework-level owner of OS build lifecycle, filesystem/image composition,
+artifact provenance and qualification contracts. The standalone engine is a
+consumer/provider integration boundary for this BDFS architecture, not a
+replacement for BDFS and not a fifth upstream build source.
+
+Its initial architecture, source-lock baseline and security boundaries are
+tracked in the standalone repository. No upstream source is vendored, and no
+live build or publication is implied by creating that repository.
