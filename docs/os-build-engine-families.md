@@ -236,13 +236,23 @@ particular, a dynamically selected release branch and `git ls-remote`
 kernel revision must be resolved to immutable commit IDs and recorded before
 a reproducible build can be claimed.
 
-The existing image-server ChromiumOS workflow has its own board matrix and
-release behavior. Reconcile it with the stage3 repository's `reven` build
-before selecting a single source of truth; do not build the same board twice
-or let a wrapper workflow independently claim a qualified source build.
-Board names, architecture, image type and output format must be explicit
-target-profile fields. Initial `reven` stage3 output is not proof of
-`arm64-generic` or other board support.
+The image-server repository contains a second, separate
+`unified-image-server/chromiumos-stage3/build.sh` implementation. It currently
+selects R146, while the standalone `chromiumos-stage3/build.sh` inspected here
+selects R144. Its wrapper currently resolves `reven` tarballs from
+`sebanc/chromiumos-stage3` and non-`reven` tarballs from
+`OSPF1896/incus-image-server` releases; it does not currently select releases
+from `Interested-Deving-1896/chromiumos-stage3`. These are materially
+different source/recipe paths, not a single integrated pipeline.
+
+Treat `Interested-Deving-1896/chromiumos-stage3` as the proposed canonical
+owned recipe input for the BDFS backend. Before switching the image-server
+wrapper or retiring its nested copy, compare board configs, patches, output
+semantics, licenses and existing release consumers. Migrate deliberately and
+preserve compatibility; do not silently switch a release source or build the
+same board twice. Board names, architecture, image type and output format
+must be explicit target-profile fields. Initial `reven` stage3 output is not
+proof of `arm64-generic` or other board support.
 
 ## Incus Engine Subsystem and image delivery integration
 
