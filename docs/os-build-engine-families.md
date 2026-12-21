@@ -315,3 +315,127 @@ source-resolved, build-complete, artifact-verified, image-wrapped,
 image-ingested, integration-qualified, published, mirrored, imported,
 boot-tested, and runtime-qualified. No downstream state may be inferred from
 an upstream state.
+
+## Linux distribution pipeline foundation projects
+
+The following owned repositories are candidate reusable components of the Linux
+distribution backend. They have different lifecycle roles and must remain
+separately versioned behind BDFS adapters; they are not four interchangeable
+rootfs builders.
+
+| Project | Pipeline role | Reuse boundary |
+|---|---|---|
+| [linux-distro-stage3](https://github.com/Interested-Deving-1896/linux-distro-stage3) | Base stage3/rootfs bootstrap for Debian, Ubuntu, Devuan, Arch, Fedora, Alpine, Void, openSUSE and Gentoo targets | Primary initial Linux rootfs bootstrap adapter. Its distro scripts, release/architecture matrix and output tarball become explicit target-specific recipes. |
+| [linux-distro-prefix](https://github.com/Interested-Deving-1896/linux-distro-prefix) | Gentoo Prefix layered on a selected distro/architecture stage3 | Secondary build stage that consumes a verified stage3 artifact and produces a distinct Prefix artifact; it is not a replacement for the base distro rootfs. |
+| [linux-distro-recovery](https://github.com/Interested-Deving-1896/linux-distro-recovery) | Recovery ISO, UKI, disk-image, bootloader and filesystem-repair builders | Downstream recovery-image family and recovery tooling. It consumes an approved rootfs/kernel/recovery input; it must not be mistaken for the normal installed-OS rootfs builder. |
+| [linux-over-the-air](https://github.com/Interested-Deving-1896/linux-over-the-air) | Linux and Android/AOSP update delivery and client/server runtime | Post-build update distribution and deployment lifecycle. It consumes signed/approved release metadata and artifacts; it does not own source compilation or rootfs creation. |
+
+### Proposed composition
+
+```text
+BDFS target/profile resolution + immutable source lock
+                         |
+                         v
+             linux-distro-stage3 adapter
+                         |
+                         v
+           verified distro rootfs artifact
+                 /               \
+                v                 v
+       linux-distro-prefix   normal OS profile
+       (optional Gentoo      package/kernel/
+        Prefix stage)        boot composition
+                \                 /
+                 v               v
+             BDFS artifact manifest + qualification
+                         |
+              +----------+-----------+
+              |                      |
+              v                      v
+ linux-distro-recovery       linux-over-the-air
+ recovery media/UKI/ISO      update channels/client
+              |                      |
+              +------ qualified release artifacts
+```
+
+The diagram is a target architecture, not a claim that these adapters or
+end-to-end workflows are already implemented.
+
+### Initial code-level findings and required hardening
+
+The current linux-distro-stage3/build.sh is a promising base bootstrap
+implementation: it dispatches to distro-specific scripts, accepts distro,
+release, architecture, output and job parameters, and emits a compressed
+rootfs tarball plus SHA-256 sidecar. It currently requires root, deletes and
+recreates its configured rootfs directory, may install QEMU packages on the
+host, enables binfmt handlers, mounts host pseudo-filesystems into the
+chroot, writes a public DNS resolver into the target, and performs live
+network bootstrap operations. A BDFS adapter must therefore run it only in a
+disposable isolated worker with a validated workspace, explicit network and
+resource policy, no host credential exposure, and cleanup guarantees. Do not
+invoke it directly against a developer or production host.
+
+The linux-distro-prefix/build.sh consumes either a local stage3 tarball or
+the latest matching release from linux-distro-stage3, then downloads the
+Gentoo Prefix bootstrap script from a mutable upstream URL. The Prefix
+artifact must record the exact stage3 input digest, Gentoo Prefix bootstrap
+script commit/digest, patches, package repository snapshot, host/target
+architecture and toolchain. A mutable releases/latest lookup or unpinned
+bootstrap script is not acceptable for a reproducible BDFS build. The
+existing Prefix pipeline's output is a Gentoo Prefix environment, not a
+complete independent distro image.
+
+linux-distro-recovery already exposes multiple independent builders through
+its Makefile: Debian and Arch rescue ISOs, UKIs, verified UKIs, Buildroot
+recovery images, GPT/MBR images and recovery utilities. Its audit integration
+describes SBOM/license checks and optional attestations. These outputs need
+their own recovery target profiles, source/license review, boot-mode tests,
+and signing policy. Signing keys must remain outside build jobs unless a
+separately authorized signing service is used. Recovery scripts that can
+modify disks, boot entries or installed systems must never run as part of a
+normal build or validation job.
+
+linux-over-the-air describes a distro/architecture/filesystem/bootloader
+agnostic update engine with client, server, engine, runtime, service and
+packaging components, and configuration for channels and Android targets.
+Its role starts after a release artifact is qualified. Before integration,
+audit the actual update protocol, metadata authenticity, rollback behavior,
+anti-replay/version policy, atomicity, bootloader integration, key custody,
+client privilege boundaries and failure recovery. Do not let a build job
+automatically publish an OTA channel or initiate device updates.
+
+### Adapter and artifact rules
+
+- BDFS must call declared adapters through a narrow request/result contract;
+  it must not execute arbitrary shell strings supplied by consumers.
+- Stage3, Prefix, recovery and OTA artifacts need different artifact types,
+  schemas and evidence requirements. Preserve upstream artifact formats.
+- Every input must be pinned by immutable commit/release identity and digest;
+  every output must have a cryptographic digest, target tuple, recipe identity,
+  toolchain/environment identity, license/SBOM references and build logs.
+- A stage3 build pass does not prove package-profile, kernel, boot, recovery,
+  OTA, device or runtime qualification.
+- OTA publication, recovery media signing, image publication, mirror sync,
+  device flashing and production activation are separate gated operations.
+- Existing project CI workflows are evidence to inspect, not permission for
+  BDFS to dispatch them or consume mutable latest artifacts.
+- Preserve the source projects as independently maintained repositories.
+  BDFS integrates them; it does not absorb or fork their code without a
+  separate migration decision.
+
+### Implementation order
+
+1. Audit each project's current branch, workflow, target matrix, tests,
+   source acquisition and artifact format; record exact default-branch SHAs.
+2. Stabilize and fixture-test the linux-distro-stage3 adapter first,
+   beginning with a narrowly selected Debian-family target already covered
+   by BDFS #29/#102.
+3. Reconcile the existing Debian/Devuan/Ubuntu pipeline before enabling the
+   stage3 builder as an alternate path; select one authoritative route per
+   target/profile and prevent duplicate builds.
+4. Add optional Prefix as a separate Gentoo Prefix stage with pinned inputs.
+5. Integrate recovery outputs after rootfs/kernel artifact contracts exist.
+6. Integrate OTA only after release signing, metadata authentication,
+   rollback and channel authorization are designed and independently tested.
+7. Run fixture-backed offline tests first. Live builds, signing, publishing,
+   mirror propagation and device updates remain separately gated.
