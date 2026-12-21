@@ -155,3 +155,47 @@ backend before this consumer can run an actual source build.
    and target evidence are independently reviewed.
 6. Connect FSA orchestration through its existing adapter and #1011
    authorization gate; no competing builder or authorization plane.
+
+
+## ChromiumOS family request mapping
+
+The ChromiumOS family request must use a target tuple that includes at least:
+
+- upstream ChromiumOS manifest repository and immutable manifest commit;
+- release branch and resolved immutable commit;
+- board (for example `reven`), architecture, profile and stage3/image type;
+- kernel and toolchain revisions;
+- pinned `chromiumos-stage3` recipe commit and patch-set digest;
+- declared upstream project revisions, license inventory and network inputs;
+- resource/time limits and isolated workspace policy.
+
+The current `chromiumos-stage3/build.sh` uses a moving release selector and
+dynamic upstream resolution. Until those values are locked and emitted in
+the build manifest, its output is a development artifact and must not be
+represented as reproducible or qualified. The current workflow's `reven`
+board path does not qualify other boards.
+
+## Incus image delivery and IES integration
+
+The build API ends at verified build artifacts and their provenance manifest.
+It does not expose an implicit publish operation.
+
+IES consumes BDFS build manifests to run cross-component compatibility and
+integration qualification. It correlates the exact BDFS backend/recipe,
+toolkit, image-server and Incus versions and records test evidence.
+
+incus-image-server is a separate downstream image-ingestion and serving
+service. Its adapter should accept only an explicitly approved artifact
+reference plus a validated image metadata/profile request. It may wrap or
+transform a build artifact into an Incus image representation, but must
+record input/output digests and transformation identity. It must not silently
+rebuild the OS or mutate the source artifact.
+
+The delivery API should be a separately versioned interface with explicit
+operations such as validate, ingest, and publish. `publish` must require a
+separate authorization and environment policy; mirror replication and
+release promotion remain separate again. No build request may trigger these
+operations implicitly.
+
+IES and the image server therefore integrate with the OS-build pipeline as
+qualification and delivery consumers, not as alternate OS build engines.
