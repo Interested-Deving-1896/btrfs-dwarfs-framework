@@ -203,3 +203,105 @@ must be a separately versioned `bdfs-os` service/CLI with family backends
 and its own tests, dependency graph, and release lifecycle. It may reuse
 approved BDFS libraries/contracts, but must not inherit Penguins-Eggs as a
 mandatory runtime build dependency.
+
+
+## ChromiumOS pipeline integration
+
+The ChromiumOS backend should use
+[Interested-Deving-1896/chromiumos-stage3](https://github.com/Interested-Deving-1896/chromiumos-stage3)
+as a dedicated family recipe/source integration, with the following ownership:
+
+- **chromiumos-stage3** owns its ChromiumOS stage3 build recipe and source
+  adaptation. Its current `build.sh` selects a moving R144 release branch,
+  resolves a kernel revision dynamically, initializes the ChromiumOS manifest,
+  syncs upstream sources, applies local compatibility patches, and builds
+  the `reven` board stage3 root. These inputs are not yet pinned as a
+  reproducible BDFS build lock.
+- **BDFS** owns the future ChromiumOS family backend, target/profile
+  resolution, immutable source lock, isolated toolchain/workspace, execution
+  policy, artifact manifest, provenance and qualification.
+- **incus-image-server** owns downstream Incus image wrapping, image metadata,
+  simplestreams serving and publication. Its existing ChromiumOS workflow
+  and wrapper are integration evidence to reconcile, not a second BDFS
+  build backend.
+- **Incus Engine Subsystem (IES)** owns cross-component compatibility,
+  integration contracts and end-to-end validation across build output,
+  image publication, Incus import and guest lifecycle.
+
+The current stage3 workflow is a useful initial implementation to adapt, but
+must not be invoked by BDFS as an opaque privileged script until its mutable
+source references, patch set, network dependencies, resource policy, output
+contract and licensing are captured in a reviewed build definition. In
+particular, a dynamically selected release branch and `git ls-remote`
+kernel revision must be resolved to immutable commit IDs and recorded before
+a reproducible build can be claimed.
+
+The existing image-server ChromiumOS workflow has its own board matrix and
+release behavior. Reconcile it with the stage3 repository's `reven` build
+before selecting a single source of truth; do not build the same board twice
+or let a wrapper workflow independently claim a qualified source build.
+Board names, architecture, image type and output format must be explicit
+target-profile fields. Initial `reven` stage3 output is not proof of
+`arm64-generic` or other board support.
+
+## Incus Engine Subsystem and image delivery integration
+
+IES and incus-image-server belong in the OS build pipeline as downstream
+integration and delivery layers, not as additional OS build executors:
+
+- **BDFS OS-build service:** produces immutable, content-addressed build
+  artifacts and a machine-readable manifest. It does not publish them to
+  production image channels by default.
+- **IES:** maintains the cross-repository component registry, versioned
+  compatibility contracts, integration test plans, and end-to-end evidence
+  spanning BDFS, platform toolkits, the image server and Incus runtime.
+- **incus-image-server:** validates and ingests approved artifacts, creates
+  Incus-compatible metadata/wrappers where required, and serves images using
+  simplestreams. Publication, signing, mirror replication and release
+  promotion remain separately authorized operations.
+- **Platform toolkits:** consume qualified images and own guest-specific
+  lifecycle behavior. Waydroid Toolkit remains the Android/Waydroid consumer;
+  Linux/macOS/Windows toolkits retain their platform responsibilities.
+
+The intended path is:
+
+```text
+upstream sources + family recipe
+          |
+          v
+BDFS bdfs-os build + evidence manifest
+          |
+          v
+IES compatibility / integration qualification
+          |
+          v
+incus-image-server validation + Incus image metadata
+          |
+          v
+authorized publication to simplestreams
+          |
+          v
+Incus / platform toolkit provisioning and runtime tests
+```
+
+Build completion, image wrapping, image ingestion, publication, mirror
+replication, Incus import, boot, and guest runtime are distinct stages with
+separate evidence and authorization. An image server's ability to serve an
+image does not qualify the source build or the guest runtime. A successful
+BDFS build does not authorize publication.
+
+## Cross-component result contract
+
+The common OS-build result should expose a content-addressed artifact
+reference and provenance sufficient for downstream systems to verify inputs
+without rebuilding them. IES integration evidence should link that artifact
+reference to the exact component versions and Incus compatibility tuple.
+incus-image-server ingestion should return a separate image record containing
+its Incus image properties and storage identity. The publication result
+must be distinct from both records.
+
+The contract must preserve at least these independent evidence states:
+source-resolved, build-complete, artifact-verified, image-wrapped,
+image-ingested, integration-qualified, published, mirrored, imported,
+boot-tested, and runtime-qualified. No downstream state may be inferred from
+an upstream state.
