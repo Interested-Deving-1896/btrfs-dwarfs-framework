@@ -2,9 +2,9 @@
 
 This directory defines the initial AGL provider boundary for the BDFS Agnostic Automotive Grade Engine.
 
-**Current maturity:** architecture, source-provenance contract and an offline Gerrit metadata adapter. No upstream build code is executed, no Gerrit patches are fetched/applied, and no vehicle/ECU/hardware operations are provided.
+**Current maturity:** architecture, source-provenance contract and offline GitHub/Gerrit metadata adapters. The adapters transform saved provider metadata only; they do not fetch source, execute upstream build code, or perform vehicle/ECU/hardware operations.
 
-## Upstreams
+## Upstreams and discovery
 
 - AGL website: https://www.automotivelinux.org/
 - AGL GitHub: https://github.com/automotive-grade-linux
@@ -13,23 +13,52 @@ This directory defines the initial AGL provider boundary for the BDFS Agnostic A
 
 GitHub and Gerrit are separate source providers. Do not assume that GitHub organization enumeration captures the full AGL source catalog.
 
+A read-only GitHub organization search performed on 2026-12-21 surfaced these useful examples (not an exhaustive or authoritative AGL source inventory):
+
+| Repository | Observed default branch | Discovery note |
+|---|---|---|
+| [AGL-repo](https://github.com/automotive-grade-linux/AGL-repo) | `trout` | Described upstream as a SoDeV development mirror |
+| [meta-agl](https://github.com/automotive-grade-linux/meta-agl) | `trout-sodev` | Described upstream as a SoDeV development mirror |
+| [meta-agl-monorepo](https://github.com/automotive-grade-linux/meta-agl-monorepo) | `main` | Public monorepo; repository metadata reports NOASSERTION license |
+| [meta-agl-demo](https://github.com/automotive-grade-linux/meta-agl-demo) | `trout-sodev` | Described upstream as a SoDeV development mirror |
+| [meta-rcar-demo](https://github.com/automotive-grade-linux/meta-rcar-demo) | `sodev_sparrowhawk_stable` | R-Car demo integration |
+| [sodev-demo-workspace](https://github.com/automotive-grade-linux/sodev-demo-workspace) | `main` | Tentative SoDeV demo workspace |
+| [zephyr](https://github.com/automotive-grade-linux/zephyr) | `main` | SoDeV development fork of Zephyr |
+
+These branch names are discovery hints only. Every build input must be pinned to an immutable commit and independently checked for license and provenance. GitHub repository metadata and its declared license field are not sufficient proof of redistribution permission.
+
 ## Initial contract
 
 - `schemas/source-record.schema.json` describes provider-neutral source provenance records.
 - `fixtures/agl-gerrit-source.example.json` is synthetic fixture data, not a real AGL change.
-- `scripts/bdfs-automotive-source.py` converts a saved Gerrit REST response into one fail-closed source record. It performs no network requests and never downloads patchsets.
-- `tests/python/test_automotive_source.py` validates the fixture and adapter with JSON Schema Draft 2020-12.
+- `scripts/bdfs-automotive-source.py` converts saved Gerrit REST or GitHub repository metadata into a fail-closed source record. It performs no network requests and never downloads source or patchsets.
+- `tests/python/test_automotive_source.py` validates the fixture and both adapters with JSON Schema Draft 2020-12.
 
-## Offline Gerrit metadata adapter
+## Offline provider adapters
 
-The adapter accepts a saved Gerrit REST query response, including the standard anti-XSSI prefix. It requires a full immutable current-revision object ID, selects exactly one change, marks all resulting records untrusted, and always sets `execution_allowed` to `false`. It requires caller-supplied license expression, HTTPS license-evidence URL and observation timestamp; it never infers license permission from project metadata.
+The adapter accepts saved JSON metadata. For Gerrit it understands the standard anti-XSSI prefix, selects exactly one change, and requires a full immutable current-revision object ID. For GitHub it accepts one repository metadata object plus an explicit full commit ID. Both providers produce untrusted records with `execution_allowed: false`.
 
-Example (using a locally saved response; this command makes no network request):
+Both paths require caller-supplied license expression, HTTPS license-evidence URL and RFC 3339 observation timestamp; license permission is never inferred from a repository's metadata.
+
+Example Gerrit conversion:
 
 ```sh
 python3 scripts/bdfs-automotive-source.py \
+  --provider gerrit \
   --input /path/to/saved-gerrit-query.json \
   --change 12345 \
+  --license-expression NOASSERTION \
+  --license-evidence-url https://example.invalid/license-evidence \
+  --observed-at 2026-12-21T00:00:00Z
+```
+
+Example GitHub conversion (the revision must be the full commit ID corresponding to the saved repository metadata):
+
+```sh
+python3 scripts/bdfs-automotive-source.py \
+  --provider github \
+  --input /path/to/saved-github-repository.json \
+  --revision 0123456789abcdef0123456789abcdef01234567 \
   --license-expression NOASSERTION \
   --license-evidence-url https://example.invalid/license-evidence \
   --observed-at 2026-12-21T00:00:00Z
