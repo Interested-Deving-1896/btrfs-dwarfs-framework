@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/integrations/automotive-grade/schemas/source-record.schema.json",
+  "title": "BDFS Automotive Source Record",
+  "description": "Provider-neutral provenance metadata for automotive software sources. Records metadata only; it does not authorize fetching, building, applying or deploying source.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "provider",
+    "canonical_url",
+    "project",
+    "branch",
+    "revision",
+    "revision_kind",
+    "review_state",
+    "license",
+    "observed_at",
+    "trust"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "provider": {
+      "enum": ["github", "gerrit", "git"]
+    },
+    "canonical_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision_kind": {
+      "enum": ["git_commit", "gerrit_patchset", "tag"]
+    },
+    "change_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "review_state": {
+      "enum": ["not_applicable", "open", "work_in_progress", "merged", "abandoned", "unknown"]
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expression", "evidence_url", "redistribution_review"],
+      "properties": {
+        "expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "redistribution_review": {
+          "enum": ["not_reviewed", "allowed", "restricted", "unknown"]
+        }
+      }
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "execution_allowed"],
+      "properties": {
+        "classification": {
+          "enum": ["untrusted", "reviewed_metadata", "independently_reviewed_source"]
+        },
+        "execution_allowed": {
+          "const": false
+        }
+      }
+    },
+    "source_notes": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provider": { "const": "gerrit" }
+        },
+        "required": ["provider"]
+      },
+      "then": {
+        "required": ["change_number"],
+        "properties": {
+          "revision_kind": { "const": "gerrit_patchset" },
+          "review_state": {
+            "enum": ["open", "work_in_progress", "merged", "abandoned", "unknown"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "provider": { "const": "github" }
+        },
+        "required": ["provider"]
+      },
+      "then": {
+        "properties": {
+          "revision_kind": { "enum": ["git_commit", "tag"] }
+        }
+      }
+    }
+  ]
+}
