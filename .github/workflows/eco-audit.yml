@@ -60,7 +60,7 @@ jobs:
       # continue-on-error: energy metrics are informational, not blocking.
       - name: Eco CI — start measurement
         if: steps.quota.outputs.skip != 'true'
-        uses: green-coding-solutions/eco-ci-energy-estimation@v5
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: start-measurement
           branch: ${{ github.ref_name }}
@@ -83,7 +83,7 @@ jobs:
       # ── Eco CI energy measurement — audit step ──────────────────────────────
       - name: Eco CI — measure audit step
         if: steps.quota.outputs.skip != 'true'
-        uses: green-coding-solutions/eco-ci-energy-estimation@v5
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: get-measurement
           label: eco-audit script
@@ -113,7 +113,7 @@ jobs:
       - name: Eco CI — display results
         if: steps.quota.outputs.skip != 'true'
         id: eco-ci-results
-        uses: green-coding-solutions/eco-ci-energy-estimation@v5
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: display-results
           pr-comment: false
