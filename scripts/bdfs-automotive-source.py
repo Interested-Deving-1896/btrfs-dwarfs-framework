@@ -80,8 +80,8 @@ def build_source_record(change: dict, *, base_url: str, license_expression: str,
         raise ValueError("Gerrit branch must be a non-empty string")
 
     parsed_base = urlparse(base_url)
-    if parsed_base.scheme != "https" or not parsed_base.netloc or parsed_base.path not in ("", "/"):
-        raise ValueError("Gerrit base URL must be an HTTPS origin without a path")
+    if parsed_base.scheme != "https" or not parsed_base.netloc or parsed_base.query or parsed_base.fragment:
+        raise ValueError("Gerrit base URL must be HTTPS and cannot contain query or fragment")
     _validate_license_and_time(
         license_expression, license_evidence_url, redistribution_review, observed_at
     )
@@ -91,7 +91,8 @@ def build_source_record(change: dict, *, base_url: str, license_expression: str,
         review_state = "work_in_progress"
 
     project_path = quote(change["project"], safe="/")
-    canonical_url = f"{parsed_base.scheme}://{parsed_base.netloc}/c/{project_path}/+/{number}"
+    context_path = parsed_base.path.rstrip("/")
+    canonical_url = f"{parsed_base.scheme}://{parsed_base.netloc}{context_path}/c/{project_path}/+/{number}"
     return {
         "schema_version": "1.0",
         "provider": "gerrit",
@@ -123,11 +124,14 @@ def build_github_source_record(repository: dict, *, revision: str,
         raise ValueError("GitHub repository metadata is missing required fields: " + ", ".join(missing))
     if not isinstance(revision, str) or not REVISION_RE.fullmatch(revision):
         raise ValueError("revision must be a full 40- to 64-character hex commit ID")
-    parsed_url = urlparse(repository["html_url"])
-    if parsed_url.scheme != "https" or parsed_url.netloc.lower() != "github.com":
-        raise ValueError("GitHub canonical URL must use https://github.com")
-    if not isinstance(repository["full_name"], str) or "/" not in repository["full_name"]:
+    full_name = repository["full_name"]
+    if not isinstance(full_name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", full_name):
         raise ValueError("GitHub full_name must be owner/repository")
+    parsed_url = urlparse(repository["html_url"])
+    if (parsed_url.scheme != "https" or parsed_url.netloc.lower() != "github.com"
+            or parsed_url.path.rstrip("/") != "/" + full_name
+            or parsed_url.query or parsed_url.fragment):
+        raise ValueError("GitHub canonical URL must match https://github.com/{full_name}")
     if not isinstance(repository["default_branch"], str) or not repository["default_branch"].strip():
         raise ValueError("GitHub default_branch must be a non-empty string")
     _validate_license_and_time(
@@ -137,7 +141,7 @@ def build_github_source_record(repository: dict, *, revision: str,
         "schema_version": "1.0",
         "provider": "github",
         "canonical_url": repository["html_url"],
-        "project": repository["full_name"],
+        "project": full_name,
         "branch": repository["default_branch"],
         "revision": revision.lower(),
         "revision_kind": "git_commit",
@@ -159,7 +163,7 @@ def main() -> int:
     parser.add_argument("--input", required=True, type=Path, help="saved provider JSON response")
     parser.add_argument("--change", type=int, help="select a Gerrit change number from a query result")
     parser.add_argument("--revision", help="full commit ID required for GitHub repository metadata")
-    parser.add_argument("--gerrit-base-url", default="https://gerrit.automotivelinux.org")
+    parser.add_argument("--gerrit-base-url", default="https://gerrit.automotivelinux.org/gerrit")
     parser.add_argument("--license-expression", required=True)
     parser.add_argument("--license-evidence-url", required=True)
     parser.add_argument("--redistribution-review", default="not_reviewed",
