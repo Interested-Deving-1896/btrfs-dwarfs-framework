@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Convert saved, read-only Gerrit query metadata into a BDFS source record.
+"""Convert saved GitHub/Gerrit metadata into fail-closed BDFS source records.
 
-This tool performs no network requests and never downloads patchsets. Its input
-must be a saved Gerrit REST query response (optionally with Gerrit's XSSI prefix).
-License evidence and observation time are mandatory caller-supplied metadata.
+This tool performs no network requests and never downloads source or patchsets.
+Its input must be saved provider metadata. License evidence and observation
+time are mandatory caller-supplied metadata.
 """
 from __future__ import annotations
 
@@ -21,19 +21,19 @@ REVIEW_STATES = {"NEW": "open", "DRAFT": "work_in_progress",
                  "MERGED": "merged", "ABANDONED": "abandoned"}
 
 
-def load_gerrit_response(path: Path):
-    """Load Gerrit's JSON response, removing its anti-XSSI prefix if present."""
+def load_provider_response(path: Path):
+    """Load saved JSON, removing Gerrit's anti-XSSI prefix when present."""
     raw = path.read_text(encoding="utf-8")
     if raw.startswith(")]}'"):
         raw = raw.split("\n", 1)[1] if "\n" in raw else ""
     try:
         return json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise ValueError(f"invalid Gerrit JSON response: {exc}") from exc
+        raise ValueError(f"invalid provider JSON response: {exc}") from exc
 
 
 def select_change(payload, change_number: int | None):
-    """Select exactly one change from an object or query-result array."""
+    """Select exactly one Gerrit change from an object or query-result array."""
     changes = payload if isinstance(payload, list) else [payload]
     if change_number is not None:
         changes = [item for item in changes
@@ -43,10 +43,26 @@ def select_change(payload, change_number: int | None):
     return changes[0]
 
 
+def _validate_license_and_time(license_expression: str, license_evidence_url: str,
+                               redistribution_review: str, observed_at: str) -> None:
+    if not isinstance(license_expression, str) or not license_expression.strip():
+        raise ValueError("license expression must be supplied explicitly")
+    parsed_evidence = urlparse(license_evidence_url)
+    if parsed_evidence.scheme != "https" or not parsed_evidence.netloc:
+        raise ValueError("license evidence URL must use HTTPS")
+    if redistribution_review not in {"not_reviewed", "allowed", "restricted", "unknown"}:
+        raise ValueError("unsupported redistribution review state")
+    if not isinstance(observed_at, str) or not re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})",
+        observed_at,
+    ):
+        raise ValueError("observed_at must be an RFC 3339 date-time with timezone")
+
+
 def build_source_record(change: dict, *, base_url: str, license_expression: str,
                         license_evidence_url: str, redistribution_review: str,
                         observed_at: str) -> dict:
-    """Build a fail-closed metadata record; never infer licensing or approval."""
+    """Build a Gerrit record; never infer licensing or approval."""
     required = ("_number", "project", "branch", "current_revision", "status")
     missing = [key for key in required if not change.get(key)]
     if missing:
@@ -66,16 +82,11 @@ def build_source_record(change: dict, *, base_url: str, license_expression: str,
     parsed_base = urlparse(base_url)
     if parsed_base.scheme != "https" or not parsed_base.netloc or parsed_base.path not in ("", "/"):
         raise ValueError("Gerrit base URL must be an HTTPS origin without a path")
-    if not license_expression.strip():
-        raise ValueError("license expression must be supplied explicitly")
-    parsed_evidence = urlparse(license_evidence_url)
-    if parsed_evidence.scheme != "https" or not parsed_evidence.netloc:
-        raise ValueError("license evidence URL must use HTTPS")
-    if redistribution_review not in {"not_reviewed", "allowed", "restricted", "unknown"}:
-        raise ValueError("unsupported redistribution review state")
+    _validate_license_and_time(
+        license_expression, license_evidence_url, redistribution_review, observed_at
+    )
 
-    status = str(change["status"]).upper()
-    review_state = REVIEW_STATES.get(status, "unknown")
+    review_state = REVIEW_STATES.get(str(change["status"]).upper(), "unknown")
     if change.get("work_in_progress") is True:
         review_state = "work_in_progress"
 
@@ -102,29 +113,85 @@ def build_source_record(change: dict, *, base_url: str, license_expression: str,
     }
 
 
+def build_github_source_record(repository: dict, *, revision: str,
+                               license_expression: str, license_evidence_url: str,
+                               redistribution_review: str, observed_at: str) -> dict:
+    """Build a GitHub repository record pinned to a caller-supplied full commit ID."""
+    required = ("full_name", "html_url", "default_branch")
+    missing = [key for key in required if not repository.get(key)]
+    if missing:
+        raise ValueError("GitHub repository metadata is missing required fields: " + ", ".join(missing))
+    if not isinstance(revision, str) or not REVISION_RE.fullmatch(revision):
+        raise ValueError("revision must be a full 40- to 64-character hex commit ID")
+    parsed_url = urlparse(repository["html_url"])
+    if parsed_url.scheme != "https" or parsed_url.netloc.lower() != "github.com":
+        raise ValueError("GitHub canonical URL must use https://github.com")
+    if not isinstance(repository["full_name"], str) or "/" not in repository["full_name"]:
+        raise ValueError("GitHub full_name must be owner/repository")
+    if not isinstance(repository["default_branch"], str) or not repository["default_branch"].strip():
+        raise ValueError("GitHub default_branch must be a non-empty string")
+    _validate_license_and_time(
+        license_expression, license_evidence_url, redistribution_review, observed_at
+    )
+    return {
+        "schema_version": "1.0",
+        "provider": "github",
+        "canonical_url": repository["html_url"],
+        "project": repository["full_name"],
+        "branch": repository["default_branch"],
+        "revision": revision.lower(),
+        "revision_kind": "git_commit",
+        "review_state": "not_applicable",
+        "license": {
+            "expression": license_expression,
+            "evidence_url": license_evidence_url,
+            "redistribution_review": redistribution_review,
+        },
+        "observed_at": observed_at,
+        "trust": {"classification": "untrusted", "execution_allowed": False},
+        "source_notes": "Generated from saved GitHub repository metadata and an explicit commit pin; no source was fetched or executed.",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True, type=Path, help="saved Gerrit REST JSON response")
-    parser.add_argument("--change", type=int, help="select a change number from a query result")
+    parser.add_argument("--provider", choices=("gerrit", "github"), default="gerrit")
+    parser.add_argument("--input", required=True, type=Path, help="saved provider JSON response")
+    parser.add_argument("--change", type=int, help="select a Gerrit change number from a query result")
+    parser.add_argument("--revision", help="full commit ID required for GitHub repository metadata")
     parser.add_argument("--gerrit-base-url", default="https://gerrit.automotivelinux.org")
     parser.add_argument("--license-expression", required=True)
     parser.add_argument("--license-evidence-url", required=True)
     parser.add_argument("--redistribution-review", default="not_reviewed",
                         choices=("not_reviewed", "allowed", "restricted", "unknown"))
-    parser.add_argument("--observed-at", required=True, help="RFC 3339 UTC observation timestamp")
+    parser.add_argument("--observed-at", required=True, help="RFC 3339 observation timestamp with timezone")
     args = parser.parse_args()
 
     try:
-        payload = load_gerrit_response(args.input)
-        change = select_change(payload, args.change)
-        record = build_source_record(
-            change,
-            base_url=args.gerrit_base_url,
-            license_expression=args.license_expression,
-            license_evidence_url=args.license_evidence_url,
-            redistribution_review=args.redistribution_review,
-            observed_at=args.observed_at,
-        )
+        payload = load_provider_response(args.input)
+        if args.provider == "gerrit":
+            change = select_change(payload, args.change)
+            record = build_source_record(
+                change, base_url=args.gerrit_base_url,
+                license_expression=args.license_expression,
+                license_evidence_url=args.license_evidence_url,
+                redistribution_review=args.redistribution_review,
+                observed_at=args.observed_at,
+            )
+        else:
+            if args.change is not None:
+                raise ValueError("--change is only valid with --provider gerrit")
+            if args.revision is None:
+                raise ValueError("--revision is required with --provider github")
+            if not isinstance(payload, dict):
+                raise ValueError("GitHub input must be one repository metadata object")
+            record = build_github_source_record(
+                payload, revision=args.revision,
+                license_expression=args.license_expression,
+                license_evidence_url=args.license_evidence_url,
+                redistribution_review=args.redistribution_review,
+                observed_at=args.observed_at,
+            )
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
