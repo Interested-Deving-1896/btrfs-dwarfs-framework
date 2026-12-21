@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "provider": "gerrit",
+  "canonical_url": "https://gerrit.example.invalid/c/AGL/example-project/+/12345",
+  "project": "AGL/example-project",
+  "branch": "main",
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "revision_kind": "gerrit_patchset",
+  "change_number": 12345,
+  "review_state": "open",
+  "license": {
+    "expression": "NOASSERTION",
+    "evidence_url": "https://example.invalid/license-evidence",
+    "redistribution_review": "not_reviewed"
+  },
+  "observed_at": "2026-12-21T00:00:00Z",
+  "trust": {
+    "classification": "untrusted",
+    "execution_allowed": false
+  },
+  "source_notes": "Synthetic fixture only. This is not a real AGL project, Gerrit change, revision, license assertion, or approval."
+}
