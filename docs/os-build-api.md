@@ -156,7 +156,6 @@ backend before this consumer can run an actual source build.
 6. Connect FSA orchestration through its existing adapter and #1011
    authorization gate; no competing builder or authorization plane.
 
-
 ## ChromiumOS family request mapping
 
 The ChromiumOS family request must use a target tuple that includes at least:
@@ -209,7 +208,7 @@ artifact class; consumers must not pass arbitrary commands or host paths.
 | Project | BDFS operation family | Required request identity | Result class |
 |---|---|---|---|
 | linux-distro-stage3 | distro rootfs bootstrap | distro, release, architecture, profile, recipe commit, distro bootstrap inputs, toolchain, network policy | stage3/rootfs archive + digest + manifest |
-| linux-distro-prefix | optional Gentoo Prefix stage | exact stage3 artifact digest, distro/release/architecture, Prefix recipe commit, bootstrap script digest, Portage snapshot and toolchain | Prefix environment archive + digest + manifest |
+| linux-distro-prefix | optional distro-native Prefix construction | target distro, release, architecture, Prefix profile, verified bootstrap artifact digest, adapter/recipe commit, native package-manager metadata and toolchain identity | target distro's own Prefix environment archive + digest + manifest |
 | linux-distro-recovery | recovery media composition | input rootfs/kernel digests, recovery target, boot mode, builder revision, package set, signing mode | ISO/UKI/disk image + digest + recovery qualification |
 | linux-over-the-air | release update delivery | qualified release artifact digest, channel, version/rollback metadata, update metadata schema and signing identity reference | OTA metadata/package/channel record + delivery evidence |
 
@@ -218,81 +217,28 @@ These are proposed adapter mappings, not implemented API operations.
 ### Stage3 request and isolation requirements
 
 The stage3 adapter must accept only a validated distro/release/architecture
-tuple and a pinned recipe/source lock. Its current script requires root and
-performs host-affecting operations including QEMU package installation,
-binfmt registration and bind mounts of host pseudo-filesystems. Therefore
-BDFS must execute it in a disposable, isolated worker with a private
-workspace, bounded resources, explicit network allowlists, no ambient host
-credentials and guaranteed mount cleanup. A request must never choose an
-arbitrary ROOTFS path or execute arbitrary shell content.
+tuple and a declared build profile. It must not infer support from the distro
+name alone; support is established by an implemented adapter, exact target
+tests, and provenance evidence.
 
-The adapter must validate the output path and expected artifact type, compute
-the output digest itself, retain the stage3 script/recipe revision and source
-lock, and return a manifest. The script's SHA-256 sidecar is useful evidence
-but must not be trusted as the only integrity check.
+### Prefix request and isolation requirements
 
-### Prefix request requirements
+The Prefix adapter is distro-agnostic at the common contract boundary. Each
+supported distro has its own adapter for bootstrap, package database,
+repository trust, dependency resolution, filesystem layout, and lifecycle.
+Gentoo Prefix/Portage is one optional implementation, not a required runtime
+or the generic implementation for Debian, Ubuntu, Devuan, Arch, Fedora,
+Alpine, Void, or openSUSE.
 
-Prefix requests must reference an existing verified stage3 artifact by
-content digest rather than resolve a mutable latest release. The result must
-record the exact stage3 input, Prefix script revision, Gentoo bootstrap
-script digest, repository snapshot, patches, architecture and toolchain.
-Prefix output is a distinct artifact class and must not be advertised as a
-standalone distribution image unless a separate profile explicitly composes
-and qualifies it.
+The Prefix result must identify the actual target distro/release/architecture,
+adapter ID and revision, package-manager/database identity, bootstrap digest,
+and output artifact digest. A request for an unsupported distro adapter must
+return `unsupported` or `unavailable`; it must never produce a Gentoo
+environment labelled as another distro.
 
-### Recovery request requirements
+### Recovery and OTA admission
 
-Recovery requests consume explicitly identified and verified rootfs/kernel
-inputs. Recovery ISO, UKI, disk image and filesystem repair are different
-operations and require different target profiles and tests. The API must
-distinguish unsigned, signed and verified-boot outputs. Private signing
-material must not be included in build requests or exposed to ordinary
-workers; signing requires a separate controlled service and authorization.
-Disk repair, partition resizing, boot-entry changes and installed-system
-recovery are runtime operations and are not build API operations.
-
-### OTA request requirements
-
-OTA is a release-delivery operation, not a build operation. It must consume
-a qualified immutable artifact and authenticated release metadata. Channel
-publication and device update initiation are not implicit consequences of
-build completion. The OTA contract must explicitly model version monotonicity,
-anti-replay, rollback policy, atomic update behavior, bootloader handoff,
-failure recovery, metadata authenticity and signing-key references. Any
-publish/promote/rollout operation requires its own authorization and
-environment gate.
-
-### Common artifact provenance
-
-For every adapter result, preserve:
-
-- source repository and immutable commit/tag identity;
-- recipe and adapter revisions;
-- exact input artifact digests and output artifact digest(s);
-- distro, release, architecture, profile, board and boot-mode fields where
-  applicable;
-- toolchain and build-environment identity;
-- package/repository snapshot references and network input inventory;
-- license/SBOM references, build logs and test evidence;
-- explicit states for built, verified, qualified, signed, published,
-  mirrored, installed, boot-tested and runtime-tested.
-
-A successful build cannot imply a successful recovery boot, OTA rollout,
-image publication, device installation or runtime test.
-
-
-## Standalone Linux Distro Build Engine consumer
-
-The distro-family orchestration implementation is being developed in
-[Interested-Deving-1896/Linux-Distro-Build-Engine](https://github.com/Interested-Deving-1896/Linux-Distro-Build-Engine).
-BDFS should expose its accepted common OS-build contract to that engine and
-consume its structured result/manifest through a versioned adapter. The
-standalone engine must not invent a competing BDFS protocol, and BDFS must
-not duplicate the four upstream projects' build implementations.
-
-The initial standalone repository scaffold records immutable source
-baselines and adapter/security boundaries. The common request/result schema,
-executable transport, adapter implementations, fixture tests and runtime
-qualification remain implementation work; do not mark this integration as
-operational until those pieces are accepted and tested.
+Recovery and OTA remain downstream lanes with separate source, license,
+qualification, signing, and authorization checks. A build success does not
+authorize recovery repair, signing, publication, OTA channel activation, or
+device deployment.
