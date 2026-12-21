@@ -44,8 +44,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
 
     def test_gerrit_metadata_converts_to_valid_fail_closed_record(self) -> None:
         record = ADAPTER.build_source_record(
-            sample_change(),
-            base_url="https://gerrit.automotivelinux.org",
+            sample_change(), base_url="https://gerrit.automotivelinux.org",
             license_expression="NOASSERTION",
             license_evidence_url="https://example.invalid/license-evidence",
             redistribution_review="not_reviewed",
@@ -95,7 +94,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         payload = [sample_change()]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "gerrit.json"
-            path.write_text(")]}'\\n" + json.dumps(payload), encoding="utf-8")
+            path.write_text(")]}'\n" + json.dumps(payload), encoding="utf-8")
             parsed = ADAPTER.load_gerrit_response(path)
         selected = ADAPTER.select_change(parsed, 12345)
         self.assertEqual(selected["project"], "AGL/example-project")
