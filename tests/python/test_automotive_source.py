@@ -60,13 +60,16 @@ class AutomotiveSourceContractTests(unittest.TestCase):
 
     def test_gerrit_metadata_converts_to_valid_fail_closed_record(self) -> None:
         record = ADAPTER.build_source_record(
-            sample_change(), base_url="https://gerrit.automotivelinux.org", **LICENSE
+            sample_change(), base_url="https://gerrit.automotivelinux.org/gerrit", **LICENSE
         )
         self.assertEqual(list(self.validator.iter_errors(record)), [])
         self.assertEqual(record["trust"], {
             "classification": "untrusted", "execution_allowed": False
         })
         self.assertEqual(record["revision_kind"], "gerrit_patchset")
+        self.assertTrue(record["canonical_url"].startswith(
+            "https://gerrit.automotivelinux.org/gerrit/c/"
+        ))
 
     def test_github_repository_metadata_requires_and_pins_commit(self) -> None:
         record = ADAPTER.build_github_source_record(
@@ -83,7 +86,15 @@ class AutomotiveSourceContractTests(unittest.TestCase):
     def test_github_repository_rejects_non_github_canonical_url(self) -> None:
         repository = sample_github_repository()
         repository["html_url"] = "https://attacker.invalid/automotive-grade-linux/meta-agl"
-        with self.assertRaisesRegex(ValueError, "https://github.com"):
+        with self.assertRaisesRegex(ValueError, "canonical URL"):
+            ADAPTER.build_github_source_record(
+                repository, revision="abcdef0123456789abcdef0123456789abcdef01", **LICENSE
+            )
+
+    def test_github_repository_url_must_match_repository_identity(self) -> None:
+        repository = sample_github_repository()
+        repository["html_url"] = "https://github.com/attacker/other-repo"
+        with self.assertRaisesRegex(ValueError, "canonical URL"):
             ADAPTER.build_github_source_record(
                 repository, revision="abcdef0123456789abcdef0123456789abcdef01", **LICENSE
             )
@@ -92,7 +103,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         change = sample_change()
         change["work_in_progress"] = True
         record = ADAPTER.build_source_record(
-            change, base_url="https://gerrit.automotivelinux.org", **LICENSE
+            change, base_url="https://gerrit.automotivelinux.org/gerrit", **LICENSE
         )
         self.assertEqual(record["review_state"], "work_in_progress")
 
@@ -101,7 +112,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         change["current_revision"] = "main"
         with self.assertRaisesRegex(ValueError, "full 40- to 64-character"):
             ADAPTER.build_source_record(
-                change, base_url="https://gerrit.automotivelinux.org", **LICENSE
+                change, base_url="https://gerrit.automotivelinux.org/gerrit", **LICENSE
             )
 
     def test_license_evidence_is_never_inferred(self) -> None:
@@ -109,7 +120,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         license_data["license_evidence_url"] = "http://insecure.example/license"
         with self.assertRaisesRegex(ValueError, "license evidence URL"):
             ADAPTER.build_source_record(
-                sample_change(), base_url="https://gerrit.automotivelinux.org", **license_data
+                sample_change(), base_url="https://gerrit.automotivelinux.org/gerrit", **license_data
             )
 
     def test_malformed_observation_time_is_rejected(self) -> None:
@@ -117,7 +128,7 @@ class AutomotiveSourceContractTests(unittest.TestCase):
         license_data["observed_at"] = "not-a-time"
         with self.assertRaisesRegex(ValueError, "RFC 3339"):
             ADAPTER.build_source_record(
-                sample_change(), base_url="https://gerrit.automotivelinux.org", **license_data
+                sample_change(), base_url="https://gerrit.automotivelinux.org/gerrit", **license_data
             )
 
     def test_query_response_xssi_prefix_and_selection(self) -> None:
