@@ -280,3 +280,19 @@ For every adapter result, preserve:
 
 A successful build cannot imply a successful recovery boot, OTA rollout,
 image publication, device installation or runtime test.
+
+
+## Standalone Linux Distro Build Engine consumer
+
+The distro-family orchestration implementation is being developed in
+[Interested-Deving-1896/Linux-Distro-Build-Engine](https://github.com/Interested-Deving-1896/Linux-Distro-Build-Engine).
+BDFS should expose its accepted common OS-build contract to that engine and
+consume its structured result/manifest through a versioned adapter. The
+standalone engine must not invent a competing BDFS protocol, and BDFS must
+not duplicate the four upstream projects' build implementations.
+
+The initial standalone repository scaffold records immutable source
+baselines and adapter/security boundaries. The common request/result schema,
+executable transport, adapter implementations, fixture tests and runtime
+qualification remain implementation work; do not mark this integration as
+operational until those pieces are accepted and tested.
