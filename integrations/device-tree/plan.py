@@ -2,6 +2,7 @@
 """Offline, deterministic planner for BDFS device-tree manifests."""
 from __future__ import annotations
 import argparse, json, re
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,7 @@ def _string(value: Any, field: str) -> str:
 def validate_manifest(data: Any) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ManifestError("manifest must be a JSON object")
+    data = deepcopy(data)
     unknown, missing = set(data) - ALLOWED_TOP, ALLOWED_TOP - set(data)
     if unknown or missing:
         raise ManifestError(f"top-level keys missing={sorted(missing)} unknown={sorted(unknown)}")
@@ -46,7 +48,7 @@ def validate_manifest(data: Any) -> dict[str, Any]:
     if architecture not in ARCHITECTURES:
         raise ManifestError(f"unsupported architecture: {architecture}")
     _string(spec["board"], "spec.board")
-    if spec["format"] not in FORMATS:
+    if not isinstance(spec["format"], str) or spec["format"] not in FORMATS:
         raise ManifestError(f"unsupported format: {spec['format']}")
     _string(spec["source"], "spec.source")
     _string(spec["kernel"], "spec.kernel")
