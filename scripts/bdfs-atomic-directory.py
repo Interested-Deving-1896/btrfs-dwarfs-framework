@@ -14,6 +14,8 @@ import platform
 import stat
 from typing import Any
 
+DIR_FD_OPEN_SUPPORTED = os.open in getattr(os, "supports_dir_fd", set())
+
 
 def _result(status: str, *, error_number: int | None = None,
             message: str | None = None, metadata: dict[str, int] | None = None) -> dict[str, Any]:
@@ -60,7 +62,7 @@ def create_directory_at(parent_fd: int, name: str, mode: int = 0o700,
     if platform.system() != "Linux":
         return None, _result("unsupported", message="atomic directory create-and-open requires Linux support")
     required = ("O_CREAT", "O_DIRECTORY", "O_EXCL")
-    if any(not hasattr(os, flag) for flag in required) or os.open not in getattr(os, "supports_dir_fd", set()):
+    if any(not hasattr(os, flag) for flag in required) or not DIR_FD_OPEN_SUPPORTED:
         return None, _result("unsupported", message="runtime does not expose descriptor-relative atomic directory flags")
 
     try:
