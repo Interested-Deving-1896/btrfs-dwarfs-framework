@@ -1,0 +1,37 @@
+name: Integrations Overlay Contract
+
+on:
+  pull_request:
+    paths:
+      - "integrations/overlay-registry.json"
+      - "integrations/overlay_engine/**"
+      - "tests/python/test_integrations_overlay.py"
+      - "docs/architecture/integrations-overlay-engine.md"
+      - ".github/workflows/integrations-overlay.yml"
+  push:
+    branches: [main]
+    paths:
+      - "integrations/overlay-registry.json"
+      - "integrations/overlay_engine/**"
+      - "tests/python/test_integrations_overlay.py"
+      - "docs/architecture/integrations-overlay-engine.md"
+      - ".github/workflows/integrations-overlay.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Registry and planner contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate registry and run planner tests
+        run: |
+          python -m unittest discover -s tests/python -p 'test_integrations_overlay.py' -v
+          python integrations/overlay_engine/plan.py --output /tmp/bdfs-integrations-plan.json
+          python -m json.tool /tmp/bdfs-integrations-plan.json > /dev/null
