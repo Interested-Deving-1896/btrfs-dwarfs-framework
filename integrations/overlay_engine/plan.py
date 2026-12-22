@@ -36,6 +36,10 @@ def load_registry(path: str | Path) -> dict[str, Any]:
         document = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise RegistryError(f"cannot read registry: {exc}") from exc
+    return load_registry_from_document(document)
+
+
+def load_registry_from_document(document: Any) -> dict[str, Any]:
     if not isinstance(document, dict) or document.get("schema_version") != "1.0":
         raise RegistryError("registry schema_version must be '1.0'")
     integrations = document.get("integrations")
