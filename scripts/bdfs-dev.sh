@@ -91,10 +91,26 @@ check_deps_ostree() {
 
 # ── State management ──────────────────────────────────────────────────────────
 
-workspace_dir()  { echo "${BDFS_STATE_DIR}/$1"; }
-workspace_meta() { echo "${BDFS_STATE_DIR}/$1/meta"; }
+# Workspace names are path components, not arbitrary paths. Keep the same
+# validation at every entry point so read, update, and destructive commands
+# cannot escape BDFS_STATE_DIR through a caller-controlled name.
+workspace_require_valid_name() {
+    local name="${1:-}"
+    [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || \
+        die "Invalid workspace name: '$name' (use 1-64 letters, digits, dots, underscores, or hyphens; start with a letter or digit)" 1
+}
+
+workspace_dir()  {
+    workspace_require_valid_name "$1"
+    echo "${BDFS_STATE_DIR}/$1"
+}
+workspace_meta() {
+    workspace_require_valid_name "$1"
+    echo "${BDFS_STATE_DIR}/$1/meta"
+}
 
 workspace_exists() {
+    workspace_require_valid_name "$1"
     [[ -d "${BDFS_STATE_DIR}/$1" ]] && [[ -f "$(workspace_meta "$1")" ]]
 }
 
