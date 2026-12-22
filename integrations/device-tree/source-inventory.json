@@ -1,0 +1,12 @@
+{
+  "status": "unverified",
+  "sources": [],
+  "required_before_build": [
+    "upstream repository URL",
+    "immutable commit",
+    "license and license file",
+    "source path",
+    "content digest",
+    "board and kernel compatibility evidence"
+  ]
+}
