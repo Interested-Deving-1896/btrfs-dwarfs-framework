@@ -1,0 +1,41 @@
+schema_version: "1"
+integration_id: pi-agent-runtime
+status: proposed
+enabled: false
+source:
+  repository: https://github.com/Interested-Deving-1896/pi
+  upstream_project: https://github.com/earendil-works/pi
+  license: MIT
+  revision: UNQUALIFIED
+runtime:
+  nodejs_minimum: "22.19.0"
+  package_manager: UNQUALIFIED
+  lockfile_digest: UNQUALIFIED
+environment:
+  provider: incus
+  disposable: true
+  guest_type: container-or-vm
+  identity: non-root
+  source_mount: read-only
+  output_mount: isolated-scratch
+  host_socket_mounts: false
+  host_device_mounts: false
+  network: disabled
+  credentials: none
+  limits:
+    wall_clock_seconds: 120
+    memory_mb: 1024
+    output_bytes: 1048576
+    disk_mb: 2048
+execution:
+  allowed: false
+  requires_external_sandbox: true
+  process_policy: deny-by-default
+  artifact_promotion: separate-reviewed-operation
+evidence:
+  require_source_commit: true
+  require_package_lock: true
+  require_sbom: true
+  require_license_notices: true
+  require_output_hashes: true
+  require_teardown_verification: true
