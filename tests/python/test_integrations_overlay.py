@@ -1,6 +1,5 @@
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,6 +24,9 @@ class IntegrationsOverlayTests(unittest.TestCase):
         for item in self.registry["integrations"]:
             self.assertNotEqual(item["upstream_path"], item["overlay_path"])
             self.assertRegex(item["pinned_commit"], r"^[0-9a-f]{40}$")
+
+    def test_registry_matches_gitmodules_and_head_gitlinks(self):
+        plan.validate_git_metadata(ROOT, self.registry)
 
     def test_plan_is_deterministic_and_read_only(self):
         first = plan.build_plan(self.registry)
