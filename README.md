@@ -318,3 +318,9 @@ for the underlying accessibility reference.
 <!-- AI:start:license -->
 [MIT](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
 <!-- AI:end:license -->
+
+## Cross-guest identity federation
+
+BDFS's proposed identity authority and home-data integration boundary are documented in [docs/identity-federation.md](docs/identity-federation.md), with the companion [IES contract PR](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/27). The existing `bdfs home` command remains a home-storage lifecycle tool; the systemd-homed checker remains a local repair helper, not a cross-guest account synchronizer.
+
+Status: design and contract only. No account database, credential, host, or guest mutation is enabled.

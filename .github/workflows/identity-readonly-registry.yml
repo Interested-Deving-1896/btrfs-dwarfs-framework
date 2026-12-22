@@ -1,0 +1,38 @@
+name: BDFS Identity Read-only Registry
+
+on:
+  pull_request:
+    paths:
+      - "schemas/bdfs/identity-registry.schema.json"
+      - "tools/identity/**"
+      - "examples/identity-federation/**"
+      - "tests/identity_federation/**"
+      - ".github/workflows/identity-readonly-registry.yml"
+  push:
+    branches:
+      - "feat/identity-readonly-registry-v1"
+    paths:
+      - "schemas/bdfs/identity-registry.schema.json"
+      - "tools/identity/**"
+      - "examples/identity-federation/**"
+      - "tests/identity_federation/**"
+      - ".github/workflows/identity-readonly-registry.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  registry-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install pinned validator
+        run: python -m pip install -r tools/identity/requirements.txt
+      - name: Validate synthetic registry
+        run: python tools/identity/bdfs_identity.py validate --registry examples/identity-federation/registry.example.json
+      - name: Run offline tests
+        run: python -m unittest discover -s tests/identity_federation -v
