@@ -1,0 +1,20 @@
+{
+  "status": "planning-only",
+  "targets": [
+    {
+      "board": "Raspberry Pi 4",
+      "architecture": "aarch64",
+      "kernel": null,
+      "bootloader": null,
+      "binding_revision": null,
+      "validation": "illustrative-only"
+    }
+  ],
+  "validation_levels": [
+    "illustrative-only",
+    "source-pinned",
+    "compiled",
+    "binding-validated",
+    "board-tested"
+  ]
+}

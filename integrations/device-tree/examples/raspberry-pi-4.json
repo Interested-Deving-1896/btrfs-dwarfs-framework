@@ -1,0 +1,24 @@
+{
+  "apiVersion": "bdfs.dev/v1alpha1",
+  "kind": "DeviceTreeBundle",
+  "metadata": {
+    "name": "raspberry-pi-4-base",
+    "version": "0.1.0",
+    "description": "Illustrative metadata-only device tree bundle; not a validated boot artifact."
+  },
+  "spec": {
+    "architecture": "aarch64",
+    "board": "Raspberry Pi 4 Model B",
+    "compatible": ["raspberrypi,4-model-b", "brcm,bcm2711"],
+    "format": "dts",
+    "source": "upstream-reference:raspberrypi/linux",
+    "kernel": "linux:board-support-required",
+    "bootloaders": ["Raspberry Pi firmware", "U-Boot"],
+    "overlays": [],
+    "bindings": ["devicetree/bindings/arm/bcm"],
+    "provenance": {
+      "upstream": "https://github.com/raspberrypi/linux",
+      "license": "GPL-2.0-only"
+    }
+  }
+}
