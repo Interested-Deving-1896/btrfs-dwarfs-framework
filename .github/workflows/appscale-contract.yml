@@ -5,6 +5,12 @@ on:
     paths:
       - "integrations/appscale/**"
       - ".github/workflows/appscale-contract.yml"
+  push:
+    branches:
+      - "proposal/agnostic-appscale-engine"
+    paths:
+      - "integrations/appscale/**"
+      - ".github/workflows/appscale-contract.yml"
 
 permissions:
   contents: read
@@ -13,7 +19,7 @@ jobs:
   offline-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pull request
+      - name: Check out source
         uses: actions/checkout@v4
       - name: Set up Python
         uses: actions/setup-python@v5
