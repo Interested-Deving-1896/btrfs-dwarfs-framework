@@ -77,9 +77,7 @@ def load_registry_from_document(document: Any) -> dict[str, Any]:
     return document
 
 
-def build_plan(registry: dict[str, Any], target_commit: str | None = None) -> dict[str, Any]:
-    if target_commit is not None and not SHA_RE.fullmatch(target_commit):
-        raise RegistryError("target_commit must be a full lowercase 40-character SHA")
+def build_plan(registry: dict[str, Any]) -> dict[str, Any]:
     operations = []
     for item in sorted(registry["integrations"], key=lambda entry: entry["name"]):
         operations.append({
@@ -87,7 +85,7 @@ def build_plan(registry: dict[str, Any], target_commit: str | None = None) -> di
             "source_submodule": item["upstream_path"],
             "source_pinned_commit": item["pinned_commit"],
             "target_overlay": item["overlay_path"],
-            "requested_target_commit": target_commit or item["pinned_commit"],
+            "requested_target_commit": item["pinned_commit"],
             "steps": [
                 "materialize-the-exact-upstream-commit-in-an-isolated-staging-area",
                 "compare-staged-content-with-the-existing-bdfs-overlay",
