@@ -1,0 +1,21 @@
+{
+  "apiVersion": "bdfs.appscale/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "name": "hello-python"
+  },
+  "spec": {
+    "runtime": {
+      "name": "python",
+      "version": "3"
+    },
+    "source": {
+      "path": "examples/hello-python"
+    },
+    "entrypoint": "main:app",
+    "capabilities": [
+      "http",
+      "task-queue"
+    ]
+  }
+}
