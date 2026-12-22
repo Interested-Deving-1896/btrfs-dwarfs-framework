@@ -27,10 +27,11 @@ binding-validation adapters must be separately versioned and tested.
 
 ## Run locally
     python3 integrations/device-tree/plan.py integrations/device-tree/examples/raspberry-pi-4.json
+    python3 -m pip install jsonschema==4.23.0
     python3 -m unittest discover -s integrations/device-tree/tests -v
 
 ## Future integration gates
-1. Validate manifests against the published JSON Schema in CI.
+1. Validate manifests against the published JSON Schema in CI (implemented).
 2. Add source and license inventories with immutable upstream revisions.
 3. Add a versioned kernel/device-tree binding compatibility matrix.
 4. Add isolated dtc compilation and overlay tests using synthetic fixtures.
@@ -39,3 +40,6 @@ binding-validation adapters must be separately versioned and tested.
    behind explicit target compatibility checks.
 7. Treat writes to firmware partitions, bootloaders, or physical devices as separate
    privileged operations requiring explicit authorization.
+
+See [VALIDATION.md](VALIDATION.md), [source inventory](source-inventory.json), and
+[compatibility matrix](compatibility-matrix.json) for the remaining gates.
