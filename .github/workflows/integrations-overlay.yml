@@ -30,8 +30,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Validate registry and run planner tests
+      - name: Validate registry, Git metadata, and planner
         run: |
           python -m unittest discover -s tests/python -p 'test_integrations_overlay.py' -v
-          python integrations/overlay_engine/plan.py --output /tmp/bdfs-integrations-plan.json
+          python integrations/overlay_engine/plan.py --check-git-metadata --output /tmp/bdfs-integrations-plan.json
           python -m json.tool /tmp/bdfs-integrations-plan.json > /dev/null
