@@ -37,6 +37,20 @@ class BDFSVaultDescriptorTests(unittest.TestCase):
         with self.assertRaises(VaultDescriptorError):
             validate_local_descriptor(sample(kind="generic_vault"))
 
+    def test_unknown_fields_are_rejected(self):
+        with self.assertRaises(VaultDescriptorError):
+            validate_local_descriptor(sample(unexpected="value"))
+
+    def test_wrong_types_and_unhashable_kind_fail_closed(self):
+        for change in ({"kind": []}, {"vault_id": 123}, {"source_sha": []}):
+            with self.subTest(change=change), self.assertRaises(VaultDescriptorError):
+                validate_local_descriptor(sample(**change))
+
+    def test_empty_or_oversized_identifiers_are_rejected(self):
+        for change in ({"vault_id": "x"}, {"format_id": ""}, {"storage_class": "s" * 101}):
+            with self.subTest(change=change), self.assertRaises(VaultDescriptorError):
+                validate_local_descriptor(sample(**change))
+
 
 if __name__ == "__main__":
     unittest.main()
