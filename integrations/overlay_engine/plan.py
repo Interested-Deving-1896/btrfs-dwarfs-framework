@@ -7,8 +7,10 @@ copies, deletes, stages, commits, or pushes repository content.
 from __future__ import annotations
 
 import argparse
+import configparser
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -77,6 +79,52 @@ def load_registry_from_document(document: Any) -> dict[str, Any]:
     return document
 
 
+def validate_git_metadata(repo_root: str | Path, registry: dict[str, Any]) -> None:
+    """Verify registry URLs and immutable pins against .gitmodules and Gitlinks."""
+    root = Path(repo_root).resolve()
+    modules_file = root / ".gitmodules"
+    if not modules_file.is_file():
+        raise RegistryError(f"missing .gitmodules at {root}")
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(modules_file, encoding="utf-8")
+    except configparser.Error as exc:
+        raise RegistryError(f"cannot parse .gitmodules: {exc}") from exc
+
+    actual: dict[str, str] = {}
+    for section in parser.sections():
+        path = parser.get(section, "path", fallback=None)
+        url = parser.get(section, "url", fallback=None)
+        if path and url:
+            if path in actual:
+                raise RegistryError(f"duplicate submodule path in .gitmodules: {path}")
+            actual[path] = url
+
+    expected = {item["upstream_path"]: item for item in registry["integrations"]}
+    if set(actual) != set(expected):
+        missing = sorted(set(actual) - set(expected))
+        extra = sorted(set(expected) - set(actual))
+        raise RegistryError(
+            f"registry/.gitmodules inventory mismatch; unregistered={missing}, absent={extra}"
+        )
+
+    for path, item in expected.items():
+        if actual[path] != item["upstream_url"]:
+            raise RegistryError(f"{path}: registry URL does not match .gitmodules")
+        try:
+            result = subprocess.run(
+                ["git", "-C", str(root), "ls-tree", "HEAD", path],
+                check=True, capture_output=True, text=True,
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise RegistryError(f"{path}: cannot inspect Gitlink at HEAD: {exc}") from exc
+        fields = result.stdout.strip().split()
+        if len(fields) < 3 or fields[0] != "160000" or fields[1] != "commit":
+            raise RegistryError(f"{path}: expected a Git submodule Gitlink at HEAD")
+        if fields[2] != item["pinned_commit"]:
+            raise RegistryError(f"{path}: registry pin does not match Gitlink at HEAD")
+
+
 def build_plan(registry: dict[str, Any]) -> dict[str, Any]:
     operations = []
     for item in sorted(registry["integrations"], key=lambda entry: entry["name"]):
@@ -115,9 +163,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", default="integrations/overlay-registry.json")
     parser.add_argument("--output", help="write plan JSON to this path (stdout by default)")
+    parser.add_argument(
+        "--check-git-metadata", action="store_true",
+        help="verify every registry URL and pin against .gitmodules and HEAD Gitlinks",
+    )
+    parser.add_argument("--repo-root", default=".", help="repository root for metadata validation")
     args = parser.parse_args(argv)
     try:
         registry = load_registry(args.registry)
+        if args.check_git_metadata:
+            validate_git_metadata(args.repo_root, registry)
         plan = build_plan(registry)
     except RegistryError as exc:
         print(f"integrations-overlay: {exc}", file=sys.stderr)
