@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline, deterministic planner for BDFS device-tree manifests."""
 from __future__ import annotations
-import argparse, json
+import argparse, json, re
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +65,8 @@ def validate_manifest(data: Any) -> dict[str, Any]:
         raise ManifestError("spec.provenance contains unsupported fields")
     for key, value in provenance.items():
         _string(value, f"spec.provenance.{key}")
+    if "sha256" in provenance and not re.fullmatch(r"[a-fA-F0-9]{64}", provenance["sha256"]):
+        raise ManifestError("spec.provenance.sha256 must be a 64-character hexadecimal digest")
     return {
         "apiVersion": API_VERSION, "kind": KIND,
         "metadata": dict(sorted(meta.items())),
