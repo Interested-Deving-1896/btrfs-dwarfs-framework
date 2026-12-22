@@ -1,10 +1,12 @@
 import json
+import sys
 import unittest
 from pathlib import Path
 
-from plan import API_VERSION, ManifestError, build_plan, validate_manifest
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from plan import API_VERSION, ManifestError, build_plan, validate_manifest
 
 
 class AppScalePlanTests(unittest.TestCase):
