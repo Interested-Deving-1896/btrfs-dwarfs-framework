@@ -35,9 +35,11 @@ class IntegrationsOverlayTests(unittest.TestCase):
         self.assertFalse(first["safety"]["repository_writes"])
         self.assertTrue(all(not op["writes_performed"] for op in first["operations"]))
 
-    def test_target_commit_must_be_full_sha(self):
+    def test_registry_rejects_non_immutable_pin(self):
+        bad = json.loads(json.dumps(self.registry))
+        bad["integrations"][0]["pinned_commit"] = "main"
         with self.assertRaises(plan.RegistryError):
-            plan.build_plan(self.registry, "main")
+            plan.load_registry_from_document(bad)
 
     def test_rejects_path_traversal(self):
         bad = json.loads(json.dumps(self.registry))
