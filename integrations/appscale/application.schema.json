@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bdfs.example/schemas/appscale-application-v1alpha1.schema.json",
   "title": "BDFS AppScale Application Manifest",
   "type": "object",
   "additionalProperties": false,
@@ -41,7 +40,6 @@
         "entrypoint": { "type": "string", "minLength": 1 },
         "capabilities": {
           "type": "array",
-          "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
         }
       }
