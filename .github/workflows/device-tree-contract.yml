@@ -1,0 +1,37 @@
+name: Device Tree Offline Contract
+
+on:
+  pull_request:
+    paths:
+      - "integrations/device-tree/**"
+      - "docs/agnostic-device-tree-engine.md"
+      - ".github/workflows/device-tree-contract.yml"
+  push:
+    branches:
+      - "proposal/agnostic-device-tree-engine"
+    paths:
+      - "integrations/device-tree/**"
+      - "docs/agnostic-device-tree-engine.md"
+      - ".github/workflows/device-tree-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON files
+        run: |
+          python -m json.tool integrations/device-tree/device-tree.schema.json >/dev/null
+          python -m json.tool integrations/device-tree/examples/raspberry-pi-4.json >/dev/null
+      - name: Run offline planner tests
+        run: python -m unittest discover -s integrations/device-tree/tests -v
+      - name: Verify deterministic example plan
+        run: |
+          python integrations/device-tree/plan.py integrations/device-tree/examples/raspberry-pi-4.json > /tmp/device-tree-plan.json
+          python -m json.tool /tmp/device-tree-plan.json >/dev/null
