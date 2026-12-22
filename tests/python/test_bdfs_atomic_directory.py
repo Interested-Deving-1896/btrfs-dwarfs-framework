@@ -61,6 +61,7 @@ class AtomicDirectoryTests(unittest.TestCase):
 
             try:
                 with mock.patch.object(MODULE.platform, "system", return_value="Linux"), \
+                     mock.patch.object(MODULE, "DIR_FD_OPEN_SUPPORTED", True), \
                      mock.patch.object(MODULE.os, "open", side_effect=simulated_atomic_open):
                     fd, result = MODULE.create_directory_at(parent_fd, "child")
                 self.assertEqual(fd, real_dir_fd)
@@ -79,6 +80,8 @@ class AtomicDirectoryTests(unittest.TestCase):
                 if platform.system() == "Linux":
                     fd, result = MODULE.create_directory_at(parent_fd, "existing")
                     self.assertIsNone(fd)
+                    if result["status"] == "unsupported":
+                        self.skipTest("runner kernel/filesystem lacks atomic directory create-and-open")
                     self.assertEqual(result["status"], "already_exists")
                 else:
                     self.skipTest("Linux-specific interface")
@@ -90,6 +93,7 @@ class AtomicDirectoryTests(unittest.TestCase):
             parent_fd = REAL_OPEN(tmp, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
             try:
                 with mock.patch.object(MODULE.platform, "system", return_value="Linux"), \
+                     mock.patch.object(MODULE, "DIR_FD_OPEN_SUPPORTED", True), \
                      mock.patch.object(MODULE.os, "open", side_effect=OSError(errno.EOPNOTSUPP, "unsupported")):
                     fd, result = MODULE.create_directory_at(parent_fd, "child")
                 self.assertIsNone(fd)
@@ -103,6 +107,7 @@ class AtomicDirectoryTests(unittest.TestCase):
             parent_fd = REAL_OPEN(tmp, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
             try:
                 with mock.patch.object(MODULE.platform, "system", return_value="Linux"), \
+                     mock.patch.object(MODULE, "DIR_FD_OPEN_SUPPORTED", True), \
                      mock.patch.object(MODULE.os, "open", side_effect=OSError(errno.EINVAL, "unsupported flags")):
                     fd, result = MODULE.create_directory_at(parent_fd, "child")
                 self.assertIsNone(fd)
