@@ -54,6 +54,10 @@ The adapter must not call eggs produce, eggs kill, package managers, privileged 
 | Remaster execution | Out of scope | Owned by Penguins-Eggs. |
 | Boot, deploy, publish, or mirror | Unavailable / separately governed | Not part of this integration and never implicit. |
 
+## Workspace-name safety boundary
+
+The inspected BDFS `main` implementation currently interpolates workspace names into `BDFS_STATE_DIR` paths without validating them as single path components. Workspace creation writes metadata before backend setup, and `drop` recursively removes the computed workspace directory. A host integration must therefore generate or validate a strict allowlisted name and must not pass untrusted names until the separate [BDFS workspace-name hardening PR #297](https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/pull/297) is independently reviewed and merged. The proposed hardening is not assumed to be present in the current base branch.
+
 ## Current implementation state
 
 This directory is documentation only. It does not install files, add a Make target, invoke BDFS, or change either product. The corresponding GME GUI and generation inventories are being developed in the separate integrations repository; their metadata does not grant BDFS execution authority.
