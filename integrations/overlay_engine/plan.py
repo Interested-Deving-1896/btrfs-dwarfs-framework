@@ -114,12 +114,11 @@ def build_plan(registry: dict[str, Any]) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", default="integrations/overlay-registry.json")
-    parser.add_argument("--target-commit", help="optional full commit SHA to plan for every registered integration")
     parser.add_argument("--output", help="write plan JSON to this path (stdout by default)")
     args = parser.parse_args(argv)
     try:
         registry = load_registry(args.registry)
-        plan = build_plan(registry, args.target_commit)
+        plan = build_plan(registry)
     except RegistryError as exc:
         print(f"integrations-overlay: {exc}", file=sys.stderr)
         return 2
