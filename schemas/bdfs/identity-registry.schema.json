@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.openos-project.org/schemas/identity-registry/v1/identity-registry.schema.json",
+  "title": "BDFS Read-only Identity Registry v1",
+  "description": "Non-secret registry envelope for BDFS identity federation. Principal records follow the IES identity-federation v1 shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "authorityId", "revision", "principals"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "authorityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "principals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/principal" }
+    }
+  },
+  "$defs": {
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "principalId", "revision", "displayName", "accountState", "attributes", "mappings", "provenance"],
+      "properties": {
+        "schemaVersion": { "const": "1.0.0" },
+        "principalId": { "type": "string", "format": "uuid" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "accountState": { "enum": ["active", "suspended", "tombstoned"] },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preferredUsername": { "type": "string", "pattern": "^[a-z_][a-z0-9_.-]{0,31}$" },
+            "fullName": { "type": "string", "maxLength": 256 },
+            "email": { "type": "string", "format": "email", "maxLength": 320 },
+            "locale": { "type": "string", "maxLength": 64 },
+            "timezone": { "type": "string", "maxLength": 128 }
+          }
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["targetId", "platform", "nativeAccountId", "mappingState"],
+            "properties": {
+              "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "platform": { "enum": ["linux", "android", "macos", "windows", "other"] },
+              "nativeAccountId": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "uid": { "type": "integer", "minimum": 0 },
+              "gid": { "type": "integer", "minimum": 0 },
+              "sid": { "type": "string", "maxLength": 256 },
+              "homePath": { "type": "string", "maxLength": 4096 },
+              "mappingState": { "enum": ["planned", "present", "drifted", "disabled", "unknown"] }
+            }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["authorityId", "sourceRevision", "observedAt"],
+          "properties": {
+            "authorityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "sourceRevision": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "observedAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  }
+}

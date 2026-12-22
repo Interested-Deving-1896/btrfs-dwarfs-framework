@@ -4,7 +4,7 @@
 
 BDFS coordinates a single logical user identity across a host and multiple guest operating systems. The cross-platform key is a stable principal UUID, not a Linux username, UID/GID, Windows SID, Android app UID, macOS UID, home-directory path, or systemd-homed identity file.
 
-The initial interface is the [IES Federated Identity Contract v1](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/27). This BDFS document defines the BDFS side of that boundary; it does not duplicate IES schemas or claim a production identity provider exists.
+The initial interface is the [IES Federated Identity Contract v1](https://github.com/Interested-Deving-1896/Incus-Engine-Subsystem/pull/27). This BDFS document defines the BDFS side of that boundary; it does not claim a production identity provider exists.
 
 ## Ownership and integration
 
@@ -12,7 +12,7 @@ The initial interface is the [IES Federated Identity Contract v1](https://github
 |---|---|---|
 | `userspace/cli/bdfs_home.c` | Local home-directory BTRFS conversion, snapshot/list/delete and DwarFS demotion | Account provisioning, identity authority, or cross-guest sync |
 | `tools/homed/homed-identity-check.sh` | Optional local systemd-homed health/repair helper after security review | Cross-platform identity synchronization or a shared signing-key mechanism |
-| BDFS identity registry (planned) | Canonical principal UUID, approved non-secret profile attributes, revisions, field ownership, target mappings, policy and provenance | Password vault, OS account database, or privileged command runner |
+| BDFS identity registry | Canonical principal UUID, approved non-secret profile attributes, revisions, field ownership, target mappings, policy and provenance | Password vault, OS account database, or privileged command runner |
 | BDFS home/data engine | Snapshot, export/import, restore and ownership-fidelity reporting for mapped home data | A mechanism for copying host credentials into guests |
 | IES | Incus guest discovery and policy-gated adapter execution | BDFS identity authority |
 | KIM | User-facing guest lifecycle and identity mapping client | A second identity database or direct privileged guest executor |
@@ -37,6 +37,31 @@ Usernames are labels, not identity keys. A username collision must be resolved e
 4. Guest ↔ guest: never direct replication. Each direction is mediated by BDFS policy and the canonical principal revision.
 
 This supports multi-directional convergence without creating an uncontrolled multi-master account database. Conflicts involving username, account state, UID/GID/SID, group membership, admin rights, or home ownership are surfaced; last-write-wins is prohibited.
+
+## Read-only registry and Linux observation prototype
+
+The first executable slice is `tools/identity/bdfs_identity.py`:
+
+- `validate` validates the non-secret BDFS registry envelope and principal records against `schemas/bdfs/identity-registry.schema.json`.
+- `observe-linux` parses explicitly supplied passwd/group export or fixture files into a target-scoped observation. It uses no NSS lookups and does not default to live `/etc/passwd` or `/etc/group`.
+- `plan` compares an observation with explicit target-local mappings and reports matched, unmapped, ambiguous, drifted, collision, and missing states.
+- Plans are JSON-only reports. The tool has no account-write, registry-write, Incus transport, or homed integration command.
+
+Example offline invocation:
+
+```sh
+python -m pip install -r tools/identity/requirements.txt
+python tools/identity/bdfs_identity.py validate \
+  --registry examples/identity-federation/registry.example.json
+python tools/identity/bdfs_identity.py observe-linux \
+  --passwd-file ./fixtures/passwd --group-file ./fixtures/group \
+  --target-id host-linux
+python tools/identity/bdfs_identity.py plan \
+  --registry examples/identity-federation/registry.example.json \
+  --observation ./observation.json
+```
+
+The registry example and tests contain synthetic identities only. This is a read-only file-backed prototype, not yet a durable multi-process authority service, host account importer, or production migration store. It deliberately does not inspect a real host by default.
 
 ## How home storage participates
 
@@ -65,22 +90,20 @@ Do not distribute `local.private` or any homed signing key to Incus guests. Do n
 
 ## Phased implementation
 
-### Phase 0 — contract and audit (this change)
+### Phase 0 — contract and audit
 - Align BDFS and IES ownership and versioned contract.
 - Classify the two existing BDFS tools correctly.
 - Define platform-local identity mapping, directionality, conflict handling, and credential exclusions.
 
-### Phase 1 — read-only BDFS identity registry
-- Add principal/target/mapping records and a migration-safe store.
-- Import host account observations without writing to NSS, homed, or guest account databases.
-- Produce deterministic mapping and drift reports.
-- Add tests with synthetic passwd/group/homed fixtures only.
+### Phase 1 — read-only BDFS identity registry (prototype added)
+- Added a strict non-secret registry schema, sample record, explicit offline Linux passwd/group parser, deterministic mapping/drift planner, and synthetic negative/positive tests.
+- The prototype reads only caller-supplied files and does not persist or mutate the registry.
+- Remaining: durable authority storage, authenticated API, field-level provenance history, signed observation evidence, and real-host observation only after a separately reviewed least-privilege design.
 
-### Phase 2 — read-only IES integration
-- Discover Incus guests and their platform/adapter capabilities using the IES runtime contract.
-- Read guest account metadata through least-privilege native adapters.
-- Compare target-local IDs to principal mappings; report collisions and drift.
-- Keep unsupported OSes visible as unsupported, never silently emulate Linux account semantics.
+### Phase 2 — read-only IES integration (blocked on a contract extension)
+- The current IES Runtime Contract v1 reference provider exposes only `instances.inspect`, which requires a known project and instance name. It does not expose a guest-list operation or guest account metadata.
+- Therefore BDFS cannot yet safely enumerate guests or claim host/guest identity discovery. Add an explicitly read-only, authorized, bounded `instances.list` operation and then a separate guest-side identity observation capability through an independently reviewed adapter.
+- Unsupported OSes must remain visibly unsupported; do not emulate Linux account semantics.
 
 ### Phase 3 — approved per-target reconciliation
 - Implement one platform adapter at a time.
@@ -95,6 +118,6 @@ Do not distribute `local.private` or any homed signing key to Incus guests. Do n
 
 ## Current status and safety
 
-This is a design/contract proposal. The current BDFS home CLI and homed helper are not identity federation implementations. The IES Runtime Contract v1 and local provider proposals are still staged; the local provider is read-only. No account databases, credentials, Incus guests, host filesystems, or home directories were changed by this proposal.
+The registry is an offline prototype, not a live identity authority. The current BDFS home CLI and homed helper are not identity federation implementations. The IES Runtime Contract v1 and local provider proposals remain drafts; the local provider is read-only and currently lacks guest enumeration and account observation. No account databases, credentials, Incus guests, host filesystems, or home directories were changed.
 
 No live account reconciliation, credential federation, or production activation is enabled. Independent security review and separately authorized live testing are required before write-capable adapters are implemented or enabled.

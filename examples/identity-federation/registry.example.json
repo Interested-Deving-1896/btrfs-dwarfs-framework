@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "authorityId": "bdfs-identity-authority",
+  "revision": 1,
+  "principals": [
+    {
+      "schemaVersion": "1.0.0",
+      "principalId": "7f7e2a30-71b4-4cc7-9d5c-5b7b80d0bfc3",
+      "revision": 1,
+      "displayName": "Example User",
+      "accountState": "active",
+      "attributes": {
+        "preferredUsername": "example",
+        "fullName": "Example User",
+        "locale": "en-CA",
+        "timezone": "America/Vancouver"
+      },
+      "mappings": [
+        {
+          "targetId": "host-linux-fixture",
+          "platform": "linux",
+          "nativeAccountId": "example",
+          "uid": 1001,
+          "gid": 1001,
+          "homePath": "/home/example",
+          "mappingState": "planned"
+        }
+      ],
+      "provenance": {
+        "authorityId": "bdfs-identity-authority",
+        "sourceRevision": "fixture-only",
+        "observedAt": "2026-12-21T00:00:00Z"
+      }
+    }
+  ]
+}
