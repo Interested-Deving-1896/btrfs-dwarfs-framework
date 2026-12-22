@@ -20,6 +20,7 @@ SCHEMAS = {
     "distribution": ROOT / "schemas/bdfs/linux-distribution-profile.schema.json",
     "kernel": ROOT / "schemas/bdfs/linux-kernel-profile.schema.json",
     "tree": ROOT / "schemas/bdfs/directory-tree-manifest.schema.json",
+    "atomic-directory": ROOT / "schemas/bdfs/atomic-directory-result.schema.json",
     "xnulinux": ROOT / "schemas/xnulinux-platform-capability.schema.json",
 }
 

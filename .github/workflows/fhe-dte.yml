@@ -7,9 +7,12 @@ on:
       - "profiles/**"
       - "scripts/bdfs-tree-inventory.py"
       - "scripts/bdfs-tree-diff-plan.py"
+      - "scripts/bdfs-atomic-directory.py"
       - "scripts/bdfs-validate-manifests.py"
       - "tests/python/test_bdfs_tree_inventory.py"
       - "tests/python/test_bdfs_tree_diff_plan.py"
+      - "tests/python/test_bdfs_atomic_directory.py"
+      - "doc/agnostic-atomic-directory-engine.md"
       - ".github/workflows/fhe-dte.yml"
   push:
     branches: [main]
@@ -18,9 +21,12 @@ on:
       - "profiles/**"
       - "scripts/bdfs-tree-inventory.py"
       - "scripts/bdfs-tree-diff-plan.py"
+      - "scripts/bdfs-atomic-directory.py"
       - "scripts/bdfs-validate-manifests.py"
       - "tests/python/test_bdfs_tree_inventory.py"
       - "tests/python/test_bdfs_tree_diff_plan.py"
+      - "tests/python/test_bdfs_atomic_directory.py"
+      - "doc/agnostic-atomic-directory-engine.md"
       - ".github/workflows/fhe-dte.yml"
 
 permissions:
@@ -35,7 +41,7 @@ jobs:
       - name: Set up Python
         run: |
           python3 -m pip install --disable-pip-version-check jsonschema
-      - name: Test read-only tree inventory
+      - name: Test read-only tree and atomic-directory contracts
         run: python3 -m unittest discover -s tests/python -v
       - name: Validate FHE and distribution profiles
         run: python3 scripts/bdfs-validate-manifests.py --profiles-root profiles
@@ -52,3 +58,12 @@ jobs:
           python3 scripts/bdfs-validate-manifests.py \
             --schema-kind tree \
             --document "$temp_dir/tree.json"
+      - name: Validate AADE result schema
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          schema = json.loads(Path("schemas/bdfs/atomic-directory-result.schema.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          PY

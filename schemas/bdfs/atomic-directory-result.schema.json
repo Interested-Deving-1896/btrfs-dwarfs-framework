@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/atomic-directory-result.schema.json",
+  "title": "Agnostic Atomic Directory Engine Result",
+  "description": "Provider-neutral result evidence for atomic directory create-and-open. Runtime file descriptors are deliberately not serialized.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "engine", "status", "atomic", "mechanism"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "engine": { "const": "agnostic-atomic-directory" },
+    "status": {
+      "enum": [
+        "created_atomic",
+        "already_exists",
+        "unsupported",
+        "permission_denied",
+        "invalid_request",
+        "io_error",
+        "verification_failed"
+      ]
+    },
+    "atomic": { "type": "boolean" },
+    "mechanism": {
+      "enum": ["linux-openat-o-creat-o-directory-o-excl", "none"]
+    },
+    "errno": { "type": "integer", "minimum": 1 },
+    "message": { "type": "string" },
+    "directory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device", "inode", "mode", "uid", "gid"],
+      "properties": {
+        "device": { "type": "integer", "minimum": 0 },
+        "inode": { "type": "integer", "minimum": 0 },
+        "mode": { "type": "integer", "minimum": 0, "maximum": 511 },
+        "uid": { "type": "integer", "minimum": 0 },
+        "gid": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "created_atomic" } } },
+      "then": {
+        "properties": {
+          "atomic": { "const": true },
+          "mechanism": { "const": "linux-openat-o-creat-o-directory-o-excl" }
+        },
+        "required": ["directory"]
+      },
+      "else": {
+        "properties": {
+          "atomic": { "const": false },
+          "mechanism": { "const": "none" }
+        }
+      }
+    }
+  ]
+}
