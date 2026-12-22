@@ -118,7 +118,13 @@ def build_plan(registry: dict, observation: dict) -> dict:
         if not isinstance(account, dict) or account.get("targetId") != target_id:
             raise ValueError("every account must be an object scoped to the observation targetId")
         matches = [(p, m) for p, m in mappings if m["nativeAccountId"] == account.get("nativeAccountId")]
-        if len(matches) > 1 or duplicate_mapping_keys[account.get("nativeAccountId")] > 1:
+        if duplicate_uids[account.get("uid")] > 1:
+            status = "collision"
+            principal_id = matches[0][0]["principalId"] if len(matches) == 1 else None
+            reason = "multiple observed accounts share this UID"
+            if len(matches) == 1:
+                mapped_observed.add((principal_id, matches[0][1]["nativeAccountId"]))
+        elif len(matches) > 1 or duplicate_mapping_keys[account.get("nativeAccountId")] > 1:
             status = "ambiguous"
             principal_id = None
             reason = "multiple principals claim this target-local account name"
@@ -134,9 +140,7 @@ def build_plan(registry: dict, observation: dict) -> dict:
                 key in mapping and mapping[key] != account.get(key)
                 for key in ("uid", "gid", "homePath")
             )
-            if duplicate_uids[account.get("uid")] > 1:
-                status, reason = "collision", "multiple observed accounts share this UID"
-            elif drift:
+            if drift:
                 status, reason = "drifted", "one or more mapped native attributes differ"
             else:
                 status, reason = "matched", "explicit target-local mapping matches observation"
