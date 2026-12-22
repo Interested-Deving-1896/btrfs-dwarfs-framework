@@ -1,0 +1,27 @@
+name: AppScale Offline Contract
+
+on:
+  pull_request:
+    paths:
+      - "integrations/appscale/**"
+      - ".github/workflows/appscale-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run AppScale contract tests
+        run: python3 -m unittest discover -s integrations/appscale/tests -v
+      - name: Validate example plan output
+        run: |
+          python3 integrations/appscale/plan.py integrations/appscale/examples/hello-python.json > plan.json
+          python3 -c 'import json; p=json.load(open("plan.json", encoding="utf-8")); assert p["execution"]["mode"] == "offline-plan-only"; assert p["execution"]["performed"] is False'
