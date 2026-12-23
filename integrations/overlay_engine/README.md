@@ -56,3 +56,7 @@ python3 integrations/overlay_engine/compare.py --baseline baseline.json --upstre
 ```
 
 Exit status 0 means no conflicts, 1 means conflicts, and 2 means invalid input. A conflict-free report is not approval to overwrite files. Inventories must be generated from verified snapshots; file modes, symlinks, renames and provenance require separate handling before any apply stage. No live synchronization or pin updates are implemented.
+
+## Snapshot inventory
+
+`python3 integrations/overlay_engine/snapshot.py DIRECTORY` emits a sorted SHA-256 inventory of regular files in an already materialized directory, excluding .git metadata. Symlinks and special files are rejected. Use only stable, isolated snapshots. This does not verify the Git commit, file modes or provenance, and is not an apply mechanism. The caller must establish the baseline and source identity separately.
