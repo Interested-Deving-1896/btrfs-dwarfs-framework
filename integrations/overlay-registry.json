@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "description": "Declarative mapping between upstream Git submodules and BDFS-owned integration overlay directories. Pins reflect the Gitlink commits on main when this registry was introduced.",
+  "integrations": [
+    {
+      "name": "ashos",
+      "upstream_path": "integrations/ashos",
+      "overlay_path": "integrations/overlays/ashos",
+      "upstream_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/ashos.git",
+      "pinned_commit": "e408cedc5bec4fd3a5f52fb9ddf3296030415d14",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "bootc",
+      "upstream_path": "integrations/bootc-upstream",
+      "overlay_path": "integrations/bootc",
+      "upstream_url": "https://github.com/bootc-dev/bootc.git",
+      "pinned_commit": "e0975251e7605771767482336a1840cd32f87ee1",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "btr-fs-git",
+      "upstream_path": "integrations/btr-fs-git",
+      "overlay_path": "integrations/overlays/btr-fs-git",
+      "upstream_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/btr-fs-git.git",
+      "pinned_commit": "3f7f04efb175fbbe214f3b33a0ecca5af953fd9e",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "btrfs-assistant",
+      "upstream_path": "integrations/btrfs-assistant",
+      "overlay_path": "integrations/overlays/btrfs-assistant",
+      "upstream_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/btrfs-assistant.git",
+      "pinned_commit": "1740a8c7212ed26ac34dce4331d6eace6aeafa4a",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "devcontainers-action",
+      "upstream_path": "integrations/devcontainers-action",
+      "overlay_path": "integrations/overlays/devcontainers-action",
+      "upstream_url": "https://github.com/devcontainers/action.git",
+      "pinned_commit": "c40c27d8968de19aa7799e0b5d11d1b19621784b",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "devcontainers-ci",
+      "upstream_path": "integrations/devcontainers-ci",
+      "overlay_path": "integrations/overlays/devcontainers-ci",
+      "upstream_url": "https://github.com/devcontainers/ci.git",
+      "pinned_commit": "ec57048782339b3ffd4cd60975884e5a8a4795c9",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "devcontainers-cli",
+      "upstream_path": "integrations/devcontainers-cli",
+      "overlay_path": "integrations/overlays/devcontainers-cli",
+      "upstream_url": "https://github.com/devcontainers/cli.git",
+      "pinned_commit": "65f98a518a1f62355a08e6f38e9d6bfb9a0d8ac9",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "devcontainers-features",
+      "upstream_path": "integrations/devcontainers-features",
+      "overlay_path": "integrations/overlays/devcontainers-features",
+      "upstream_url": "https://github.com/devcontainers/features.git",
+      "pinned_commit": "8bd6ad7cbd5095dea611ef4bb901bb05d494917e",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "devcontainers-images",
+      "upstream_path": "integrations/devcontainers-images",
+      "overlay_path": "integrations/overlays/devcontainers-images",
+      "upstream_url": "https://github.com/devcontainers/images.git",
+      "pinned_commit": "31b61b521d55926d62c748b659f24ae71774c0e3",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "devcontainers-spec",
+      "upstream_path": "integrations/devcontainers-spec",
+      "overlay_path": "integrations/overlays/devcontainers-spec",
+      "upstream_url": "https://github.com/devcontainers/spec.git",
+      "pinned_commit": "c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "devcontainers-templates",
+      "upstream_path": "integrations/devcontainers-templates",
+      "overlay_path": "integrations/overlays/devcontainers-templates",
+      "upstream_url": "https://github.com/devcontainers/templates.git",
+      "pinned_commit": "b364506648ae0ca14b8fe1a2ca3508f995acb101",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "frzr-meta-root",
+      "upstream_path": "integrations/frzr-meta-root",
+      "overlay_path": "integrations/overlays/frzr-meta-root",
+      "upstream_url": "https://gitlab.com/openos-project/linux-kernel_filesystem_deving/frzr-meta-root.git",
+      "pinned_commit": "bf029f42606b53c7479515a78b707767b49bd01e",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "gitlab-enhanced",
+      "upstream_path": "integrations/gitlab-enhanced",
+      "overlay_path": "integrations/overlays/gitlab-enhanced",
+      "upstream_url": "https://gitlab.com/openos-project/git-management_deving/gitlab-enhanced.git",
+      "pinned_commit": "b61a6a0af21554fd138401e2ab21538248eaf0da",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "incus-os",
+      "upstream_path": "integrations/incus-os-upstream",
+      "overlay_path": "integrations/incus-os",
+      "upstream_url": "https://github.com/lxc/incus-os.git",
+      "pinned_commit": "386dfed0f333f9a6f500a9fe5d27679bca09825d",
+      "sync_policy": "copy-upstream-then-reconcile"
+    },
+    {
+      "name": "ostree",
+      "upstream_path": "integrations/ostree-upstream",
+      "overlay_path": "integrations/ostree",
+      "upstream_url": "https://github.com/ostreedev/ostree.git",
+      "pinned_commit": "1d2b902b5513287355ad3322cb4027b67bb71b88",
+      "sync_policy": "copy-upstream-then-reconcile"
+    }
+  ]
+}
