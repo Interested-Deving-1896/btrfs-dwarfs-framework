@@ -7,6 +7,7 @@ on:
       - "integrations/overlay_engine/**"
       - "tests/python/test_integrations_overlay.py"
       - "tests/python/test_overlay_compare.py"
+      - "tests/python/test_overlay_snapshot.py"
       - "docs/architecture/integrations-overlay-engine.md"
       - ".github/workflows/integrations-overlay.yml"
   push:
@@ -16,6 +17,7 @@ on:
       - "integrations/overlay_engine/**"
       - "tests/python/test_integrations_overlay.py"
       - "tests/python/test_overlay_compare.py"
+      - "tests/python/test_overlay_snapshot.py"
       - "docs/architecture/integrations-overlay-engine.md"
       - ".github/workflows/integrations-overlay.yml"
 
@@ -38,3 +40,4 @@ jobs:
           python integrations/overlay_engine/plan.py --check-git-metadata --output /tmp/bdfs-integrations-plan.json
           python -m json.tool /tmp/bdfs-integrations-plan.json > /dev/null
           python -m unittest discover -s tests/python -p 'test_overlay_compare.py' -v
+          python -m unittest discover -s tests/python -p 'test_overlay_snapshot.py' -v
