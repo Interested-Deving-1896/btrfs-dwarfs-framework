@@ -3,6 +3,7 @@ name: Agnostic Application Project Contract
 on:
   pull_request:
     paths:
+      - "integrations/agnostic-app-project/**"
       - "schemas/agnostic-app-project/**"
       - "examples/agnostic-app-project/**"
       - "tests/contract/test_agnostic_app_project.py"
