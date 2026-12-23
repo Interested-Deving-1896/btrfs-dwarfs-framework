@@ -20,11 +20,105 @@ def _nonempty_string(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def _check_object_keys(value, allowed, label, errors):
+    if isinstance(value, dict):
+        unknown = sorted(set(value) - set(allowed))
+        if unknown:
+            errors.append("{} contains unsupported field(s): {}".format(label, ", ".join(unknown)))
+
+
+def _validate_optional_sections(doc, errors):
+    _check_object_keys(doc, {
+        "schema_version", "project_id", "name", "version", "project_type",
+        "description", "source", "license", "build", "dependencies",
+        "platforms", "architectures", "outputs", "runtime", "provenance"
+    }, "manifest", errors)
+
+    for key, allowed in (
+        ("source", {"repository", "revision", "subdirectory"}),
+        ("license", {"expression", "license_files"}),
+        ("build", {"system", "adapter", "targets", "options"}),
+        ("runtime", {"entrypoint", "services"}),
+        ("provenance", {"upstream_name", "upstream_revision", "patches"}),
+    ):
+        _check_object_keys(doc.get(key), allowed, key, errors)
+
+    for key in ("description",):
+        if key in doc and not isinstance(doc[key], str):
+            errors.append("{} must be a string".format(key))
+    for key in ("platforms", "architectures"):
+        if key in doc:
+            value = doc[key]
+            if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+                errors.append("{} must be an array of strings".format(key))
+            elif len(value) != len(set(value)):
+                errors.append("{} must not contain duplicates".format(key))
+
+    license_data = doc.get("license")
+    if isinstance(license_data, dict) and "license_files" in license_data:
+        if not isinstance(license_data["license_files"], list) or any(not isinstance(x, str) for x in license_data["license_files"]):
+            errors.append("license.license_files must be an array of strings")
+
+    build = doc.get("build")
+    if isinstance(build, dict) and "options" in build:
+        options = build["options"]
+        if not isinstance(options, dict) or any(
+            not isinstance(value, (str, int, float, bool)) or value is None
+            for value in options.values()
+        ):
+            errors.append("build.options values must be strings, numbers, or booleans")
+    if isinstance(build, dict) and "targets" in build and isinstance(build["targets"], list):
+        if any(not isinstance(x, str) for x in build["targets"]):
+            errors.append("build.targets must be an array of strings")
+
+    for key, allowed in (
+        ("dependencies", {"name", "kind", "constraint"}),
+        ("outputs", {"kind", "path", "format"}),
+    ):
+        value = doc.get(key, [])
+        if isinstance(value, list):
+            for index, item in enumerate(value):
+                _check_object_keys(item, allowed, "{}[{}]".format(key, index), errors)
+
+    outputs = doc.get("outputs", [])
+    if isinstance(outputs, list):
+        for index, item in enumerate(outputs):
+            if not isinstance(item, dict):
+                errors.append("outputs[{}] must be an object".format(index))
+            elif item.get("kind") not in {"binary", "library", "framework", "package", "source-archive", "documentation"}:
+                errors.append("outputs[{}].kind is unsupported".format(index))
+            for field in ("path", "format"):
+                if isinstance(item, dict) and field in item and not isinstance(item[field], str):
+                    errors.append("outputs[{}].{} must be a string".format(index, field))
+
+    runtime = doc.get("runtime")
+    if isinstance(runtime, dict):
+        if "entrypoint" in runtime and not isinstance(runtime["entrypoint"], str):
+            errors.append("runtime.entrypoint must be a string")
+        if "services" in runtime and (
+            not isinstance(runtime["services"], list)
+            or any(not isinstance(x, str) for x in runtime["services"])
+        ):
+            errors.append("runtime.services must be an array of strings")
+
+    provenance = doc.get("provenance")
+    if isinstance(provenance, dict):
+        for field in ("upstream_name", "upstream_revision"):
+            if field in provenance and not isinstance(provenance[field], str):
+                errors.append("provenance.{} must be a string".format(field))
+        if "patches" in provenance and (
+            not isinstance(provenance["patches"], list)
+            or any(not isinstance(x, str) for x in provenance["patches"])
+        ):
+            errors.append("provenance.patches must be an array of strings")
+
 def validate(doc):
     if not isinstance(doc, dict):
         raise ValueError("manifest must be a JSON object")
     required = ("schema_version", "project_id", "name", "version", "project_type", "source", "license", "build")
     errors = ["missing required field: " + key for key in required if key not in doc]
+    _validate_optional_sections(doc, errors)
+
     if errors:
         raise ValueError("; ".join(errors))
 
