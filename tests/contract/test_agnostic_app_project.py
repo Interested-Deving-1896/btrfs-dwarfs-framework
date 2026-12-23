@@ -1,11 +1,16 @@
 import json
 import re
 import unittest
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "schemas/agnostic-app-project/v1/project.schema.json"
 SAMPLE = ROOT / "examples/agnostic-app-project/projectcenter.json"
+
+
+sys.path.insert(0, str(ROOT / "integrations" / "agnostic-app-project"))
+import engine
 
 
 class AgnosticAppProjectContractTests(unittest.TestCase):
@@ -28,6 +33,20 @@ class AgnosticAppProjectContractTests(unittest.TestCase):
         self.assertEqual(sample["build"]["system"], "gnustep-make")
         self.assertRegex(sample["source"]["revision"], r"^[0-9a-f]{40}$")
         self.assertEqual(sample["license"]["expression"], "GPL-3.0-only")
+
+    def test_engine_emits_plan_without_execution(self):
+        sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        plan = engine.build_plan(sample)
+        self.assertEqual(plan["mode"], "plan-only")
+        self.assertFalse(plan["writes_performed"])
+        self.assertFalse(plan["network_access"])
+        self.assertFalse(plan["runtime_activation"])
+
+    def test_engine_rejects_branch_names_as_source_pins(self):
+        sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        sample["source"]["revision"] = "master"
+        with self.assertRaises(ValueError):
+            engine.validate(sample)
 
     def test_no_unpinned_source_reference(self):
         sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
