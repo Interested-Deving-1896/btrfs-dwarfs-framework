@@ -35,7 +35,7 @@ def validate(doc):
     for key in ("name", "version"):
         if not _nonempty_string(doc[key]):
             errors.append(key + " must be a non-empty string")
-    if doc["project_type"] not in PROJECT_TYPES:
+    if not isinstance(doc["project_type"], str) or doc["project_type"] not in PROJECT_TYPES:
         errors.append("unsupported project_type")
 
     source = doc["source"]
@@ -62,7 +62,7 @@ def validate(doc):
         errors.append("license.expression must be a non-empty string")
 
     build = doc["build"]
-    if not isinstance(build, dict) or build.get("system") not in BUILD_SYSTEMS:
+    if not isinstance(build, dict) or not isinstance(build.get("system"), str) or build.get("system") not in BUILD_SYSTEMS:
         errors.append("unsupported build.system")
         build = {}
     if "adapter" in build and not _nonempty_string(build["adapter"]):
@@ -79,7 +79,7 @@ def validate(doc):
             if not isinstance(dep, dict):
                 errors.append("dependencies[{}] must be an object".format(index))
                 continue
-            if not _nonempty_string(dep.get("name")) or dep.get("kind") not in DEPENDENCY_KINDS:
+            if not _nonempty_string(dep.get("name")) or not isinstance(dep.get("kind"), str) or dep.get("kind") not in DEPENDENCY_KINDS:
                 errors.append("dependencies[{}] requires a non-empty name and supported kind".format(index))
             if "constraint" in dep and not isinstance(dep["constraint"], str):
                 errors.append("dependencies[{}].constraint must be a string".format(index))
