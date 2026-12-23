@@ -54,6 +54,10 @@ def _validate_optional_sections(doc, errors):
             elif len(value) != len(set(value)):
                 errors.append("{} must not contain duplicates".format(key))
 
+    source_data = doc.get("source")
+    if isinstance(source_data, dict) and "subdirectory" in source_data and not isinstance(source_data["subdirectory"], str):
+        errors.append("source.subdirectory must be a string")
+
     license_data = doc.get("license")
     if isinstance(license_data, dict) and "license_files" in license_data:
         if not isinstance(license_data["license_files"], list) or any(not isinstance(x, str) for x in license_data["license_files"]):
