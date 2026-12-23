@@ -76,5 +76,39 @@ class AgnosticAppProjectContractTests(unittest.TestCase):
         self.assertEqual(self.sample["source"]["revision"], self.sample["provenance"]["upstream_revision"])
 
 
+    def test_rejects_unknown_fields_at_every_contract_level(self):
+        mutations = (
+            lambda d: d.update(untrusted_command="echo unsafe"),
+            lambda d: d["source"].update(extra="value"),
+            lambda d: d["license"].update(extra="value"),
+            lambda d: d["build"].update(extra="value"),
+            lambda d: d.update(dependencies=[{"name": "dep", "kind": "build", "extra": True}]),
+            lambda d: d.update(outputs=[{"kind": "binary", "extra": True}]),
+            lambda d: d.update(runtime={"extra": True}),
+            lambda d: d.update(provenance={"extra": True}),
+        )
+        for mutate in mutations:
+            sample = copy.deepcopy(self.sample)
+            mutate(sample)
+            with self.subTest(sample=sample), self.assertRaises(ValueError):
+                engine.validate(sample)
+
+    def test_validates_optional_schema_sections(self):
+        invalid_values = (
+            lambda d: d.update(platforms=["linux", "linux"]),
+            lambda d: d.update(architectures=["amd64", "amd64"]),
+            lambda d: d["build"].update(options={"unsafe": None}),
+            lambda d: d["license"].update(license_files="COPYING"),
+            lambda d: d.update(outputs=[{"kind": "unknown"}]),
+            lambda d: d.update(runtime={"services": "not-an-array"}),
+            lambda d: d.update(provenance={"patches": [1]}),
+        )
+        for mutate in invalid_values:
+            sample = copy.deepcopy(self.sample)
+            mutate(sample)
+            with self.subTest(sample=sample), self.assertRaises(ValueError):
+                engine.validate(sample)
+
+
 if __name__ == "__main__":
     unittest.main()
