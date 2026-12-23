@@ -1,3 +1,4 @@
+import copy
 import json
 import re
 import unittest
@@ -8,49 +9,68 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "schemas/agnostic-app-project/v1/project.schema.json"
 SAMPLE = ROOT / "examples/agnostic-app-project/projectcenter.json"
 
-
 sys.path.insert(0, str(ROOT / "integrations" / "agnostic-app-project"))
 import engine
 
 
 class AgnosticAppProjectContractTests(unittest.TestCase):
+    def setUp(self):
+        self.sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+
     def test_schema_and_sample_are_valid_json(self):
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-        sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(schema["type"], "object")
-        self.assertEqual(sample["schema_version"], "1.0")
+        self.assertEqual(self.sample["schema_version"], "1.0")
 
     def test_sample_satisfies_shared_required_and_enum_contract(self):
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-        sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
         for key in schema["required"]:
-            self.assertIn(key, sample)
+            self.assertIn(key, self.sample)
         for key, definition in schema["properties"].items():
-            if key in sample and "enum" in definition:
-                self.assertIn(sample[key], definition["enum"])
-        self.assertEqual(sample["project_type"], "ide")
-        self.assertEqual(sample["build"]["system"], "gnustep-make")
-        self.assertRegex(sample["source"]["revision"], r"^[0-9a-f]{40}$")
-        self.assertEqual(sample["license"]["expression"], "GPL-3.0-only")
+            if key in self.sample and "enum" in definition:
+                self.assertIn(self.sample[key], definition["enum"])
+        self.assertEqual(self.sample["project_type"], "ide")
+        self.assertEqual(self.sample["build"]["system"], "gnustep-make")
+        self.assertRegex(self.sample["source"]["revision"], r"^[0-9a-f]{40}$")
+        self.assertEqual(self.sample["license"]["expression"], "GPL-3.0-only")
 
     def test_engine_emits_plan_without_execution(self):
-        sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
-        plan = engine.build_plan(sample)
+        plan = engine.build_plan(self.sample)
         self.assertEqual(plan["mode"], "plan-only")
         self.assertFalse(plan["writes_performed"])
         self.assertFalse(plan["network_access"])
         self.assertFalse(plan["runtime_activation"])
 
     def test_engine_rejects_branch_names_as_source_pins(self):
-        sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        sample = copy.deepcopy(self.sample)
         sample["source"]["revision"] = "master"
         with self.assertRaises(ValueError):
             engine.validate(sample)
 
+    def test_rejects_https_without_hostname_and_embedded_credentials(self):
+        for url in ("https:///missing-host", "https://user:pass@example.org/project"):
+            sample = copy.deepcopy(self.sample)
+            sample["source"]["repository"] = url
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                engine.validate(sample)
+
+    def test_rejects_malformed_nested_values_without_traceback(self):
+        mutations = (
+            lambda d: d.update(name=None),
+            lambda d: d.update(build=[]),
+            lambda d: d["build"].update(targets="not-an-array"),
+            lambda d: d.update(dependencies=["not-an-object"]),
+            lambda d: d.update(dependencies=[{"name": [], "kind": "build"}]),
+        )
+        for mutate in mutations:
+            sample = copy.deepcopy(self.sample)
+            mutate(sample)
+            with self.subTest(sample=sample), self.assertRaises(ValueError):
+                engine.validate(sample)
+
     def test_no_unpinned_source_reference(self):
-        sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
-        self.assertEqual(sample["source"]["revision"], sample["provenance"]["upstream_revision"])
+        self.assertEqual(self.sample["source"]["revision"], self.sample["provenance"]["upstream_revision"])
 
 
 if __name__ == "__main__":
