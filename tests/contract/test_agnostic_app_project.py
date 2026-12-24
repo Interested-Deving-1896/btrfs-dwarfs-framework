@@ -72,6 +72,18 @@ class AgnosticAppProjectContractTests(unittest.TestCase):
             with self.subTest(sample=sample), self.assertRaises(ValueError):
                 engine.validate(sample)
 
+    def test_rejects_non_finite_build_options_and_non_array_outputs(self):
+        mutations = (
+            lambda d: d["build"].update(options={"not-a-number": float("nan")}),
+            lambda d: d["build"].update(options={"infinity": float("inf")}),
+            lambda d: d.update(outputs={"kind": "binary"}),
+        )
+        for mutate in mutations:
+            data = copy.deepcopy(self.sample)
+            mutate(data)
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                engine.validate(data)
+
     def test_no_unpinned_source_reference(self):
         self.assertEqual(self.sample["source"]["revision"], self.sample["provenance"]["upstream_revision"])
 
