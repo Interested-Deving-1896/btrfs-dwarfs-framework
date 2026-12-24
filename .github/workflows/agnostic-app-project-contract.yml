@@ -8,6 +8,7 @@ on:
       - "examples/agnostic-app-project/**"
       - "tests/contract/test_agnostic_app_project.py"
       - "tests/contract/test_agnostic_app_project_isolation.py"
+      - "tests/contract/test_agnostic_app_project_host_evidence.py"
       - ".github/workflows/agnostic-app-project-contract.yml"
   push:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - "examples/agnostic-app-project/**"
       - "tests/contract/test_agnostic_app_project.py"
       - "tests/contract/test_agnostic_app_project_isolation.py"
+      - "tests/contract/test_agnostic_app_project_host_evidence.py"
       - ".github/workflows/agnostic-app-project-contract.yml"
 
 permissions:
@@ -31,7 +33,8 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # ratchet:actions/setup-python@v7.0.0
         with:
           python-version: "3.12"
-      - name: Validate manifest and isolation contracts
+      - name: Validate manifest, isolation, and host evidence contracts
         run: |
           python -m unittest discover -s tests/contract -p 'test_agnostic_app_project.py' -v
           python -m unittest discover -s tests/contract -p 'test_agnostic_app_project_isolation.py' -v
+          python -m unittest discover -s tests/contract -p 'test_agnostic_app_project_host_evidence.py' -v
