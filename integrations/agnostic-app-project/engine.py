@@ -5,6 +5,7 @@ fetch sources, install packages, or activate runtime artifacts.
 """
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -68,6 +69,7 @@ def _validate_optional_sections(doc, errors):
         options = build["options"]
         if not isinstance(options, dict) or any(
             not isinstance(value, (str, int, float, bool)) or value is None
+            or (isinstance(value, float) and not math.isfinite(value))
             for value in options.values()
         ):
             errors.append("build.options values must be strings, numbers, or booleans")
@@ -85,6 +87,8 @@ def _validate_optional_sections(doc, errors):
                 _check_object_keys(item, allowed, "{}[{}]".format(key, index), errors)
 
     outputs = doc.get("outputs", [])
+    if "outputs" in doc and not isinstance(outputs, list):
+        errors.append("outputs must be an array")
     if isinstance(outputs, list):
         for index, item in enumerate(outputs):
             if not isinstance(item, dict):
