@@ -90,6 +90,12 @@ class BdfsPlatformProfileViewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.build_view(source)
 
+    def test_malformed_status_type_is_rejected_cleanly(self) -> None:
+        source = fixture()
+        source["observation_status"] = []
+        with self.assertRaises(ValueError):
+            MODULE.build_view(source)
+
 
 if __name__ == "__main__":
     unittest.main()
