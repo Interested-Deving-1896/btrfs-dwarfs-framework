@@ -37,3 +37,34 @@ No privileged host installation, arbitrary project hooks, network fetch during b
 ## Shared contract
 
 The canonical manifest schema is `schemas/agnostic-app-project/v1/project.schema.json`. KPort consumes the same manifest for package generation; FSA manages source pins, validation and promotion workflows. Keep the schema backwards-compatible through versioned paths and contract tests.
+
+## Untrusted-source build isolation gate
+
+The existing BDFS Incus integration profile at `ci/incus-profile-bdfs.yaml` is
+**not** an eligible execution boundary for upstream project builds: it enables
+`security.privileged`, enables nesting, and passes the host `/dev` tree into
+the container. Its associated runner documentation describes privileged
+BTRFS/FUSE integration testing. Do not route ProjectCenter or any other
+untrusted imported source through that profile.
+
+A production build adapter must use a disposable VM boundary (for example, a
+dedicated Incus VM backed by a separate guest kernel), not a privileged
+container. The VM admission contract must require all of the following:
+
+- no host `/dev`, host filesystem, container-runtime socket, CI control socket,
+  credentials, signing keys or reusable runner token mounted into the guest;
+- non-root build identity, bounded CPU/memory/disk/time, and automatic VM
+  destruction after each job;
+- deny-by-default egress during build/test; source and dependencies are
+  acquired and verified before the isolated execution phase;
+- immutable, digest-verified source/toolchain inputs and a separate writable
+  scratch/output volume;
+- a reviewed adapter allow-list; manifest values are data, never shell code;
+- staged outputs quarantined until file-type, path, digest, license and
+  provenance checks pass; no direct host installation or runtime activation.
+
+The VM backend, guest image digest, policy profile and cleanup result must be
+recorded in build provenance. If the required VM backend or policy cannot be
+verified, the engine must stop at plan-only mode. The current privileged
+runner is not a substitute, and this contract does not claim that a disposable
+VM has already been provisioned.
