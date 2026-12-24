@@ -105,7 +105,7 @@ class LinuxImagingArtifactVerificationTests(unittest.TestCase):
             data = b"fixture"
             artifact.write_bytes(data)
             record = self.make_record(artifact, data)
-            record["path"] = str(root / "." / "fixture.iso")
+            record["path"] = f"{root}/./fixture.iso"
             with self.assertRaisesRegex(ArtifactVerificationError, "normalized"):
                 verify_artifact_record(record, self.schema)
 
