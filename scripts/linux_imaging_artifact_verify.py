@@ -54,27 +54,44 @@ def verify_artifact_record(
         raise ArtifactVerificationError(f"invalid artifact record: {details}")
 
     raw_path = record["path"]
-    path = Path(raw_path)
-    try:
-        resolved = path.resolve(strict=True)
-    except (OSError, RuntimeError) as exc:
-        raise ArtifactVerificationError(f"artifact path cannot be resolved: {exc}") from exc
-    if str(resolved) != raw_path:
-        raise ArtifactVerificationError("artifact path must be canonical and must not traverse symlinks")
-    if path.is_symlink():
-        raise ArtifactVerificationError("symbolic-link artifacts are not accepted")
-    flags = os.O_RDONLY
+    # Open each path component relative to an already-open directory descriptor.
+    # This prevents a symlink swap in any parent component between validation
+    # and the final open (a path.resolve()+open(path) sequence cannot do that).
+    if not os.path.isabs(raw_path) or os.path.normpath(raw_path) != raw_path:
+        raise ArtifactVerificationError("artifact path must be an absolute normalized path")
+    components = Path(raw_path).parts
+    if len(components) < 2 or components[-1] in ("", ".", ".."):
+        raise ArtifactVerificationError("artifact path must name a file below the filesystem root")
+    required_flags = ("O_DIRECTORY", "O_NOFOLLOW")
+    if any(not hasattr(os, name) for name in required_flags):
+        raise ArtifactVerificationError("platform lacks safe no-follow directory-open support")
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     if hasattr(os, "O_CLOEXEC"):
-        flags |= os.O_CLOEXEC
-    if hasattr(os, "O_NOFOLLOW"):
-        flags |= os.O_NOFOLLOW
-    # A caller-supplied FIFO must fail closed rather than block indefinitely.
-    if hasattr(os, "O_NONBLOCK"):
-        flags |= os.O_NONBLOCK
+        directory_flags |= os.O_CLOEXEC
     try:
-        descriptor = os.open(raw_path, flags)
+        parent_descriptor = os.open("/", directory_flags)
+        try:
+            for component in components[1:-1]:
+                next_descriptor = os.open(
+                    component, directory_flags, dir_fd=parent_descriptor
+                )
+                os.close(parent_descriptor)
+                parent_descriptor = next_descriptor
+            flags = os.O_RDONLY | os.O_NOFOLLOW
+            if hasattr(os, "O_CLOEXEC"):
+                flags |= os.O_CLOEXEC
+            # A caller-supplied FIFO must fail closed rather than block indefinitely.
+            if hasattr(os, "O_NONBLOCK"):
+                flags |= os.O_NONBLOCK
+            descriptor = os.open(
+                components[-1], flags, dir_fd=parent_descriptor
+            )
+        finally:
+            os.close(parent_descriptor)
     except OSError as exc:
-        raise ArtifactVerificationError(f"cannot open artifact read-only: {exc}") from exc
+        raise ArtifactVerificationError(
+            f"cannot open artifact without following path symlinks: {exc}"
+        ) from exc
 
     try:
         before = os.fstat(descriptor)
