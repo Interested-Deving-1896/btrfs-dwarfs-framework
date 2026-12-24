@@ -87,3 +87,21 @@ resource enforcement, absence of host mounts/devices/sockets/credentials,
 deny-egress behavior, artifact quarantine and successful VM destruction.
 Until that evidence is collected and independently reviewed, ProjectCenter
 builds remain blocked at plan-only mode.
+
+
+## Disposable Incus host capability evidence
+
+The versioned structural contract is
+`schemas/agnostic-app-project/v1/incus-host-capability-evidence.schema.json`.
+The offline validator is `integrations/agnostic-app-project/host_evidence.py`,
+with adversarial fixture tests in
+`tests/contract/test_agnostic_app_project_host_evidence.py`.
+
+This validator deliberately reports only structural validity. It does not
+authenticate host identity, verify a signature, prove that observations were
+made by a trusted host broker, or establish VM enforcement. Its result always
+sets `host_identity_verified`, `signature_verified`,
+`vm_capability_verified`, and `build_eligible` to false. Fixture evidence
+must never be promoted to production evidence. A future trusted broker and
+independent verifier must produce and authenticate real host observations
+before any build admission can be considered.
