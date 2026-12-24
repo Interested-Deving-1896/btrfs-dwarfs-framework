@@ -10,9 +10,9 @@ The Linux Imaging Engine is the BDFS subsystem for coordinating Linux system-ima
 |---|---|
 | BDFS `integrations/linux-imaging/` | Host-side integration contract, capability evidence, BDFS storage adapters, and safety boundary |
 | [Penguins-Eggs-Suite](https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite) | Intended core/control plane, job model, orchestration, backend selection, and unified operator interface |
-| [penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs) | Current-generation imaging backend, subject to compatibility audit |
+| [penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs) | Legacy backend source (All-features lineage), subject to compatibility audit |
 | [oa-tools](https://github.com/Interested-Deving-1896/oa-tools) | Candidate next-generation backend lineage; its future naming/role must be reconciled before activation |
-| [penguins-eggs-legacy](https://github.com/Interested-Deving-1896/penguins-eggs) | Compatibility role proposed for the existing generation during the planned migration; do not rename or move repositories as part of this contract |
+| `penguins-eggs-legacy` | Proposed downstream compatibility identity for the legacy generation; it currently maps to the existing `penguins-eggs` source repository and is not a repository rename |
 | GUI projects | Optional CLI/TUI/GUI clients; they consume the suite's stable interface and do not own imaging lifecycle policy |
 
 The Suite's existing generation model uses the explicit backend IDs `next` (the `oa-tools` source lineage) and `legacy` (the `penguins-eggs` All-features lineage). The Linux Imaging Engine must preserve those identities and must not invent a default or silently fall back. The table records intended roles, not a claim that either backend already implements every imaging capability.
