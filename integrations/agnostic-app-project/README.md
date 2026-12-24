@@ -88,7 +88,6 @@ deny-egress behavior, artifact quarantine and successful VM destruction.
 Until that evidence is collected and independently reviewed, ProjectCenter
 builds remain blocked at plan-only mode.
 
-
 ## Disposable Incus host capability evidence
 
 The versioned structural contract is
@@ -105,3 +104,17 @@ sets `host_identity_verified`, `signature_verified`,
 must never be promoted to production evidence. A future trusted broker and
 independent verifier must produce and authenticate real host observations
 before any build admission can be considered.
+
+## Quarantined artifact inventory policy
+
+`integrations/agnostic-app-project/output_policy.py` performs an offline
+post-extraction inventory check over a quarantined output directory. It rejects
+symlinks, hard links, special files, non-directory roots, excessive file counts,
+and per-file or aggregate size limits. The corresponding adversarial tests are
+in `tests/contract/test_agnostic_app_project_output_policy.py`.
+
+This is a defense-in-depth inventory check, **not** a secure archive extractor
+or a race-free filesystem boundary. The extraction implementation must prevent
+path traversal and link attacks before writing, use no-follow file operations,
+and keep outputs on a dedicated quarantine filesystem. Its report explicitly
+does not claim cryptographic attestation or execution eligibility.
