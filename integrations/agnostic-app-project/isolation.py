@@ -81,7 +81,7 @@ def admission_plan(policy):
     return {
         "mode": "plan-only",
         "backend": "incus-vm",
-        "admission": "policy-declared-controls-satisfied",
+        "admission": "policy-declarations-valid-only",
         "policy_sha256": hashlib.sha256(canonical).hexdigest(),
         "actions": ["verify-host-vm-capability", "create-disposable-vm",
                     "verify-guest-policy", "mount-immutable-source-read-only",
