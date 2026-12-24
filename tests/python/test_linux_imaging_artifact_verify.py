@@ -81,7 +81,32 @@ class LinuxImagingArtifactVerificationTests(unittest.TestCase):
             target.write_bytes(data)
             link.symlink_to(target)
             record = self.make_record(link, data)
-            with self.assertRaisesRegex(ArtifactVerificationError, "canonical"):
+            with self.assertRaisesRegex(ArtifactVerificationError, "symlinks"):
+                verify_artifact_record(record, self.schema)
+
+    def test_symlink_parent_directory_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            real_parent = root / "real"
+            real_parent.mkdir()
+            artifact = real_parent / "fixture.iso"
+            data = b"fixture"
+            artifact.write_bytes(data)
+            alias = root / "alias"
+            alias.symlink_to(real_parent, target_is_directory=True)
+            record = self.make_record(alias / "fixture.iso", data)
+            with self.assertRaisesRegex(ArtifactVerificationError, "symlinks"):
+                verify_artifact_record(record, self.schema)
+
+    def test_non_normalized_path_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            artifact = root / "fixture.iso"
+            data = b"fixture"
+            artifact.write_bytes(data)
+            record = self.make_record(artifact, data)
+            record["path"] = str(root / "." / "fixture.iso")
+            with self.assertRaisesRegex(ArtifactVerificationError, "normalized"):
                 verify_artifact_record(record, self.schema)
 
     def test_non_regular_file_is_rejected(self) -> None:
