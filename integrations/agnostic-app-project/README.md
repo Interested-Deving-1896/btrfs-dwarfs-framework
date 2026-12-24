@@ -69,6 +69,10 @@ verified, the engine must stop at plan-only mode. The current privileged
 runner is not a substitute, and this contract does not claim that a disposable
 VM has already been provisioned.
 
+## Backend implementation plan
+
+See [DISPOSABLE-INCUS-VM-BACKEND-PLAN.md](DISPOSABLE-INCUS-VM-BACKEND-PLAN.md) for the phased host, broker, VM lifecycle, evidence, cleanup, and acceptance-gate design. It does not provision infrastructure or authorize execution.
+
 ## Disposable Incus VM admission contract
 
 The plan-only validator at `integrations/agnostic-app-project/isolation.py`
