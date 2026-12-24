@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Disposable Incus Host Capability Evidence (Structural Contract)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_kind",
+    "host",
+    "captured_at",
+    "incus",
+    "capabilities",
+    "isolation",
+    "probe",
+    "trust"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "evidence_kind": {
+      "enum": [
+        "host-probe",
+        "test-fixture"
+      ]
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_id",
+        "architecture",
+        "kernel_release",
+        "incus_version"
+      ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kernel_release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "incus_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "incus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "server_ready",
+        "vm_driver",
+        "project_isolated",
+        "storage_pool_isolated",
+        "network_isolated"
+      ],
+      "properties": {
+        "server_ready": {
+          "const": true
+        },
+        "vm_driver": {
+          "const": true
+        },
+        "project_isolated": {
+          "const": true
+        },
+        "storage_pool_isolated": {
+          "const": true
+        },
+        "network_isolated": {
+          "const": true
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "separate_guest_kernel",
+        "hardware_virtualization",
+        "resource_limits"
+      ],
+      "properties": {
+        "separate_guest_kernel": {
+          "const": true
+        },
+        "hardware_virtualization": {
+          "const": true
+        },
+        "resource_limits": {
+          "const": true
+        }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unprivileged_guest",
+        "no_host_devices",
+        "no_host_mounts",
+        "no_runtime_sockets",
+        "no_guest_host_api",
+        "egress_denied"
+      ],
+      "properties": {
+        "unprivileged_guest": {
+          "const": true
+        },
+        "no_host_devices": {
+          "const": true
+        },
+        "no_host_mounts": {
+          "const": true
+        },
+        "no_runtime_sockets": {
+          "const": true
+        },
+        "no_guest_host_api": {
+          "const": true
+        },
+        "egress_denied": {
+          "const": true
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonce",
+        "completed",
+        "checks"
+      ],
+      "properties": {
+        "nonce": {
+          "type": "string",
+          "minLength": 16
+        },
+        "completed": {
+          "const": true
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "incus-server-ready",
+              "vm-driver-available",
+              "guest-kernel-distinct",
+              "storage-isolated",
+              "network-egress-denied",
+              "resource-limits-enforced",
+              "no-host-device-mount-socket-exposure"
+            ]
+          }
+        }
+      }
+    },
+    "trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signature_status",
+        "host_identity_status",
+        "structural_only"
+      ],
+      "properties": {
+        "signature_status": {
+          "const": "not-verified"
+        },
+        "host_identity_status": {
+          "const": "not-verified"
+        },
+        "structural_only": {
+          "const": true
+        }
+      }
+    }
+  }
+}

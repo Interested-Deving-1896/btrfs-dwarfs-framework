@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agnostic Application Project Incus VM Isolation Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "backend",
+    "disposable",
+    "guest_kernel",
+    "unprivileged",
+    "source",
+    "security",
+    "resources",
+    "cleanup",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "backend": {
+      "const": "incus-vm"
+    },
+    "disposable": {
+      "const": true
+    },
+    "guest_kernel": {
+      "const": true
+    },
+    "unprivileged": {
+      "const": true
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "immutable_revision",
+        "detached_checkout"
+      ],
+      "properties": {
+        "immutable_revision": {
+          "const": true
+        },
+        "detached_checkout": {
+          "const": true
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "privileged",
+        "host_devices",
+        "host_mounts",
+        "runtime_sockets",
+        "credentials",
+        "network_egress"
+      ],
+      "properties": {
+        "privileged": {
+          "const": false
+        },
+        "host_devices": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "host_mounts": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "runtime_sockets": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "credentials": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "network_egress": {
+          "const": "deny"
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu_limit",
+        "memory_mib",
+        "disk_mib",
+        "timeout_seconds"
+      ],
+      "properties": {
+        "cpu_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "memory_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "disk_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "destroy_vm_after_run",
+        "retain_quarantined_artifacts"
+      ],
+      "properties": {
+        "destroy_vm_after_run": {
+          "const": true
+        },
+        "retain_quarantined_artifacts": {
+          "const": true
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quarantine_until_attested",
+        "sha256_required"
+      ],
+      "properties": {
+        "quarantine_until_attested": {
+          "const": true
+        },
+        "sha256_required": {
+          "const": true
+        }
+      }
+    }
+  }
+}
