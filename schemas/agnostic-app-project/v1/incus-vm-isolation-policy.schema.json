@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bdfs.example/schemas/agnostic-app-project/v1/incus-vm-isolation-policy.schema.json",
   "title": "Agnostic Application Project Incus VM Isolation Policy",
   "type": "object",
   "additionalProperties": false,
