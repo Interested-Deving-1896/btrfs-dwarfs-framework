@@ -9,6 +9,7 @@ userspace capability and deliberately exposes no control operation.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import sys
@@ -31,7 +32,14 @@ def validate_inventory(value: Any) -> dict[str, Any]:
         raise ValueError("inventory is missing required top-level fields")
     if value["schema_version"] != "1.0.0":
         raise ValueError("unsupported LKFM inventory schema_version")
-    if value["observation_status"] not in {"complete", "partial", "indeterminate"}:
+    if not isinstance(value["captured_at"], str):
+        raise ValueError("captured_at must be an ISO-8601 timestamp")
+    try:
+        dt.datetime.fromisoformat(value["captured_at"].replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("captured_at must be an ISO-8601 timestamp") from exc
+    if (not isinstance(value["observation_status"], str) or
+            value["observation_status"] not in {"complete", "partial", "indeterminate"}):
         raise ValueError("invalid observation_status")
 
     kernel = value["kernel"]
@@ -65,12 +73,16 @@ def validate_inventory(value: Any) -> dict[str, Any]:
                   "transport", "status"}
         if not fields.issubset(provider):
             raise ValueError("provider is missing required fields")
-        match = PROVIDER_PATH_RE.fullmatch(str(provider["sysfs_path"]))
-        if not match or match.group(1) != provider["provider_id"]:
+        provider_id = provider["provider_id"]
+        if not isinstance(provider_id, str) or not provider_id:
+            raise ValueError("provider_id must be a non-empty string")
+        sysfs_path = provider["sysfs_path"]
+        match = PROVIDER_PATH_RE.fullmatch(sysfs_path) if isinstance(sysfs_path, str) else None
+        if not match or match.group(1) != provider_id:
             raise ValueError("provider_id and canonical sysfs_path do not match")
-        if provider["provider_id"] in seen:
+        if provider_id in seen:
             raise ValueError("duplicate provider_id")
-        seen.add(provider["provider_id"])
+        seen.add(provider_id)
         if provider["name"] is not None and not isinstance(provider["name"], str):
             raise ValueError("provider name must be string or null")
         choices = provider["choices"]
@@ -80,9 +92,10 @@ def validate_inventory(value: Any) -> dict[str, Any]:
             raise ValueError("provider choices must be unique non-empty strings")
         if provider["profile"] is not None and not isinstance(provider["profile"], str):
             raise ValueError("provider profile must be string or null")
-        if provider["transport"] not in TRANSPORTS:
+        if (not isinstance(provider["transport"], str) or
+                provider["transport"] not in TRANSPORTS):
             raise ValueError("provider transport is invalid")
-        if provider["status"] not in STATUSES:
+        if not isinstance(provider["status"], str) or provider["status"] not in STATUSES:
             raise ValueError("provider status is invalid")
     return value
 
