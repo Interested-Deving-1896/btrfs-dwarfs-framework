@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "backend": "incus-vm",
+  "disposable": true,
+  "guest_kernel": true,
+  "unprivileged": true,
+  "source": {
+    "immutable_revision": true,
+    "detached_checkout": true
+  },
+  "security": {
+    "privileged": false,
+    "host_devices": [],
+    "host_mounts": [],
+    "runtime_sockets": [],
+    "credentials": [],
+    "network_egress": "deny"
+  },
+  "resources": {
+    "cpu_limit": 4,
+    "memory_mib": 8192,
+    "disk_mib": 20480,
+    "timeout_seconds": 3600
+  },
+  "cleanup": {
+    "destroy_vm_after_run": true,
+    "retain_quarantined_artifacts": true
+  },
+  "artifacts": {
+    "quarantine_until_attested": true,
+    "sha256_required": true
+  }
+}
