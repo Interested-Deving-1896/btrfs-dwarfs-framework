@@ -61,3 +61,15 @@ BDFS should consume the finding through package inventory, image manifests, SBOM
 - Benchmark the upstream x86/mm change only after LKFM confirms the exact commit is in the selected kernel source. Keep SafeRET enabled and record CPU family, microcode, guest/host context, kernel config, workload and baseline.
 
 BDFS may report `affected`, `fixed`, `not_affected` or `unknown`; it must not claim a host is uncompromised merely because the package is fixed.
+
+
+## Implemented read-only inventory helper
+
+`scripts/bdfs-anacron-cve-audit.py` inspects the installed Anacron package in the host or a target root filesystem:
+
+```sh
+python3 scripts/bdfs-anacron-cve-audit.py
+python3 scripts/bdfs-anacron-cve-audit.py --root /path/to/image-root
+```
+
+The JSON result distinguishes `potentially_affected`, `fixed_by_upstream_version`, `outside_affected_range`, `not_installed`, and `unknown`. A `potentially_affected` result exits with status 2; `unknown` exits with status 3. The helper performs no network access or package mutation. It intentionally labels the affected range as potential because vendor-specific backported fixes require a separate advisory check. A clean package-version result does not establish that a machine was never compromised.
