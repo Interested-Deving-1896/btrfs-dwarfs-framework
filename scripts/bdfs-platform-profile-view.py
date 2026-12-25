@@ -105,7 +105,9 @@ def build_view(inventory: dict[str, Any]) -> dict[str, Any]:
     providers = []
     for item in source["providers"]:
         matches = item["profile"] is not None and item["profile"] in item["choices"]
-        status = item["status"] if matches or item["profile"] is None else "indeterminate"
+        # A provider without an observed current value is not a confirmed
+        # available selection; preserve uncertainty rather than implying one.
+        status = item["status"] if matches else "indeterminate"
         providers.append({
             "provider_id": item["provider_id"],
             "name": item["name"],
