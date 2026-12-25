@@ -26,7 +26,7 @@ python3 scripts/bdfs-platform-profile-view.py \
   --output /tmp/bdfs-platform-profile-view.json
 ```
 
-The adapter validates the required provenance and provider fields, preserves each provider's choices independently, and marks a provider indeterminate if its observed current profile is not in that provider's reported choices. It never probes or writes sysfs. The output explicitly declares `control_mode: read-only` and `profile_writes_supported: false`.
+The adapter validates the required provenance and provider fields, preserves each provider's choices independently, and marks a provider indeterminate if its current profile is missing or not in that provider's reported choices. It never probes or writes sysfs. The output explicitly declares `control_mode: read-only` and `profile_writes_supported: false`.
 
 The inventory must be produced by a trusted LKFM discovery workflow with exact kernel source revision, config digest, architecture, and artifact digest. BDFS must not fabricate missing provenance or treat an unverified inventory as hardware qualification.
 
