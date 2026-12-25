@@ -41,3 +41,21 @@ ASNE must not conflate firmware flashing with host networking or client control.
   enrollment semantics, routing behavior and hardware boundaries are tested.
 - No live accounts, radio hardware, peers, routes or provider resources were
   accessed or changed during this discovery pass.
+
+
+## ZeroTier service-health evidence
+
+Service-health monitoring is a separate operational evidence surface from
+admitting the ZeroTier client source. The [ASNE ZeroTier service-health
+contract](zerotier-service-health.md) records the public dashboard, incident
+PEAUZTB and a user-supplied Reddit discussion with distinct evidence classes.
+The incident record is a dated snapshot, not a current availability assertion.
+Community discussion is unverified and cannot establish vendor facts or
+authorize remediation.
+
+The PEAUZTB notice is a security-relevant source-admission input: keep the
+ZeroTier adapter disabled by default pending source/license/security review,
+and require a human-reviewed threat assessment before any future hosted
+controller integration. Do not infer that end-to-end encrypted overlay traffic
+makes controller membership, account metadata or control-plane configuration
+safe. No ZeroTier account or network was accessed as part of this review.
