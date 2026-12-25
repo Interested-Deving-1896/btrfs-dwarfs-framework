@@ -72,6 +72,13 @@ class BdfsPlatformProfileViewTests(unittest.TestCase):
         self.assertEqual(view["providers"][0]["status"], "indeterminate")
         self.assertFalse(view["providers"][0]["profile_matches_choices"])
 
+    def test_missing_current_profile_is_indeterminate(self) -> None:
+        source = fixture()
+        source["providers"][0]["profile"] = None
+        view = MODULE.build_view(source)
+        self.assertEqual(view["providers"][0]["status"], "indeterminate")
+        self.assertFalse(view["providers"][0]["profile_matches_choices"])
+
     def test_duplicate_provider_is_rejected(self) -> None:
         source = fixture()
         source["providers"].append(dict(source["providers"][0]))
