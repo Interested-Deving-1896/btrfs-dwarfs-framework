@@ -81,3 +81,20 @@ No host probing, service startup, network joining, radio transmission, account c
 ## Initial status
 
 This directory establishes the engine boundary and a validated, planning-only provider/capability manifest. It does **not** yet contain production adapters, credentials, a messaging daemon, SIP registrar, carrier subscription, Meshtastic radio driver, ZeroTier network joiner, cross-provider bridge, or end-to-end acceptance evidence. Those are separately qualified implementation milestones.
+
+
+## ZeroTier service health and security incidents
+
+ZeroTier remains an optional overlay-connectivity provider, not a messaging
+protocol. ASCE does not implement a second ZeroTier status monitor or incident
+response controller. It consumes the provider-neutral health/evidence contract
+owned by [ASNE](../agnostic-sovereign-network-engine/zerotier-service-health.md)
+when that capability is available. Vendor status and incident statements remain
+distinct from community reports. A status or community signal may affect path
+selection only through explicit policy; it never authorizes network recreation,
+membership changes, credential/MFA changes, route changes or device migration.
+
+The PEAUZTB security incident is recorded in the ASNE incident fixture. ASCE
+must preserve provider-native trust boundaries and report connectivity and
+security posture separately: an available overlay is not proof that its
+control-plane membership configuration is trustworthy.
