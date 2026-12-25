@@ -67,3 +67,7 @@ Current qualification is **inventory-only**. No adapter build, live network, pro
 ## BDFS integration
 
 ASNE is optional and isolated under `integrations/agnostic-sovereign-network-engine/`. It does not modify BDFS core networking, firewall, DNS, routing or mount behavior. Future implementation slices should add one adapter at a time behind contract tests and disposable test environments.
+
+## ZeroTier service health and incident intelligence
+
+ASNE's ZeroTier adapter has a separate, read-only service-health and incident-intelligence contract. It distinguishes vendor status from community reports, records incident provenance, and requires human review for remediation. See [ZeroTier service health](zerotier-service-health.md) and the PEAUZTB incident fixture. No account or network changes are automated.
