@@ -20,3 +20,9 @@ A digest demonstrates that bytes match a recorded digest. It does not authentica
 Any future test environment must be disposable, unprivileged, network-denied, secret-free, resource-limited and explicitly approved after threat-model review. Do not substitute a privileged container or ordinary CI runner. No package installation, build, test, proof, benchmark or execution is part of this proposal.
 
 The source README describes MIT/CC0 dual licensing but excludes third-party material. Keep uncertain material link-only until file-level rights and attribution are established.
+
+## Research-state and execution hazards
+
+The note's own soundness account says its proof coverage varies by design: many bounds are argued on paper; the Lean developments rely on explicit hardness, random-oracle, idealization, tooling and processor-model assumptions; Rust refinement uses translation tooling and laws; timing for crates is tested rather than generally proved. Machine-code results cover only four programs in two honest-majority Moulin forms on x86-64 and AArch64. BDFS manifests must preserve these scope distinctions rather than label a snapshot or its contents simply “verified”.
+
+The research also identifies nonce reuse, cloned processes, restored disks, rollback, stale counters, missing erasure and committee/key misbinding as security hazards. Any future isolated workspace must therefore be treated as a research sandbox only: no production keys, no signing service, no persistent secret state, no network, no shared runner credentials, and no automatic promotion. A content digest or immutable snapshot protects byte identity; it does not enforce protocol duties or protect runtime secrets.
