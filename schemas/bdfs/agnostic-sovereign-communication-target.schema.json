@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/agnostic-sovereign-communication-target.schema.json",
+  "title": "BDFS Agnostic Sovereign Communication Engine target",
+  "description": "Declarative, read-only ASCE capability and adapter target contract. No credentials or live execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "target_id", "host", "providers", "required_capabilities", "policy"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "target_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"},
+    "host": {
+      "type": "object", "additionalProperties": false,
+      "required": ["os", "release", "architecture", "form", "runtime"],
+      "properties": {
+        "os": {"type": "string", "minLength": 1},
+        "release": {"type": "string", "minLength": 1},
+        "architecture": {"enum": ["x86_64", "x86", "arm64", "armv7", "riscv64", "other"]},
+        "form": {"enum": ["bare-metal", "image", "container", "vm", "device", "workspace"]},
+        "runtime": {"type": "string", "minLength": 1}
+      }
+    },
+    "providers": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["provider_id", "adapter_id", "adapter_version", "source", "declared_capabilities", "qualification"],
+        "properties": {
+          "provider_id": {"enum": ["belledonne", "olvid", "karrier-one", "carrierone-github", "meshtastic", "zerotier"]},
+          "adapter_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"},
+          "adapter_version": {"type": "string", "minLength": 1},
+          "source": {
+            "type": "object", "additionalProperties": false,
+            "required": ["repository", "commit"],
+            "properties": {
+              "repository": {"type": "string", "format": "uri"},
+              "commit": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"}
+            }
+          },
+          "declared_capabilities": {
+            "type": "array", "uniqueItems": true, "minItems": 1,
+            "items": {"enum": ["identity", "messaging", "group-messaging", "attachments", "delivery-receipts", "presence", "voice", "video", "sip-registration", "carrier-connectivity", "mesh-messaging", "overlay-connectivity", "device-management", "notifications", "audit-export"]}
+          },
+          "qualification": {"enum": ["declared", "source-pinned", "built", "installed", "reachable", "interoperability-tested", "security-reviewed", "qualified", "blocked"]},
+          "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        }
+      }
+    },
+    "required_capabilities": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"enum": ["identity", "messaging", "group-messaging", "attachments", "delivery-receipts", "presence", "voice", "video", "sip-registration", "carrier-connectivity", "mesh-messaging", "overlay-connectivity", "device-management", "notifications", "audit-export"]}
+    },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["authorization_approved", "source_pinned", "license_reviewed", "provenance_verified", "security_reviewed", "secrets_externalized", "bridging_enabled"],
+      "properties": {
+        "authorization_approved": {"type": "boolean"},
+        "source_pinned": {"type": "boolean"},
+        "license_reviewed": {"type": "boolean"},
+        "provenance_verified": {"type": "boolean"},
+        "security_reviewed": {"type": "boolean"},
+        "secrets_externalized": {"type": "boolean"},
+        "bridging_enabled": {"type": "boolean"}
+      }
+    }
+  }
+}

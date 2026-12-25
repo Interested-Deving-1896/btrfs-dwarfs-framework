@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "target_id": "bdfs-lab-x86_64",
+  "host": {
+    "os": "Debian",
+    "release": "13",
+    "architecture": "x86_64",
+    "form": "workspace",
+    "runtime": "native"
+  },
+  "providers": [
+    {
+      "provider_id": "meshtastic",
+      "adapter_id": "meshtastic-client-adapter",
+      "adapter_version": "0.1.0-contract",
+      "source": {
+        "repository": "https://github.com/meshtastic/python",
+        "commit": "0000000000000000000000000000000000000000"
+      },
+      "declared_capabilities": ["mesh-messaging", "device-management"],
+      "qualification": "declared",
+      "evidence_refs": []
+    },
+    {
+      "provider_id": "zerotier",
+      "adapter_id": "zerotier-local-control-adapter",
+      "adapter_version": "0.1.0-contract",
+      "source": {
+        "repository": "https://github.com/zerotier/ZeroTierOne",
+        "commit": "0000000000000000000000000000000000000000"
+      },
+      "declared_capabilities": ["overlay-connectivity"],
+      "qualification": "declared",
+      "evidence_refs": []
+    }
+  ],
+  "required_capabilities": ["mesh-messaging", "overlay-connectivity"],
+  "policy": {
+    "authorization_approved": false,
+    "source_pinned": false,
+    "license_reviewed": false,
+    "provenance_verified": false,
+    "security_reviewed": false,
+    "secrets_externalized": true,
+    "bridging_enabled": false
+  }
+}
