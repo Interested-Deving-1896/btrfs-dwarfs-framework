@@ -9,7 +9,7 @@ BDFS is the execution and qualification owner for the federated Agnostic Filesys
 
 Pinned sources:
 - pkgfs fork commit: `60835cf20307681c6d7bbb3047b27017ac776f2d` (GPL-2.0; unsigned; upstream andrewchambers/pkgfs).
-- mergerfs fork commit: `b302cc7d5e818a1918b1394be9b2561b678cc38e` (ISC; unsigned; upstream trapexit/mergerfs).
+- mergerfs fork commit: `b302cc7d5e818a1918b1394be9b2561b678cc38e` (ISC stated by LICENSE and Debian copyright; GitHub classifier says NOASSERTION; unsigned; upstream trapexit/mergerfs).
 
 ## Required BDFS responsibilities
 
