@@ -1,0 +1,313 @@
+{
+  "schema_version": "1.0.0",
+  "engine": "Agnostic Sovereign Network Engine",
+  "engine_id": "asne",
+  "repository_policy": {
+    "source_of_truth": "BDFS integration contract and adapter interfaces",
+    "upstream_forks": "User-owned forks are discovery inputs, not automatically authoritative upstreams",
+    "pinning": "No immutable source revisions have been admitted in this initial inventory; pin exact reviewed commits before building or shipping",
+    "network_access": "Disabled by default; explicit egress, DNS, routes, peers, providers and credentials required",
+    "mutations": "Plan-only by default; no cloud provisioning, WARP enrollment, DNS changes, firewall changes, cluster deployment, mesh joins, token transactions or data transfer without separate authorization",
+    "secrets": "Never store credentials in manifests, logs, examples or BDFS snapshots; inject through approved secret providers"
+  },
+  "capability_domains": [
+    {
+      "id": "cloud-control",
+      "description": "Provider-neutral cloud inventory and explicitly approved infrastructure lifecycle adapters",
+      "default_mode": "read-only"
+    },
+    {
+      "id": "overlay-connectivity",
+      "description": "Optional encrypted overlays, WARP connectivity and constrained radio mesh links",
+      "default_mode": "disabled"
+    },
+    {
+      "id": "edge-delivery",
+      "description": "Edge gateways, workers, caches and release mirrors",
+      "default_mode": "plan-only"
+    },
+    {
+      "id": "decentralized-content",
+      "description": "IPFS/ENS discovery, content addressing, pinning and package distribution",
+      "default_mode": "read-only"
+    },
+    {
+      "id": "distributed-storage",
+      "description": "Remote and decentralized filesystem adapters",
+      "default_mode": "disabled"
+    },
+    {
+      "id": "network-security",
+      "description": "Defensive edge controls, route policy, identity, audit and rollback",
+      "default_mode": "monitor-only"
+    },
+    {
+      "id": "network-intelligence",
+      "description": "Optional agent, oracle and confidential-compute adapters",
+      "default_mode": "disabled"
+    }
+  ],
+  "source_inventory": [
+    {
+      "repository": "https://github.com/Interested-Deving-1896/linodefs",
+      "domain": "storage",
+      "intended_role": "Linode API-backed FUSE filesystem; optional remote filesystem adapter; never mount by default.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/linode-cli",
+      "domain": "cloud-control",
+      "intended_role": "Linode command-line/API client; read-only inventory first; provisioning requires explicit plan approval.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/edge-lke-gateway",
+      "domain": "edge-gateway",
+      "intended_role": "Envoy Gateway and Linode Kubernetes Engine edge gateway reference; no cluster deployment in this phase.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/Cloudflare-Bybass-CDP-Chromium",
+      "domain": "excluded-security",
+      "intended_role": "Browser challenge and fingerprint evasion; excluded from ASNE runtime and automation.",
+      "admission_status": "excluded",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/setup-warp",
+      "domain": "connectivity",
+      "intended_role": "Cloudflare WARP setup action; optional runner connectivity adapter after source and permission review.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/Git-Worker-Mirror",
+      "domain": "edge-delivery",
+      "intended_role": "Cloudflare Workers release mirror and edge cache; delivery adapter candidate.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/Cloudflare-Block",
+      "domain": "defensive-edge",
+      "intended_role": "Cloudflare attack-mode automation; defensive policy adapter, disabled until thresholds and rollback are validated.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/awesome-ipfs",
+      "domain": "discovery-catalogue",
+      "intended_role": "IPFS ecosystem catalogue; discovery metadata only, not executable dependency.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/elizaos-plugin-edwin",
+      "domain": "agent-adapter",
+      "intended_role": "Eliza plugin for Edwin/DeFi operations; isolated optional agent adapter, not a network primitive.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/radio-ipfs-ens",
+      "domain": "content-discovery",
+      "intended_role": "IPFS-hosted application with ENS addressing; application-level example.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/ipfscloud-web",
+      "domain": "content-storage",
+      "intended_role": "IPFS-backed cloud-storage web client; application reference, not trusted storage service by default.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/DBP",
+      "domain": "research-only",
+      "intended_role": "Decentralized baseband processing simulation for massive MIMO; research-only and not production network code.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/go-multiverse",
+      "domain": "distributed-vcs",
+      "intended_role": "Decentralized version-control system; optional content/version transport adapter candidate.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/adrift",
+      "domain": "overlay-proxy",
+      "intended_role": "WebRTC transport proxy network; isolated opt-in proxy adapter with explicit peer and routing policy.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/orbis-go",
+      "domain": "secrets-crypto",
+      "intended_role": "Threshold cryptography and proxy re-encryption secrets engine; security integration candidate, not a general network transport.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/packhub",
+      "domain": "package-distribution",
+      "intended_role": "Decentralized package repositories; package source adapter candidate with signature and provenance verification.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/AstrogenAI",
+      "domain": "token-project",
+      "intended_role": "AI/token ecosystem; metadata only pending code, trust, and security review.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/HawkeyeAI",
+      "domain": "token-project",
+      "intended_role": "AI/token ecosystem; metadata only pending code, trust, and security review.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/openlab-openos",
+      "domain": "blockchain-platform",
+      "intended_role": "Web-scale blockchain application platform; optional external service adapter only after protocol and trust review.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/chain",
+      "domain": "tee-blockchain",
+      "intended_role": "WeTEE blockchain and TEE deployment platform; optional confidential-compute integration candidate.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/TokenVault",
+      "domain": "crypto-vault",
+      "intended_role": "MPC/zero-knowledge token vault; financial/cryptographic service candidate, isolated and not enabled by default.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/alt-core",
+      "domain": "distributed-filesystem",
+      "intended_role": "Self-hosted decentralized filesystem/file manager; optional storage backend candidate after protocol/security review.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/Akita-Meshtastic-IPFS-Plugin",
+      "domain": "mesh-ipfs-bridge",
+      "intended_role": "Meshtastic-to-IPFS bridge; candidate for store-and-forward payloads over constrained mesh links.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/chainlink",
+      "domain": "oracle-network",
+      "intended_role": "Chainlink decentralized oracle node; optional oracle adapter, never a routing or trust root.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/Cloudflare-WARP-action",
+      "domain": "connectivity",
+      "intended_role": "Headless WARP enrollment for GitHub Actions; CI-only adapter candidate; credentials must be externally injected.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/Interested-Deving-1896/ClaudeEarnSelf-runtime",
+      "domain": "edge-runtime",
+      "intended_role": "Cloudflare Workers and GitHub Actions runtime; optional edge automation reference, not trusted control plane.",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/zerotier",
+      "domain": "overlay-connectivity",
+      "intended_role": "ZeroTier upstream organization discovery; identify exact supported client/SDK repositories before adapter admission",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    },
+    {
+      "repository": "https://github.com/meshtastic",
+      "domain": "mesh-radio",
+      "intended_role": "Meshtastic upstream organization discovery; identify exact firmware, protocol and client repositories before adapter admission",
+      "admission_status": "discovery-only",
+      "revision": null,
+      "license_review": "pending",
+      "security_review": "pending"
+    }
+  ],
+  "qualification": {
+    "status": "inventory-only",
+    "build": false,
+    "runtime": false,
+    "provider_credentials": false,
+    "live_network_changes": false,
+    "production_deployment": false,
+    "reason": "This commit establishes architecture boundaries and a source inventory only. It does not claim protocol compatibility, source provenance, successful builds, operational security or provider qualification."
+  }
+}

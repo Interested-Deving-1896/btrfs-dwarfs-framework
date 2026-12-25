@@ -1,0 +1,27 @@
+name: ZeroTier Service Health Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "integrations/agnostic-sovereign-network-engine/zerotier-service-health.md"
+      - "integrations/agnostic-sovereign-network-engine/fixtures/zerotier-incident-PEAUZTB.json"
+      - "tests/python/test_zerotier_service_health.py"
+      - ".github/workflows/asne-zerotier-health.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate incident fixture JSON
+        run: python -m json.tool integrations/agnostic-sovereign-network-engine/fixtures/zerotier-incident-PEAUZTB.json > /dev/null
+      - name: Run ZeroTier health contract tests
+        run: python -m unittest discover -s tests/python -p 'test_zerotier_service_health.py'
