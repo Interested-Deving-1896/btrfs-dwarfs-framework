@@ -70,4 +70,4 @@ ASNE is optional and isolated under `integrations/agnostic-sovereign-network-eng
 
 ## ZeroTier service health and incident intelligence
 
-ASNE's ZeroTier adapter has a separate, read-only service-health and incident-intelligence contract. It distinguishes vendor status from community reports, records incident provenance, and requires human review for remediation. See [ZeroTier service health](zerotier-service-health.md) and the PEAUZTB incident fixture. No account or network changes are automated.
+ASNE's ZeroTier adapter has a separate, read-only service-health and incident-intelligence contract. It distinguishes vendor status from community reports, records incident provenance, and requires human review for remediation. The optional public Statuspage collector is on-demand only and remains unqualified against a live ZeroTier API response. See [ZeroTier service health](zerotier-service-health.md), the PEAUZTB incident fixture and the synthetic Statuspage contract fixture. No account or network changes are automated.
