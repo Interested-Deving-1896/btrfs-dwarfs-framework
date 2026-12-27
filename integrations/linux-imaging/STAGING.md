@@ -58,7 +58,7 @@ qualify a backend, or establish image bootability.
 Run the fixture-only tests with the repository's normal Python test command:
 
 ```sh
-python -m unittest tests.python.test_linux_imaging_stage -v
+python -m unittest discover -s tests/python -p 'test_linux_imaging_stage.py' -v
 ```
 
 All tests use temporary directories and synthetic bytes. No real ISO, BTRFS
