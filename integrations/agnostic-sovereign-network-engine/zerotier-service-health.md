@@ -95,3 +95,28 @@ read-only health intelligence. It does not yet implement a continuously running
 poller, authenticate to ZeroTier Central, inspect any user account, enumerate
 local nodes, or perform remediation. No live ZeroTier network, route, peer,
 token, MFA configuration or credential has been accessed or changed.
+
+
+## Public Statuspage collector
+
+The optional on-demand collector is implemented in
+`adapters/zerotier_statuspage.py`. It requests only the public
+`GET https://status.zerotier.com/api/v2/summary.json` endpoint and does not
+use ZeroTier Central credentials or query customer account/network data.
+
+The URL follows Atlassian Statuspage's documented public v2 JSON interface
+(summary includes page metadata, overall status, components, unresolved
+incidents and scheduled maintenance). The general endpoint convention is
+documented by Statuspage; the ZeroTier-specific endpoint could not be fetched
+from this execution environment, so the collector has **not** been live
+qualified against ZeroTier's current response. Its committed JSON fixture is
+synthetic contract data, not a captured live response or claim about current
+service state.
+
+Safety limits: HTTPS and exact-host redirect validation, GET-only, 5-second
+timeout, 1 MiB response cap, strict schema/state validation, allow-listed
+output fields, SHA-256 of the raw response, UTC retrieval timestamp, no auth
+headers, no retries/poll loop, and no writes. Errors suppress transport details
+to avoid leaking response/request data. A future live qualification must
+capture a vendor response without customer identifiers, review schema drift,
+and run in an isolated CI environment before enabling scheduled polling.
