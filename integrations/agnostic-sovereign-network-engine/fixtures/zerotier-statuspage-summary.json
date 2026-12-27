@@ -1,0 +1,51 @@
+{
+  "page": {
+    "id": "zt-public-page",
+    "name": "ZeroTier System Status",
+    "url": "https://status.zerotier.com",
+    "updated_at": "2026-12-26T00:00:00Z"
+  },
+  "status": {
+    "indicator": "none",
+    "description": "All Systems Operational"
+  },
+  "components": [
+    {
+      "id": "new-central",
+      "name": "New Central Dashboard",
+      "status": "operational"
+    },
+    {
+      "id": "legacy-central",
+      "name": "Legacy Central Dashboard",
+      "status": "operational"
+    },
+    {
+      "id": "controller-pool",
+      "name": "Controller Pool",
+      "status": "operational"
+    },
+    {
+      "id": "public-roots",
+      "name": "Public Roots",
+      "status": "operational"
+    },
+    {
+      "id": "identity",
+      "name": "Identity Management",
+      "status": "operational"
+    },
+    {
+      "id": "public-api",
+      "name": "Public API",
+      "status": "operational"
+    }
+  ],
+  "incidents": [],
+  "fixture_metadata": {
+    "kind": "synthetic_contract_fixture",
+    "not_live_observation": true,
+    "source_schema": "Atlassian Statuspage public API v2 summary shape",
+    "note": "Illustrative values for offline parser tests; not captured from ZeroTier API."
+  }
+}
