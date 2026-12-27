@@ -143,3 +143,21 @@ Those BDFS draft PRs are not assumed merged or available on `main`. The Suite's 
 - [BDFS architecture](../../doc/architecture.md)
 - [BDFS Penguins-Eggs artifact integration](../penguins-eggs/README.md) (draft PR #267)
 - [BDFS Penguins-eggs integrations adapter](../penguins-eggs-integrations/README.md) (draft PR #215)
+
+## Fixture-backed artifact staging primitive
+
+`scripts/linux_imaging_stage.py` implements the first copy-preserving BDFS
+staging primitive; its contract and CLI are documented in
+[`STAGING.md`](STAGING.md). Dry-run is the default. An explicit
+`--confirm-copy` is required to create a new destination, and the tool
+validates source SHA-256/size before and after the copy, verifies the
+destination independently, rejects symlinked path components, and refuses
+to overwrite an existing destination. Tests use synthetic bytes and temporary
+directories only.
+
+This is a local file-copy primitive, not a live Suite-to-BDFS network adapter
+or authenticated Suite integration. It consumes caller-supplied digest and
+size metadata; it does not authenticate the artifact record or provenance.
+It does not invoke a backend, create an image, create BDFS workspaces or
+snapshots, or authorize any live operation. No real artifact has been staged
+as part of this change.
