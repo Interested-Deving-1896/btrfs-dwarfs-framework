@@ -3,8 +3,8 @@
 # This staging-only bridge does not run UltraSwitch or perform device transfer.
 set -euo pipefail
 BDFS_DEV_CMD="${BDFS_DEV_CMD:-bdfs-dev}"
-info() { printf '[bdfs-ultraswitch] %s\n' "$*"; }
-die()  { printf '[bdfs-ultraswitch] ERROR: %s\n' "$*" >&2; exit 1; }
+info() { printf '[bdfs-ultraswitch] %s\\n' "$*"; }
+die()  { printf '[bdfs-ultraswitch] ERROR: %s\\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'USAGE'
 Usage:
@@ -18,7 +18,7 @@ This bridge does not perform device-to-device transfer or backup restoration.
 USAGE
 }
 cmd_stage() {
-    local source="" name="" apply=false
+    local source="" source_check="" name="" apply=false
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --source) [[ $# -ge 2 ]] || die "--source requires a directory"; source="$2"; shift 2 ;;
@@ -30,7 +30,11 @@ cmd_stage() {
     done
     [[ -n "$source" ]] || die "--source DIR is required"
     [[ -n "$name" ]] || die "--name WORKSPACE is required"
-    [[ ! -L "$source" ]] || die "Refusing a symlink source directory"
+    # Bash treats a symlink followed by "/" as its target directory for -L.
+    # Strip trailing slashes (except for filesystem root) before checking.
+    source_check="${source%/}"
+    [[ -n "$source_check" ]] || source_check="/"
+    [[ ! -L "$source_check" ]] || die "Refusing a symlink source directory"
     [[ -d "$source" ]] || die "Source directory does not exist: $source"
     if [[ ! "$name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; then
         die "Workspace name must be 1-64 safe characters (letters, digits, dot, underscore, hyphen)"
