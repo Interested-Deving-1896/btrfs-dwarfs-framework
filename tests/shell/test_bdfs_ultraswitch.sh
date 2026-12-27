@@ -10,6 +10,8 @@ SOURCE="${TMP_ROOT}/source"
 BIN="${TMP_ROOT}/bin"
 LOG="${TMP_ROOT}/helper.log"
 mkdir -p "$SOURCE" "$BIN"
+# Verify the wrapper can locate the repository's bundled helper by default.
+env -u BDFS_DEV_CMD bash "$WRAPPER" stage --source "$SOURCE" --name default-helper >/dev/null
 cat > "${BIN}/bdfs-dev" <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$@" >> "$BDFS_ULTRASWITCH_TEST_LOG"
