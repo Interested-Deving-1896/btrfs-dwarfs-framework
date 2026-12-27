@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from typing import Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 STATUS_URL = "https://status.zerotier.com/api/v2/summary.json"
 ALLOWED_HOST = "status.zerotier.com"
