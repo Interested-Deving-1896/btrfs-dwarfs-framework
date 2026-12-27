@@ -41,5 +41,11 @@
       "status": "operational"
     }
   ],
-  "incidents": []
+  "incidents": [],
+  "fixture_metadata": {
+    "kind": "synthetic_contract_fixture",
+    "not_live_observation": true,
+    "source_schema": "Atlassian Statuspage public API v2 summary shape",
+    "note": "Illustrative values for offline parser tests; not captured from ZeroTier API."
+  }
 }
