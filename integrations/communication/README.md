@@ -98,3 +98,17 @@ The PEAUZTB security incident is recorded in the ASNE incident fixture. ASCE
 must preserve provider-native trust boundaries and report connectivity and
 security posture separately: an available overlay is not proof that its
 control-plane membership configuration is trustworthy.
+
+
+### Public status evidence hand-off
+
+When ASNE's on-demand public Statuspage collector is present, ASCE may consume
+its normalized, provenance-bearing snapshot as an advisory path-health input.
+ASCE must retain the source URL, retrieval timestamp, raw-response digest,
+parser version and evidence class; reject stale or malformed snapshots; and
+never translate a vendor service indicator into a claim about a specific
+customer network, peer, identity or data-plane path. ASCE does not call the
+ZeroTier Central API, poll the status page independently, or persist credentials.
+The current ASNE collector remains offline-fixture-tested but not live-qualified
+against ZeroTier's endpoint, so ASCE must treat its output as unqualified until
+that status changes through reviewed evidence.
