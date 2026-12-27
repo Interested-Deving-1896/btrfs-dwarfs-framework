@@ -40,6 +40,9 @@ jobs:
       - name: Test boot-image signature policy
         run: bash tests/shell/test_bdfs_image_update.sh
 
+      - name: Test UltraSwitch staging bridge
+        run: bash tests/shell/test_bdfs_ultraswitch.sh
+
   validate:
     name: Profile Validation
     runs-on: ubuntu-latest
