@@ -2,7 +2,7 @@ name: ZeroTier Service Health Contract
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/agnostic-sovereign-network-engine]
     paths:
       - "integrations/agnostic-sovereign-network-engine/zerotier-service-health.md"
       - "integrations/agnostic-sovereign-network-engine/adapters/zerotier_statuspage.py"
