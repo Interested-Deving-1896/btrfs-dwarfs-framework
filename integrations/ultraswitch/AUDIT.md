@@ -37,7 +37,9 @@ The wrapper has useful safeguards: explicit source and workspace name, dry-run d
 
 **Audit fix:** the original symlink check used `[[ -L "$source" ]]`. In Bash, a directory symlink with a trailing slash (including multiple trailing slashes) is followed for this test and can evade the check. The wrapper now strips trailing slashes before checking the source path, while preserving `/` for the separate filesystem-root rejection. Tests now cover the symlink path with no suffix, one trailing slash, and multiple trailing slashes, plus filesystem root. This is a defense-in-depth correction; the wrapper still canonicalizes the selected source before passing it to `bdfs-dev`.
 
-The test harness intentionally mocks `bdfs-dev`. Before describing staging as end-to-end, add an isolated test against the real BDFS helper in a disposable workspace and verify source preservation, workspace contents/metadata, failure cleanup and repeat/idempotent behavior. Do not run that test against a user's live data or a privileged host environment.
+The original wrapper also defaulted to a `bdfs-dev` command name that the repository does not install: the actual helper is `scripts/bdfs-dev.sh`. Unless users manually configured `BDFS_DEV_CMD`, the wrapper could not find its own bundled helper. The wrapper now resolves that repository helper by default and retains `BDFS_DEV_CMD` as an explicit override. A regression test runs a dry-run with the override unset, proving that the bundled helper is discoverable without executing a privileged create operation. The actual helper defaults to a BTRFS backend and stores state under `/var/lib/bdfs/dev`; therefore a real `--apply` test must be deliberately isolated and must not be run against a live host or user data.
+
+The test harness otherwise mocks `bdfs-dev`. Before describing staging as end-to-end, add an isolated test against the real BDFS helper in a disposable workspace and verify source preservation, workspace contents/metadata, failure cleanup and repeat/idempotent behavior. Do not run that test against a user's live data or a privileged host environment.
 
 ## Cross-repository contract assessment
 
