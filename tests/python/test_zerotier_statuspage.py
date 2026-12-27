@@ -52,11 +52,23 @@ class ZeroTierStatuspageCollectorTests(unittest.TestCase):
         self.assertEqual(seen[0][1], MODULE.TIMEOUT_SECONDS)
         self.assertNotIn("Authorization", seen[0][0].header_items())
 
-    def test_rejects_redirect_to_untrusted_host(self):
-        def opener(request, timeout):
-            return FakeResponse(self.fixture_bytes, "https://evil.example/summary.json")
+    def test_rejects_redirect_to_untrusted_host_before_following_it(self):
+        from urllib.request import Request
+        handler = MODULE._SameHostRedirectHandler()
         with self.assertRaises(MODULE.ZeroTierStatusError):
-            MODULE.inspect_public_status(opener=opener)
+            handler.redirect_request(
+                Request(MODULE.STATUS_URL), None, 302, "Found", {},
+                "https://evil.example/summary.json",
+            )
+
+    def test_allows_https_redirect_within_approved_origin(self):
+        from urllib.request import Request
+        handler = MODULE._SameHostRedirectHandler()
+        redirected = handler.redirect_request(
+            Request(MODULE.STATUS_URL), None, 302, "Found", {},
+            "https://status.zerotier.com/api/v2/summary.json?fresh=1",
+        )
+        self.assertEqual(redirected.full_url, "https://status.zerotier.com/api/v2/summary.json?fresh=1")
 
     def test_rejects_unknown_component_state(self):
         payload = json.loads(self.fixture_bytes)
