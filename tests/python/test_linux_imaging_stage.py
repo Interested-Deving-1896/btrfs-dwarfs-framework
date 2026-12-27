@@ -89,7 +89,7 @@ class LinuxImagingStagingTests(unittest.TestCase):
     def test_non_normalized_path_is_rejected(self) -> None:
         with self.assertRaisesRegex(StagingError, "normalized"):
             stage_artifact(
-                str(self.root / "." / "source.iso"), str(self.destination),
+                f"{self.root}/./source.iso", str(self.destination),
                 self.digest, len(self.data),
             )
 
