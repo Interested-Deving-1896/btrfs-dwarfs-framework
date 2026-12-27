@@ -2,7 +2,8 @@
 # bdfs-ultraswitch — BDFS staging bridge for UltraSwitch device migrations.
 # This staging-only bridge does not run UltraSwitch or perform device transfer.
 set -euo pipefail
-BDFS_DEV_CMD="${BDFS_DEV_CMD:-bdfs-dev}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BDFS_DEV_CMD="${BDFS_DEV_CMD:-${SCRIPT_DIR}/../../scripts/bdfs-dev.sh}"
 info() { printf '[bdfs-ultraswitch] %s\n' "$*"; }
 die()  { printf '[bdfs-ultraswitch] ERROR: %s\n' "$*" >&2; exit 1; }
 usage() {
