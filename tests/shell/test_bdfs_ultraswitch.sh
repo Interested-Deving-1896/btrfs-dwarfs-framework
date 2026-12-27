@@ -12,7 +12,7 @@ LOG="${TMP_ROOT}/helper.log"
 mkdir -p "$SOURCE" "$BIN"
 cat > "${BIN}/bdfs-dev" <<'SH'
 #!/usr/bin/env bash
-printf '%s\\n' "$@" >> "$BDFS_ULTRASWITCH_TEST_LOG"
+printf '%s\n' "$@" >> "$BDFS_ULTRASWITCH_TEST_LOG"
 SH
 chmod +x "${BIN}/bdfs-dev"
 export BDFS_DEV_CMD="${BIN}/bdfs-dev"
@@ -37,12 +37,11 @@ if bash "$WRAPPER" stage --source "${TMP_ROOT}/missing" --name safe --apply >/de
     fail "missing source directory was accepted"
 fi
 ln -s "$SOURCE" "${TMP_ROOT}/source-link"
-if bash "$WRAPPER" stage --source "${TMP_ROOT}/source-link" --name safe --apply >/dev/null 2>&1; then
-    fail "symlink source root was accepted"
-fi
-if bash "$WRAPPER" stage --source "${TMP_ROOT}/source-link/" --name safe --apply >/dev/null 2>&1; then
-    fail "symlink source root with trailing slash was accepted"
-fi
+for suffix in "" "/" "///"; do
+    if bash "$WRAPPER" stage --source "${TMP_ROOT}/source-link${suffix}" --name safe --apply >/dev/null 2>&1; then
+        fail "symlink source root was accepted with suffix '${suffix}'"
+    fi
+done
 if bash "$WRAPPER" stage --source / --name safe --apply >/dev/null 2>&1; then
     fail "filesystem root was accepted"
 fi
