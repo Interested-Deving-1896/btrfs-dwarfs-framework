@@ -59,7 +59,7 @@ The approval message's plan ID/action set is a good start, but a client must not
 
 ## CI and review snapshot
 
-- BDFS PR #261 previously passed all four reported jobs: ShellCheck, Unit Tests (including the staging bridge), Profile Validation and FHE-DTE Contracts. The post-audit symlink-hardening commit requires a fresh current-head run; do not infer its result from the earlier run.
+- BDFS PR #261 previously passed all four reported jobs: ShellCheck, Unit Tests (including the staging bridge), Profile Validation and FHE-DTE Contracts. The updated wrapper/test harness also passed a local isolated shell run. Current audited head `970b43087986d82be03a37df5a6dece136cc3df5` has fresh GitHub CI, Validate Config, PR Automation and Labeler runs queued/pending; their results are not yet known.
 - IES PR #25 and KIM PR #15 have successful PR Automation runs, but that alone does not validate their proposed schema or documentation as an executable migration path.
 - KIM PR #16's targeted KCM contract-test run passed. Its latest recorded broad Validate Config run failed in workflow-schema validation, validator unit tests and YAML lint; the optional KCM has not yet been built in a KDE Frameworks 6 environment.
 - Independent reviews were absent on the inspected BDFS #261, IES #25, KIM #15 and KIM #16 PRs.
