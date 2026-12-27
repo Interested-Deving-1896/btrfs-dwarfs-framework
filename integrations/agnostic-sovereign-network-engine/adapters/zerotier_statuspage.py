@@ -6,7 +6,8 @@ import json
 from datetime import datetime, timezone
 from typing import Callable
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 STATUS_URL = "https://status.zerotier.com/api/v2/summary.json"
 ALLOWED_HOST = "status.zerotier.com"
@@ -22,6 +23,25 @@ VALID_COMPONENT_STATES = {
 
 class ZeroTierStatusError(RuntimeError):
     """Raised when public status evidence is unavailable or malformed."""
+
+
+class _SameHostRedirectHandler(HTTPRedirectHandler):
+    """Reject cross-origin redirects before urllib sends the redirected request."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlsplit(newurl)
+        try:
+            valid_port = target.port in (None, 443)
+        except ValueError:
+            valid_port = False
+        if (target.scheme.lower() != "https" or target.hostname != ALLOWED_HOST
+                or not valid_port or target.username or target.password):
+            raise ZeroTierStatusError("Statuspage redirect outside the approved origin rejected")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _safe_urlopen(request, *, timeout):
+    return build_opener(_SameHostRedirectHandler()).open(request, timeout=timeout)
 
 
 def _validate_payload(payload: object) -> dict:
@@ -83,9 +103,10 @@ def inspect_public_status(*, opener: Callable = urlopen, retrieved_at: str | Non
         method="GET",
     )
     try:
-        with opener(request, timeout=TIMEOUT_SECONDS) as response:
-            final_url = response.geturl()
-            if not final_url.startswith("https://") or final_url.split("/", 3)[2] != ALLOWED_HOST:
+        with (opener or _safe_urlopen)(request, timeout=TIMEOUT_SECONDS) as response:
+            final_url = urlsplit(response.geturl())
+            if (final_url.scheme.lower() != "https" or final_url.hostname != ALLOWED_HOST
+                    or final_url.port not in (None, 443) or final_url.username or final_url.password):
                 raise ZeroTierStatusError("Statuspage redirected outside the approved host")
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except ZeroTierStatusError:
