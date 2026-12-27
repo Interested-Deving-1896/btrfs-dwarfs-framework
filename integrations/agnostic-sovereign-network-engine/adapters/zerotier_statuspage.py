@@ -95,7 +95,7 @@ def _validate_payload(payload: object) -> dict:
     }
 
 
-def inspect_public_status(*, opener: Callable = urlopen, retrieved_at: str | None = None) -> dict:
+def inspect_public_status(*, opener: Callable | None = None, retrieved_at: str | None = None) -> dict:
     """Fetch one bounded public snapshot; never authenticates or mutates."""
     request = Request(
         STATUS_URL,
