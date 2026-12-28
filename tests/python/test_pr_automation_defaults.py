@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -59,6 +60,12 @@ class PrAutomationDefaultsTests(unittest.TestCase):
         self.assertEqual({}, json.loads(values["TEAM_REVIEWERS"]))
         self.assertEqual({"xs": 10, "s": 50, "m": 200, "l": 500},
                          json.loads(values["SIZE_THRESHOLDS"]))
+        auto_merge = json.loads(values["AUTO_MERGE_PATTERNS"])
+        self.assertTrue(any(re.search(pattern, "README.md") for pattern in auto_merge))
+        label_map = json.loads(values["LABEL_MAP"])
+        self.assertIn(r"\\.md$", label_map)
+        flag_patterns = json.loads(values["FLAG_PATTERNS"])
+        self.assertTrue(re.search(flag_patterns[0], "password = fixture"))
         self.assertEqual("false", values["DRY_RUN"])
         self.assertEqual("", values["SYNC_TOKEN"])
 
