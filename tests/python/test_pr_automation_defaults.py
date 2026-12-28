@@ -40,8 +40,9 @@ class PrAutomationDefaultsTests(unittest.TestCase):
             text=True,
             env=env,
         )
+        self.assertEqual("", result.stderr, f"helper source failed: {HELPER}")
         values = result.stdout.splitlines()
-        self.assertEqual(len(NAMES), len(values))
+        self.assertEqual(len(NAMES), len(values), f"unexpected helper output: {result.stdout!r}")
         return dict(zip(NAMES, values, strict=True))
 
     def test_all_default_json_values_parse(self) -> None:
