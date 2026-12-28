@@ -97,3 +97,26 @@ The package-manifest schema exposes optional fields for this distinction: manife
 The optional runtime_profile object records privilege_model, kernel_module requirements, filesystem_capabilities and mount_requirements. Each artifact may also declare package_format separately from its broader artifact_kind and legacy format field. The APK family is deliberately split into two non-interchangeable identifiers: `alpine-apk` (Alpine Linux's `apk` package-manager format, with Alpine/musl repository and dependency semantics) and `android-apk` (AOSP/Android application packages, with application IDs, manifests, SDK levels, signing certificates and Android ABI semantics). Both require an explicit `package_ecosystem` discriminator; an ambiguous `apk` value is invalid. Chimera Linux APKv3, if supported in future, remains a third distinct ecosystem. The other native installer identifiers are exe, msi, dmg, pkg, deb, rpm and appimage; these values identify formats only and do not certify compatibility or installability.
 
 A Progressive Web App is not a native package format. Represent its immutable web-app payload as `artifact_kind: web-app` and omit `package_format`; consume the BDFS Web Platform/PWA capability contract (BDFS issue #89) for manifest, service-worker, offline, browser-runtime, permission and installability semantics. Do not infer offline support from a service-worker file or installability from a manifest alone. FSA catalog records and KDE Union may project that evidence, while browser-mediated installation remains a user-initiated runtime action.
+
+
+## KPort to BDFS Store handoff (v1)
+
+The optional `contracts/bdfs-store-handoff.schema.json` defines a declarative handoff envelope for a KPort-produced native package entering BDFS Store. It composes the existing immutable package-manifest contract; it does not create a second package registry or transfer package-generation ownership to BDFS.
+
+The envelope binds:
+- producer identity, KPort recipe digest and build identifier;
+- BDFS Store as the consumer and immutable content-addressed ingestion mode;
+- the exact OS, distribution/release, architecture, ABI and libc target tuple;
+- the complete package manifest and its SHA-256 over canonical JSON (UTF-8, sorted object keys, compact separators);
+- one selected artifact path, format, architecture/ABI, byte size and SHA-256.
+
+The consumer must independently recompute the manifest digest, hash the received artifact bytes, verify byte size, and compare the artifact and target tuple against exactly one artifact entry in the manifest. Producer-supplied digest strings are claims to check, not attestations. The envelope is deliberately required to state `verification.status: not-yet-verified`; a valid schema or synthetic fixture cannot claim BDFS receipt or verification.
+
+The fixture-backed validator checks a positive Debian package handoff and rejects a tampered manifest digest, an artifact digest not bound to the manifest, a target architecture mismatch, and a producer/manifest recipe digest mismatch. It uses only synthetic data and performs no network access, package build, Store write, installation, signing or publication.
+
+Ownership remains:
+- KPort: recipe execution, native package generation and package-manager semantics.
+- BDFS: immutable artifact identity, content verification, storage lifecycle and filesystem semantics.
+- FSA: orchestration, workflow evidence and policy-gated promotion.
+
+This is contract-level conformance only. It does not prove that a KPort package was actually built, that the referenced artifact bytes exist, that the Store accepted the artifact, or that the package can be installed or run on the target.
