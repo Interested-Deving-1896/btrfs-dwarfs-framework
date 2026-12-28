@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/directory-tree-manifest.schema.json",
+  "title": "BDFS Directory Tree Manifest",
+  "description": "Deterministic inventory/expected-tree contract. Paths are relative to an explicitly selected root and symlinks are recorded, never traversed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "manifest_id", "root_kind", "entries"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "manifest_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "root_kind": { "enum": ["repository-source", "kernel-source", "kernel-build", "distro-source", "package-staging", "target-rootfs", "btrfs-metadata"] },
+    "profile_id": { "type": "string" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "type", "mode"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$)).+$" },
+          "type": { "enum": ["directory", "file", "symlink", "special"] },
+          "mode": { "type": "string", "pattern": "^[0-7]{3,4}$" },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "symlink_target": { "type": "string" },
+          "device_id": { "type": "integer", "minimum": 0 },
+          "owner": { "type": "string" },
+          "generated": { "type": "boolean" }
+        },
+        "allOf": [
+          { "if": { "properties": { "type": { "const": "file" } } }, "then": { "required": ["size", "sha256"] } },
+          { "if": { "properties": { "type": { "const": "symlink" } } }, "then": { "required": ["symlink_target"] } }
+        ]
+      }
+    }
+  }
+}

@@ -6,10 +6,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <assert.h>
+#include "bdfs.h"
 
-#define main bdfs_cli_main_unused
-#  include "../../userspace/cli/bdfs_main.c"
-#undef main
 
 static int tests_run = 0, tests_failed = 0;
 

@@ -35,6 +35,7 @@ FSA_API_URL="${FSA_API_URL:-http://localhost:8090}"
 FSA_AUTH="${FSA_AUTH:-}"
 DRY_RUN="false"
 JSON_RAW="false"
+# shellcheck disable=SC2034 # Compatibility flag is parsed; direct execution remains a separately tracked feature.
 DIRECT="false"
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -87,6 +88,7 @@ _curl_download() {
 # ── Argument parsing ──────────────────────────────────────────────────────────
 POSITIONAL=()
 while [[ $# -gt 0 ]]; do
+  # shellcheck disable=SC2034 # DIRECT is parsed for compatibility; execution is tracked in issue #197.
   case "$1" in
     --api)      FSA_API_URL="$2"; shift 2 ;;
     --token)    FSA_AUTH="$2";    shift 2 ;;

@@ -1,3 +1,7 @@
+# Hardware detection workflow template
+
+This workflow is maintained by the KPort hardware-detection propagation process. It is retained here as a template, not an active BDFS workflow: its CPU/GPU/NPU output contract is not yet validated against the BDFS tree.
+
 ```yaml
 name: HW Detect CI
 

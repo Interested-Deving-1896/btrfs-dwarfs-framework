@@ -11,6 +11,7 @@ on:
       kernel_version:
         description: "Kernel version (e.g. 6.12.1)"
         required: true
+        type: string
 
 jobs:
   gen-config:

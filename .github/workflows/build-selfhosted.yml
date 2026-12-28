@@ -32,8 +32,7 @@ on:
         description: 'Build profile (overrides mlevel/vendor if set)'
         required: false
         default: ''
-        type: choice
-        options: ['', desktop, server, rog, rt, steamdeck, arm64]
+        type: string
       arch:
         description: 'Target architecture'
         required: false
@@ -100,6 +99,10 @@ jobs:
           NO_DEBUG: "1"
           DO_INSTALL: "0"
         run: |
+          case "${PROFILE}" in
+            ""|desktop|server|rog|rt|steamdeck|arm64) ;;
+            *) echo "ERROR: unsupported profile: ${PROFILE}" >&2; exit 2 ;;
+          esac
           if [[ -n "${PROFILE}" ]]; then
             ./build.sh --profile "${PROFILE}" --branch "${BRANCH}" --no-install
           else
@@ -107,17 +110,20 @@ jobs:
           fi
 
       - name: Package
+        env:
+          BUILD_ARCH: ${{ inputs.arch || 'x86' }}
         run: |
           mkdir -p dist
           cd kernel/src
+          JOBS=$(nproc)
           if command -v dpkg &>/dev/null; then
-            make -j$(nproc) ARCH=${{ inputs.arch || 'x86' }} bindeb-pkg
+            make -j"$JOBS" ARCH="$BUILD_ARCH" bindeb-pkg
             find ../.. -maxdepth 3 -name "*.deb" -exec cp {} ../../dist/ \;
           elif command -v pacman &>/dev/null; then
-            make -j$(nproc) ARCH=${{ inputs.arch || 'x86' }} pacman-pkg
+            make -j"$JOBS" ARCH="$BUILD_ARCH" pacman-pkg
             find ../.. -maxdepth 3 -name "*.pkg.tar.zst" -exec cp {} ../../dist/ \;
           elif command -v rpm &>/dev/null; then
-            make -j$(nproc) ARCH=${{ inputs.arch || 'x86' }} rpm-pkg
+            make -j"$JOBS" ARCH="$BUILD_ARCH" rpm-pkg
             find ~/rpmbuild/RPMS -name "*.rpm" -exec cp {} ../../dist/ \;
           fi
 

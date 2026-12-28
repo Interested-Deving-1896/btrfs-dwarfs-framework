@@ -7,8 +7,9 @@ with a BTRFS writable overlay, enabling:
 
 - **Instant rollback** — boot the previous image with `bdfs.rollback` on the
   kernel cmdline
-- **Atomic updates** — new images are verified with `dwarfsck` before being
-  rotated into place via `rename(2)`
+- **Recoverable updates** — new images are verified with `dwarfsck` before
+  rotation; if installing the candidate fails after moving the active image,
+  the updater attempts to restore the previous image before returning failure.
 - **Persistent or ephemeral writes** — use a BTRFS upper layer for persistent
   changes, or omit it for a live/kiosk mode where changes are lost on reboot
 - **BTRFS snapshots of image collections** — every image rotation creates a
@@ -139,7 +140,7 @@ sudo bdfs-image-update --image /path/to/new_system.dwarfs \
 sudo bdfs-image-update --image /path/to/new_system.dwarfs \
     --sig /path/to/new_system.dwarfs.sig
 
-# Skip GPG verification
+# Skip optional GPG verification (only when require_gpg=0)
 sudo bdfs-image-update --image /path/to/new_system.dwarfs --no-gpg
 ```
 
@@ -158,7 +159,8 @@ update_url = https://example.com/images/system.dwarfs
 update_checksum = <sha256hex>
 # Path to GPG keyring with trusted release signing key(s)
 gpg_keyring = /etc/bdfs/trusted.gpg
-# Set to 1 to require a valid GPG signature on every update
+# Set to 1 to require a valid GPG signature on every update.
+# When set to 1, --no-gpg is rejected and cannot override this policy.
 require_gpg = 0
 ```
 
@@ -243,4 +245,4 @@ This is useful for kiosk systems, CI runners, or read-only appliances.
 | Rollback | `.prev` image | `ostree admin rollback` | `nixos-rebuild` | Powerwash |
 | Compression | 10–16× (DwarFS) | none | store-level | squashfs |
 | Snapshots | BTRFS CoW | OSTree commits | Nix generations | none |
-| Update atomicity | `rename(2)` | hardlink tree | Nix profile | partition swap |
+| Update commit | candidate rename after verification, with previous-image recovery on failure | hardlink tree | Nix profile | partition swap |

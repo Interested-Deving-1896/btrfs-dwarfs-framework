@@ -84,7 +84,6 @@ if [[ -n "${GITBOOK_SPACE_URL}" ]]; then
     sleep 8  # wait for Next.js to start
 
     # Use wget to crawl the local proxy
-    ENCODED_URL=$(python3 -c "import urllib.parse; print(urllib.parse.quote('${GITBOOK_SPACE_URL}', safe=''))")
     wget --recursive --no-parent --convert-links --adjust-extension \
          --page-requisites --no-verbose \
          --directory-prefix="${OUT_DIR}" \

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/schemas/xnulinux-platform-capability.schema.json",
+  "title": "xnulinux host platform capability profile",
+  "description": "Evidence-bearing description of a Linux host and device capabilities relevant to building and running xnulinux. Detection is not qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "host", "cpu", "memory", "xnulinux", "qualification"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "profile_id": { "type": "string", "minLength": 1 },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "kernel_release", "kernel_headers"],
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "distribution": { "type": "string" },
+        "kernel_release": { "type": "string", "minLength": 1 },
+        "kernel_config_digest": { "type": "string" },
+        "kernel_headers": { "type": "string", "minLength": 1 },
+        "page_size_bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "cpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["architecture", "endianness", "features"],
+      "properties": {
+        "architecture": { "type": "string", "minLength": 1 },
+        "model": { "type": "string" },
+        "endianness": { "enum": ["little", "big"] },
+        "abi": { "type": "string" },
+        "features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_bytes", "xnu_reserved_bytes"],
+      "properties": {
+        "total_bytes": { "type": "integer", "minimum": 1 },
+        "available_bytes": { "type": "integer", "minimum": 0 },
+        "xnu_reserved_bytes": { "type": "integer", "minimum": 0 },
+        "contiguous_memory_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "devices": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "storage": { "$ref": "#/$defs/deviceList" },
+        "network": { "$ref": "#/$defs/deviceList" },
+        "input": { "$ref": "#/$defs/deviceList" },
+        "display": { "$ref": "#/$defs/deviceList" },
+        "drm": { "$ref": "#/$defs/deviceList" },
+        "gpu": { "$ref": "#/$defs/deviceList" }
+      }
+    },
+    "xnulinux": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_revision", "required_cpu_features", "required_page_size_bytes"],
+      "properties": {
+        "source_revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "required_cpu_features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "required_page_size_bytes": { "type": "integer", "minimum": 1 },
+        "toolchain": { "type": "object", "additionalProperties": { "type": "string" } },
+        "build_targets": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "observed_at", "evidence"],
+      "properties": {
+        "state": {
+          "enum": ["candidate", "buildable", "boot-tested", "runtime-qualified", "unsupported", "blocked"]
+        },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["test", "result"],
+            "properties": {
+              "test": { "type": "string", "minLength": 1 },
+              "result": { "enum": ["pass", "fail", "not-run", "blocked"] },
+              "source_commit": { "type": "string" },
+              "artifact_digest": { "type": "string" },
+              "uri": { "type": "string", "format": "uri" },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "deviceList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["class", "identity", "driver", "status"],
+        "properties": {
+          "class": { "type": "string", "minLength": 1 },
+          "identity": { "type": "string", "minLength": 1 },
+          "vendor_id": { "type": "string" },
+          "device_id": { "type": "string" },
+          "driver": { "type": "string" },
+          "interface": { "type": "string" },
+          "status": { "enum": ["detected", "usable", "tested", "unsupported", "unknown"] }
+        }
+      }
+    }
+  }
+}

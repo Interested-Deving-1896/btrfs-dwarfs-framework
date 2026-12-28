@@ -9,12 +9,15 @@
  */
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/sendfile.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <syslog.h>
 #include <unistd.h>
 
@@ -437,3 +440,144 @@ int bdfs_exec_wait_timeout(const char *const argv[], int timeout_s)
 	return -ETIMEDOUT;
 }
 
+
+/*
+ * bdfs_exec_capture_output - execute argv[] and capture stdout into buf.
+ * Output beyond bufsz-1 is drained but discarded. Returns 0 on success,
+ * -EINVAL for invalid arguments, -errno for process/pipe failures,
+ * -ETIMEDOUT on timeout, or -EIO for a non-zero child exit.
+ */
+int bdfs_exec_capture_output(const char *const argv[], int timeout_s,
+			     char *buf, size_t bufsz)
+{
+	int pipefd[2];
+	pid_t pid;
+	size_t used = 0;
+	bool eof = false;
+	bool exited = false;
+	int status = 0;
+	struct timespec start;
+
+	if (!argv || !argv[0] || !buf || bufsz == 0)
+		return -EINVAL;
+	buf[0] = '\0';
+	if (pipe2(pipefd, O_CLOEXEC) < 0)
+		return -errno;
+
+	pid = fork();
+	if (pid < 0) {
+		int err = errno;
+		close(pipefd[0]);
+		close(pipefd[1]);
+		return -err;
+	}
+	if (pid == 0) {
+		int devnull;
+		if (setpgid(0, 0) < 0)
+			_exit(126);
+		close(pipefd[0]);
+		if (dup2(pipefd[1], STDOUT_FILENO) < 0)
+			_exit(126);
+		close(pipefd[1]);
+		devnull = open("/dev/null", O_WRONLY);
+		if (devnull >= 0) {
+			dup2(devnull, STDERR_FILENO);
+			close(devnull);
+		}
+		execvp(argv[0], (char *const *)argv);
+		_exit(127);
+	}
+
+	close(pipefd[1]);
+	if (setpgid(pid, pid) < 0 && errno != EACCES && errno != ESRCH) {
+		int err = errno;
+		(void)kill(-pid, SIGKILL);
+		(void)kill(pid, SIGKILL);
+		(void)waitpid(pid, NULL, 0);
+		close(pipefd[0]);
+		return -err;
+	}
+	int flags = fcntl(pipefd[0], F_GETFL, 0);
+	if (flags >= 0)
+		(void)fcntl(pipefd[0], F_SETFL, flags | O_NONBLOCK);
+	clock_gettime(CLOCK_MONOTONIC, &start);
+
+	while (!eof || !exited) {
+		struct pollfd pfd = { .fd = pipefd[0], .events = POLLIN | POLLHUP };
+		int pr = poll(&pfd, 1, 100);
+		if (pr < 0 && errno != EINTR) {
+			int err = errno;
+			(void)kill(-pid, SIGKILL);
+			(void)kill(pid, SIGKILL);
+			(void)waitpid(pid, NULL, 0);
+			close(pipefd[0]);
+			return -err;
+		}
+		if (pr > 0 && (pfd.revents & (POLLIN | POLLHUP))) {
+			for (;;) {
+				char tmp[1024];
+				ssize_t n = read(pipefd[0], tmp, sizeof(tmp));
+				if (n > 0) {
+					size_t copy = (size_t)n;
+					if (copy > bufsz - 1 - used)
+						copy = bufsz - 1 - used;
+					if (copy) {
+						memcpy(buf + used, tmp, copy);
+						used += copy;
+						buf[used] = '\0';
+					}
+					continue;
+				}
+				if (n == 0)
+					eof = true;
+				else if (errno != EAGAIN && errno != EINTR)
+					eof = true;
+				break;
+			}
+		}
+
+		if (!exited) {
+			pid_t wr = waitpid(pid, &status, WNOHANG);
+			if (wr == pid)
+				exited = true;
+			else if (wr < 0 && errno != EINTR) {
+				int err = errno;
+				close(pipefd[0]);
+				return -err;
+			}
+		}
+
+		if (timeout_s > 0) {
+			struct timespec now;
+			clock_gettime(CLOCK_MONOTONIC, &now);
+			long elapsed_ms =
+				(long)(now.tv_sec - start.tv_sec) * 1000L +
+				(now.tv_nsec - start.tv_nsec) / 1000000L;
+			/*
+			 * The direct child may exit while a descendant still holds the
+			 * pipe open. The deadline covers both child exit and EOF; kill
+			 * the dedicated process group so inherited writers cannot hang
+			 * the caller indefinitely.
+			 */
+			if (elapsed_ms >= (long)timeout_s * 1000L &&
+			    (!exited || !eof)) {
+				struct timespec grace = { 0, 100 * 1000000L };
+				(void)kill(-pid, SIGTERM);
+				(void)nanosleep(&grace, NULL);
+				(void)kill(-pid, SIGKILL);
+				(void)kill(pid, SIGKILL);
+				if (!exited)
+					(void)waitpid(pid, &status, 0);
+				close(pipefd[0]);
+				buf[used] = '\0';
+				return -ETIMEDOUT;
+			}
+		}
+	}
+
+	close(pipefd[0]);
+	buf[used] = '\0';
+	if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
+		return 0;
+	return -EIO;
+}

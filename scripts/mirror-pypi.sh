@@ -76,7 +76,8 @@ else
   # Download pre-built assets and repackage with new name
   echo "Downloading release assets..."
   tmpdir=$(mktemp -d)
-  trap "rm -rf '$tmpdir'" EXIT
+  # shellcheck disable=SC2064 # Capture the mktemp path now for EXIT cleanup.
+  trap "rm -rf -- '$tmpdir'" EXIT
 
   while IFS= read -r url; do
     fname=$(basename "$url")

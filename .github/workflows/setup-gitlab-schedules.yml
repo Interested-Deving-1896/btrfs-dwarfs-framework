@@ -30,7 +30,6 @@ jobs:
           set -euo pipefail
 
           GL_API="https://gitlab.com/api/v4"
-          AUTH="-H \"PRIVATE-TOKEN: ${GITLAB_TOKEN}\""
 
           gl() {
             curl -sf -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "$@"

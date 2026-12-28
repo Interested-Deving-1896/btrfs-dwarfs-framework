@@ -799,11 +799,9 @@ _fetch_all_repos() {
 
 _process_repo_list() {
   local owner="$1" repo_list="$2"
-  local in_secondary=false
   while IFS= read -r repo; do
     [[ -z "$repo" ]] && continue
     if [[ "$repo" == "---secondary---" ]]; then
-      in_secondary=true
       echo "  [secondary pass — remaining budget only]"
       continue
     fi

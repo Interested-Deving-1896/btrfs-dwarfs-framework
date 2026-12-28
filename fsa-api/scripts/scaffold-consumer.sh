@@ -11,6 +11,7 @@
 #   bash fsa-api/scripts/scaffold-consumer.sh "MyOrg Sync" myorg
 #   bash fsa-api/scripts/scaffold-consumer.sh "OpenOS Control" ooc
 
+# shellcheck disable=SC2154 # quota and chain references are inside a generated adapter, where they are assigned at runtime.
 set -euo pipefail
 
 BRAND="${1:-}"

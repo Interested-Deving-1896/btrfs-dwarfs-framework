@@ -7,20 +7,20 @@ cmake_minimum_required(VERSION 3.16)
 enable_testing()
 
 include_directories(
-    ${CMAKE_SOURCE_DIR}/../../include
-    ${CMAKE_SOURCE_DIR}/../../include/uapi
-    ${CMAKE_SOURCE_DIR}/../../userspace/cli
-    ${CMAKE_SOURCE_DIR}/../../userspace/daemon
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include/uapi
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../userspace/cli
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../userspace/daemon
 )
 
 # ── test_uuid ────────────────────────────────────────────────────────────────
-add_executable(test_uuid test_uuid.c)
+add_executable(test_uuid test_uuid.c ../../userspace/cli/bdfs_cli.c)
 target_compile_definitions(test_uuid PRIVATE BDFS_UNIT_TEST)
 target_link_options(test_uuid PRIVATE -Wl,--unresolved-symbols=ignore-in-object-files)
 add_test(NAME uuid COMMAND test_uuid)
 
 # ── test_compression_names ───────────────────────────────────────────────────
-add_executable(test_compression test_compression.c)
+add_executable(test_compression test_compression.c ../../userspace/cli/bdfs_cli.c)
 target_compile_definitions(test_compression PRIVATE BDFS_UNIT_TEST)
 target_link_options(test_compression PRIVATE -Wl,--unresolved-symbols=ignore-in-object-files)
 add_test(NAME compression COMMAND test_compression)
@@ -29,6 +29,9 @@ add_test(NAME compression COMMAND test_compression)
 add_executable(test_job_alloc test_job_alloc.c
     ../../userspace/daemon/bdfs_daemon.c
     ../../userspace/daemon/bdfs_jobs.c
+    ../../userspace/daemon/bdfs_jobs_workspace.c
+    ../../userspace/daemon/bdfs_mount_table.c
+    ../../userspace/daemon/bdfs_shutdown_log.c
     ../../userspace/daemon/bdfs_exec.c
     ../../userspace/daemon/bdfs_netlink.c
     ../../userspace/daemon/bdfs_socket.c
@@ -55,8 +58,17 @@ add_executable(test_exec_wrappers test_exec_wrappers.c)
 target_compile_definitions(test_exec_wrappers PRIVATE BDFS_UNIT_TEST)
 add_test(NAME exec_wrappers COMMAND test_exec_wrappers)
 
+# ── test_exec_capture ─────────────────────────────────────────────────────
+# Exercises real child-process timeout and pipe-EOF handling without BTRFS.
+add_executable(test_exec_capture test_exec_capture.c ../../userspace/daemon/bdfs_exec.c)
+target_compile_definitions(test_exec_capture PRIVATE BDFS_UNIT_TEST BDFS_CMAKE_BUILD)
+add_test(NAME exec_capture COMMAND test_exec_capture)
+
 # ── test_copyup_job ──────────────────────────────────────────────────────────
 # Tests copy-up file copy logic and ioctl argument construction.
+add_executable(test_autosnap_name test_autosnap_name.c)
+add_test(NAME autosnap_name COMMAND test_autosnap_name)
+
 add_executable(test_copyup_job test_copyup_job.c)
 target_compile_definitions(test_copyup_job PRIVATE BDFS_UNIT_TEST)
 add_test(NAME copyup_job COMMAND test_copyup_job)

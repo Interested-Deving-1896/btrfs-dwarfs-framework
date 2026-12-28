@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/filesystem-hierarchy-profile.schema.json",
+  "title": "BDFS Filesystem Hierarchy Profile",
+  "description": "Declarative policy for an installed target RootFS. This schema does not describe repository layout or BTRFS subvolume topology.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "target", "path_policies"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "description": { "type": "string" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["distribution", "release", "architecture", "deployment", "init_system", "usr_merge"],
+      "properties": {
+        "distribution": { "enum": ["debian", "devuan", "ubuntu", "custom"] },
+        "release": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "minLength": 1 },
+        "deployment": { "enum": ["minimal", "desktop", "server", "cloud", "incus-container", "immutable", "recovery", "custom"] },
+        "init_system": { "enum": ["systemd", "sysvinit", "openrc", "runit", "other"] },
+        "usr_merge": { "type": "boolean" }
+      }
+    },
+    "path_policies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "owner", "state"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^/(?!/)(?!.*(^|/)\\.\\.?(/|$)).+$" },
+          "owner": { "enum": ["distribution", "bdfs", "administrator", "runtime", "shared"] },
+          "state": { "enum": ["immutable", "mutable", "volatile", "generated"] },
+          "package": { "type": "string" },
+          "mode": { "type": "string", "pattern": "^[0-7]{3,4}$" },
+          "symlink_policy": { "enum": ["forbid", "within-root", "allow-absolute-target", "profile-defined"] },
+          "mount_boundary": { "enum": ["same-filesystem", "may-cross", "must-not-cross"] },
+          "notes": { "type": "string" }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

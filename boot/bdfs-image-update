@@ -38,13 +38,14 @@
 #   --image <p>   Use a local image file instead of fetching from URL
 #   --sha256 <h>  Override SHA-256 hash (hex string, no sidecar fetch)
 #   --sig <p>     Path to a local GPG signature file
-#   --no-gpg      Skip GPG verification even if keyring exists
+#   --no-gpg      Skip optional GPG verification (rejected when require_gpg=1)
 
 set -euo pipefail
 
-CONF=/etc/bdfs/boot.conf
-BTRFS_PART=/run/bdfs/btrfs_part
-REBOOT_FLAG=/run/bdfs/reboot-required
+# Allow isolated tests to provide disposable paths without touching host state.
+CONF="${BDFS_CONF:-/etc/bdfs/boot.conf}"
+BTRFS_PART="${BDFS_BTRFS_PART:-/run/bdfs/btrfs_part}"
+REBOOT_FLAG="${BDFS_REBOOT_FLAG:-/run/bdfs/reboot-required}"
 LOG_TAG="bdfs-image-update"
 
 log()  { logger -t "$LOG_TAG" "$*"; echo "$*"; }
@@ -62,10 +63,22 @@ BDFS_GPG_KEYRING="/etc/bdfs/trusted.gpg"
 BDFS_REQUIRE_GPG=0        # set to 1 to make GPG mandatory
 
 if [[ -f "$CONF" ]]; then
-    # shellcheck disable=SC1090
-    source <(grep -E '^(image_path|update_url|update_checksum|snapshot_on_update|max_snapshots|gpg_keyring|require_gpg)' \
-             "$CONF" | sed 's/^/BDFS_/' | tr '[:lower:]' '[:upper:]' | \
-             sed 's/ *= */=/')
+    # Parse only the allowlisted keys.  Normalize the key, not the value:
+    # paths and URL paths are case-sensitive, and config is data, not shell.
+    while IFS='=' read -r key value; do
+        key="${key//[[:space:]]/}"
+        value="${value#"${value%%[![:space:]]*}"}"
+        value="${value%"${value##*[![:space:]]}"}"
+        case "$key" in
+            image_path)       BDFS_IMAGE_PATH="$value" ;;
+            update_url)       BDFS_UPDATE_URL="$value" ;;
+            update_checksum)  BDFS_UPDATE_CHECKSUM="$value" ;;
+            snapshot_on_update) BDFS_SNAPSHOT_ON_UPDATE="$value" ;;
+            max_snapshots)    BDFS_MAX_SNAPSHOTS="$value" ;;
+            gpg_keyring)      BDFS_GPG_KEYRING="$value" ;;
+            require_gpg)      BDFS_REQUIRE_GPG="$value" ;;
+        esac
+    done < <(grep -E '^[[:space:]]*(image_path|update_url|update_checksum|snapshot_on_update|max_snapshots|gpg_keyring|require_gpg)[[:space:]]*=' "$CONF")
 fi
 
 # ── Parse arguments ───────────────────────────────────────────────────────
@@ -90,6 +103,13 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
+# A command-line convenience flag must never weaken an administrator's
+# required-signature policy.  To disable verification, the root-owned
+# configuration must explicitly set require_gpg=0.
+if [[ "$NO_GPG" -eq 1 && "$BDFS_REQUIRE_GPG" -eq 1 ]]; then
+    die "--no-gpg is forbidden when require_gpg=1 in $CONF"
+fi
+
 # ── Validate environment ──────────────────────────────────────────────────
 
 [[ -d "$BTRFS_PART" ]] || die "BTRFS partition not mounted at $BTRFS_PART"
@@ -101,9 +121,15 @@ NEW_IMAGE="${CURRENT_IMAGE%.dwarfs}.new.dwarfs"
 NEW_SHA256="${NEW_IMAGE}.sha256"
 NEW_SIG="${NEW_IMAGE}.sig"
 
-# Cleanup helper: remove all temporary sidecar files on exit
+# Remove temporary sidecars on exit. Preserve the staged candidate only when
+# the final candidate-to-active rename fails, so recovery can be retried or
+# diagnosed without mistaking it for a committed active image.
+KEEP_NEW_IMAGE=0
 _cleanup_new() {
-    rm -f "$NEW_IMAGE" "$NEW_SHA256" "$NEW_SIG" 2>/dev/null || true
+    if [[ "$KEEP_NEW_IMAGE" -eq 0 ]]; then
+        rm -f "$NEW_IMAGE" 2>/dev/null || true
+    fi
+    rm -f "$NEW_SHA256" "$NEW_SIG" 2>/dev/null || true
 }
 trap _cleanup_new EXIT
 
@@ -298,17 +324,41 @@ fi
 
 log "Rotating images..."
 
-# Remove old .prev if it exists
-[[ -f "$PREV_IMAGE" ]] && rm -f "$PREV_IMAGE"
+# Keep track of whether the active image has been moved so a failed
+# installation of the candidate can restore the previous bootable image.
+HAD_CURRENT=0
+if [[ -f "$CURRENT_IMAGE" ]]; then
+    [[ -f "$PREV_IMAGE" ]] && rm -f "$PREV_IMAGE"
+    mv "$CURRENT_IMAGE" "$PREV_IMAGE"
+    HAD_CURRENT=1
+fi
 
-# current → .prev  (atomic rename)
-[[ -f "$CURRENT_IMAGE" ]] && mv "$CURRENT_IMAGE" "$PREV_IMAGE"
+# The candidate rename is the commit point.  If it fails, restore the old
+# active image before returning a failure to the caller.
+KEEP_NEW_IMAGE=1
+if ! mv "$NEW_IMAGE" "$CURRENT_IMAGE"; then
+    if [[ "$HAD_CURRENT" -eq 1 && -f "$PREV_IMAGE" ]]; then
+        if mv "$PREV_IMAGE" "$CURRENT_IMAGE"; then
+            die "New image installation failed; previous active image restored"
+        else
+            die "CRITICAL: new image installation failed and previous image restoration failed; recover manually from $PREV_IMAGE"
+        fi
+    fi
+    die "New image installation failed; no previous active image was available to restore"
+fi
+KEEP_NEW_IMAGE=0
 
-# new → current  (atomic rename — this is the commit point)
-mv "$NEW_IMAGE" "$CURRENT_IMAGE"
+if [[ ! -f "$CURRENT_IMAGE" ]]; then
+    if [[ "$HAD_CURRENT" -eq 1 && -f "$PREV_IMAGE" ]] && mv "$PREV_IMAGE" "$CURRENT_IMAGE"; then
+        die "New image was not present at the active path after rename; previous image restored"
+    fi
+    die "CRITICAL: active image missing after installation and automatic restoration failed"
+fi
 
 log "Image rotated: $(basename "$CURRENT_IMAGE") is now active"
-log "Previous image retained at: $(basename "$PREV_IMAGE")"
+if [[ "$HAD_CURRENT" -eq 1 ]]; then
+    log "Previous image retained at: $(basename "$PREV_IMAGE")"
+fi
 
 # ── Signal reboot required ────────────────────────────────────────────────
 

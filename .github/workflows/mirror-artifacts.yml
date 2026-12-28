@@ -15,10 +15,12 @@ on:
       upstream_repo:
         description: "Specific repo to mirror (leave blank for all)"
         required: false
+        type: string
         default: ""
       release_tag:
         description: "Specific release tag to mirror (leave blank for all)"
         required: false
+        type: string
         default: ""
       dry_run:
         description: "Dry run — skip uploads and pushes"

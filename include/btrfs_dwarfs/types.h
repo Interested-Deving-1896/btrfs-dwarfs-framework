@@ -123,6 +123,10 @@ struct bdfs_partition {
 	char    blend_mount_point[BDFS_PATH_MAX];
 };
 
+/* Daemon snapshot-prune request flags (shared by CLI and daemon). */
+#define BDFS_PRUNE_DEMOTE_FIRST (1U << 0) /* demote to DwarFS before delete */
+#define BDFS_PRUNE_DRY_RUN      (1U << 1) /* log but do not delete */
+
 /* Mount options passed to the blend layer */
 struct bdfs_mount_opts {
 	__u32   flags;

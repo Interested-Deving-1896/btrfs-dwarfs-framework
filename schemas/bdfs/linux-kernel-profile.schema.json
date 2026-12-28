@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/linux-kernel-profile.schema.json",
+  "title": "BDFS Linux Kernel Profile",
+  "description": "Kernel source/build/module/artifact layout contract. Build, installation and boot activation are performed by other subsystems.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "family", "version", "architecture", "source", "build", "artifacts"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "family": { "enum": ["upstream", "downstream", "vendor", "bdfs-external-module"] },
+    "version": { "type": "string", "minLength": 1 },
+    "architecture": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "revision"],
+      "properties": {
+        "root": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 7 },
+        "patch_series": { "type": "array", "items": { "type": "string" } },
+        "config_fragments": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "output_root", "out_of_tree"],
+      "properties": {
+        "system": { "enum": ["kbuild", "other"] },
+        "output_root": { "type": "string", "minLength": 1 },
+        "out_of_tree": { "type": "boolean" },
+        "toolchain": { "type": "string" },
+        "config_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modules", "headers", "debug_symbols", "boot_artifacts"],
+      "properties": {
+        "modules": { "type": "string" },
+        "headers": { "type": "string" },
+        "debug_symbols": { "type": "string" },
+        "boot_artifacts": { "type": "string" },
+        "package_format": { "type": "string" }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "build_engine": { "const": "LKF" },
+        "lifecycle_engine": { "const": "LKM" }
+      }
+    }
+  }
+}

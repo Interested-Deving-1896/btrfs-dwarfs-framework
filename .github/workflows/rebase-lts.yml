@@ -7,14 +7,17 @@ on:
       base_branch:
         description: "Branch to rebase onto (upstream default)"
         required: false
+        type: string
         default: "master"
       feature_branch:
         description: "Branch whose commits to rebase"
         required: false
+        type: string
         default: "all-features"
       lts_branch:
         description: "Branch to force-push the result to"
         required: false
+        type: string
         default: "lts"
 
 permissions:

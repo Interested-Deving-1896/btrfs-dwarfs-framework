@@ -69,7 +69,6 @@ ALL_POLLUTION_PATHS=(
   "scripts/kde-path-to-gl-id.json"
   "scripts/rl-manifest-to-md.py"
   ".github/workflows/sync-template.yml"
-  ".github/workflows/validate-config.yml"
   ".github/workflows/generate-dep-graph.yml"
   "config/gitlab-subgroups.yml"
   "config/template-consumers.yml"

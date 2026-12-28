@@ -36,7 +36,7 @@ AUTOSNAP_STATEDIR ?= /var/lib/autosnap
 
 .PHONY: all kernel userspace install install-kernel install-userspace \
         install-autosnap uninstall-autosnap \
-        install-gitlab-enhanced install-pin-helper install-bfg \
+        install-gitlab-enhanced install-pin-helper install-bfg check-go \
         submodule-init \
         clean clean-kernel clean-userspace test check fmt
 
@@ -104,19 +104,30 @@ install-post:
 #                      submodule. The bdfs patch (btrfsgit_bdfs_patch) is
 #                      included automatically as part of the package.
 #
-# Requires: go >= 1.21, pip3
+# Requires: Go >= 1.25.0 (pinned integration go.mod), pip3
 # Submodules must be initialised first (make submodule-init).
+
+# Keep this in sync with integrations/gitlab-enhanced/go.mod (the pinned module root).
+GO_MIN_VERSION := 1.25.0
+GO_VERSION := $(shell $(GO) version 2>/dev/null | sed -nE 's/^go version go([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+GO_VERSION_LOWEST := $(shell printf '%s\n' '$(GO_MIN_VERSION)' '$(GO_VERSION)' | sort -V | head -n1)
+
+check-go:
+	@if [ -z "$(GO_VERSION)" ]; then \
+	    echo "ERROR: Go >= $(GO_MIN_VERSION) is required by the pinned gitlab-enhanced go.mod."; \
+	    exit 1; \
+	fi
+	@if [ "$(GO_VERSION_LOWEST)" != "$(GO_MIN_VERSION)" ]; then \
+	    echo "ERROR: Go $(GO_VERSION) is too old; Go >= $(GO_MIN_VERSION) is required."; \
+	    exit 1; \
+	fi
 
 submodule-init:
 	git submodule update --init --recursive integrations/gitlab-enhanced
 	git submodule update --init --recursive integrations/btr-fs-git
 
-install-pin-helper: submodule-init
+install-pin-helper: submodule-init check-go
 	@echo "Building bdfs-pin-helper from integrations/gitlab-enhanced..."
-	@if ! command -v $(GO) >/dev/null 2>&1; then \
-	    echo "ERROR: go not found. Install Go >= 1.21 to build bdfs-pin-helper."; \
-	    exit 1; \
-	fi
 	@mkdir -p build
 	cd $(GLE_DIR) && $(GO) build \
 	    -ldflags "-s -w" \
@@ -125,12 +136,8 @@ install-pin-helper: submodule-init
 	install -Dm755 build/bdfs-pin-helper $(DESTDIR)$(PREFIX)/bin/bdfs-pin-helper
 	@echo "Installed $(PREFIX)/bin/bdfs-pin-helper"
 
-install-gitlab-enhanced-cli: submodule-init
+install-gitlab-enhanced-cli: submodule-init check-go
 	@echo "Building gitlab-enhanced CLI from submodule..."
-	@if ! command -v $(GO) >/dev/null 2>&1; then \
-	    echo "ERROR: go not found. Install Go >= 1.21 to build gitlab-enhanced."; \
-	    exit 1; \
-	fi
 	cd $(GLE_DIR) && $(GO) build \
 	    -ldflags "-s -w" \
 	    -o $(CURDIR)/build/gitlab-enhanced \

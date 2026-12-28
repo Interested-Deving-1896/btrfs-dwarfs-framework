@@ -241,7 +241,8 @@ clone_and_push() {
   local name="$1" clone_url="$2"
   local work_dir
   work_dir=$(mktemp -d)
-  trap "rm -rf '${work_dir}'" RETURN
+  # shellcheck disable=SC2064 # Capture this mktemp path before the function returns.
+  trap "rm -rf -- '${work_dir}'" RETURN
 
   info "  Cloning ${clone_url} ..."
 
@@ -275,7 +276,7 @@ clone_and_push() {
 
   local target_url="https://${GH_TOKEN}@github.com/${TARGET_ORG}/${name}.git"
 
-  cd "$work_dir"
+  cd "$work_dir" || { warn "Could not enter clone directory"; return 1; }
 
   # Source branch-name-conv.sh for platform-safe push
   local script_dir

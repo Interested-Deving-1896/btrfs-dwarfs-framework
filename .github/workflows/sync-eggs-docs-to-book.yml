@@ -12,6 +12,7 @@ on:
       ref:
         description: 'penguins-eggs ref to sync from (default: all-features)'
         required: false
+        type: string
         default: 'all-features'
 
 permissions:

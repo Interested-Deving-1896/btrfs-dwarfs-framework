@@ -37,14 +37,34 @@
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sys/ioctl.h>
+#include <string.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include "bdfs.h"
+#include "btrfs_dwarfs/autosnap.h"
 
 #define AUTOSNAP_PATTERN "autosnap-*"
 #define AUTOSNAP_PREFIX  "autosnap-"
+
+static int delete_btrfs_subvolume(const char *path)
+{
+	const char *argv[] = { "btrfs", "subvolume", "delete", path, NULL };
+	pid_t pid = fork();
+	if (pid < 0)
+		return -errno;
+	if (pid == 0) {
+		execvp(argv[0], (char *const *)argv);
+		_exit(127);
+	}
+	int status;
+	if (waitpid(pid, &status, 0) < 0)
+		return -errno;
+	if (WIFEXITED(status))
+		return WEXITSTATUS(status);
+	return -EIO;
+}
 
 /* ── Partition auto-detection ────────────────────────────────────────────── */
 
@@ -246,8 +266,7 @@ static int cmd_autosnap_delete(struct bdfs_cli *cli, int argc, char *argv[])
 	const char *snap_name = argv[optind];
 
 	/* Reject names that don't look like autosnap snapshots */
-	if (strncmp(snap_name, AUTOSNAP_PREFIX,
-		    strlen(AUTOSNAP_PREFIX)) != 0) {
+	if (!bdfs_autosnap_name_valid(snap_name)) {
 		bdfs_err("'%s' does not look like an autosnap snapshot "
 			 "(expected prefix '" AUTOSNAP_PREFIX "')",
 			 snap_name);
@@ -257,36 +276,20 @@ static int cmd_autosnap_delete(struct bdfs_cli *cli, int argc, char *argv[])
 	uint8_t uuid[16];
 	if (resolve_partition(cli, uuid_arg, uuid) < 0)
 		return 1;
+	(void)uuid;
 
 	/* Build the full subvolume path and delete it */
 	char snap_path[1024];
 	snprintf(snap_path, sizeof(snap_path), "%s/%s",
 		 btrfs_mount, snap_name);
 
-	if (bdfs_cli_open_ctl(cli))
+	/* The snapshot ioctl exposes creation/read-only flags only. Delete via
+	 * the btrfs-progs CLI without shell interpolation of the path. */
+	int rc = delete_btrfs_subvolume(snap_path);
+	if (rc != 0) {
+		bdfs_err("failed to delete snapshot %s (btrfs exit %d)",
+			 snap_path, rc);
 		return 1;
-
-	struct bdfs_ioctl_snapshot_dwarfs_container del_arg;
-	memset(&del_arg, 0, sizeof(del_arg));
-	memcpy(del_arg.partition_uuid, uuid, 16);
-	strncpy(del_arg.snapshot_name, snap_name,
-		sizeof(del_arg.snapshot_name) - 1);
-	del_arg.flags |= BDFS_SNAP_DELETE;
-
-	if (ioctl(cli->ctl_fd, BDFS_IOC_SNAPSHOT_DWARFS_CONTAINER,
-		  &del_arg) < 0) {
-		/*
-		 * Fall back to direct btrfs subvolume delete if the ioctl
-		 * doesn't support BDFS_SNAP_DELETE yet.
-		 */
-		char cmd[1024];
-		snprintf(cmd, sizeof(cmd),
-			 "btrfs subvolume delete '%s' 2>&1", snap_path);
-		int rc = system(cmd);
-		if (rc != 0) {
-			bdfs_err("failed to delete snapshot: %s", snap_path);
-			return 1;
-		}
 	}
 
 	if (!cli->json_output)
@@ -334,8 +337,7 @@ static int cmd_autosnap_rollback(struct bdfs_cli *cli, int argc, char *argv[])
 	}
 	const char *snap_name = argv[optind];
 
-	if (strncmp(snap_name, AUTOSNAP_PREFIX,
-		    strlen(AUTOSNAP_PREFIX)) != 0) {
+	if (!bdfs_autosnap_name_valid(snap_name)) {
 		bdfs_err("'%s' does not look like an autosnap snapshot",
 			 snap_name);
 		return 1;
@@ -548,15 +550,10 @@ static int cmd_autosnap_prune(struct bdfs_cli *cli, int argc, char *argv[])
 	uint8_t uuid[16];
 	if (resolve_partition(cli, uuid_arg, uuid) < 0)
 		return 1;
-
-	if (bdfs_cli_open_ctl(cli))
-		return 1;
-
-	char uuid_str[37];
-	bdfs_uuid_to_str(uuid, uuid_str);
+	(void)uuid;
 
 	/* Socket handler reads flat fields: "subvol", "pattern", "keep",
-	 * "demote_first", "dry_run" — not a nested "args" object. */
+	 * "demote_first", "dry_run", and "compression" — flat request fields. */
 	char req[1024];
 	snprintf(req, sizeof(req),
 		 "{\"cmd\":\"prune\","
@@ -564,10 +561,12 @@ static int cmd_autosnap_prune(struct bdfs_cli *cli, int argc, char *argv[])
 		 "\"pattern\":\"" AUTOSNAP_PATTERN "\","
 		 "\"keep\":%u,"
 		 "\"demote_first\":%s,"
-		 "\"dry_run\":%s}\n",
+		 "\"dry_run\":%s,"
+		 "\"compression\":%u}\n",
 		 btrfs_mount, keep,
 		 (flags & BDFS_PRUNE_DEMOTE_FIRST) ? "true" : "false",
-		 (flags & BDFS_PRUNE_DRY_RUN)      ? "true" : "false");
+		 (flags & BDFS_PRUNE_DRY_RUN)      ? "true" : "false",
+		 compression);
 
 	char resp[4096] = "";
 	int ret = bdfs_cli_send_recv(cli, req, resp, sizeof(resp));

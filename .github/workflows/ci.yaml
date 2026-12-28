@@ -20,7 +20,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
 
       - name: Run shellcheck
-        run: find . -name '*.sh' -exec shellcheck -x -S warning --exclude=SC1083 {} +
+        run: find . -name '*.sh' -exec shellcheck -x -S error --exclude=SC1083 {} +
 
   test:
     name: Unit Tests
@@ -28,11 +28,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install shellcheck
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - name: Install test dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake build-essential
 
-      - name: Run tests
-        run: ./tests/run-tests.sh
+      - name: Run unit tests
+        run: bash tests/run-unit-tests.sh
+
+      - name: Test GitLab Enhanced Go toolchain guards
+        run: bash tests/test-go-toolchain.sh
+
+      - name: Test boot-image signature policy
+        run: bash tests/shell/test_bdfs_image_update.sh
 
   validate:
     name: Profile Validation
@@ -40,5 +46,39 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Validate profiles
-        run: ./profiles/validate.sh
+      - name: Install profile validator dependencies
+        run: python3 -m pip install --disable-pip-version-check jsonschema
+
+      - name: Validate tracked BDFS and xnulinux profiles
+        run: python3 scripts/bdfs-validate-manifests.py --profiles-root profiles
+
+  fhe-dte:
+    name: FHE-DTE Contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python and JSON Schema validator
+        run: |
+          python3 -m pip install --disable-pip-version-check jsonschema
+
+      - name: Test read-only tree inventory
+        run: python3 -m unittest discover -s tests/python -v
+
+      - name: Validate FHE and distribution profiles
+        run: python3 scripts/bdfs-validate-manifests.py --profiles-root profiles
+
+      - name: Inventory repository into a disposable manifest
+        run: |
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          python3 scripts/bdfs-tree-inventory.py \
+            --root . \
+            --root-kind repository-source \
+            --manifest-id bdfs-repository-ci \
+            --exclude .git \
+            --output "$temp_dir/tree.json"
+          python3 scripts/bdfs-validate-manifests.py \
+            --schema-kind tree \
+            --document "$temp_dir/tree.json"

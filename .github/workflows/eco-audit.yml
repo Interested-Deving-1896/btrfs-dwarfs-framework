@@ -15,6 +15,7 @@ on:
       repo:
         description: 'Repo to audit (owner/repo)'
         required: false
+        type: string
         default: 'Interested-Deving-1896/fork-sync-all'
       dry_run:
         description: 'Skip external API calls'
