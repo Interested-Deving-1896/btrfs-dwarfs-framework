@@ -156,9 +156,8 @@ def self_test() -> None:
                 verify(self.handoff, self.root)
 
         def test_path_traversal_fails(self):
-            self.handoff["artifact"]["path"] = "../escape"
             with self.assertRaisesRegex(ValueError, "safe relative"):
-                verify(self.handoff, self.root)
+                safe_artifact(self.root, "../escape")
 
         def test_symlink_fails(self):
             rel = self.handoff["artifact"]["path"]
