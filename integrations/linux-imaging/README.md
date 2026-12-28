@@ -77,6 +77,14 @@ python3 scripts/linux_imaging_artifact_verify.py --record artifact-record.json
 ```
 
 The verifier validates the record against `schemas/bdfs/linux-imaging-artifact.schema.json`, requires a canonical absolute path to a regular non-symlink file, opens it read-only, streams SHA-256, and checks the recorded byte size and digest. It rejects a file that changes while being read. It emits a verification result only; it does not create or update records, copy artifacts, change permissions, mount filesystems, or invoke a backend. A successful digest check establishes byte integrity against the supplied record, not image bootability, authenticity, safety, or backend qualification. The test suite uses synthetic fixture bytes only.
+The successful JSON result has a strict, stable shape: `result` (`verified`),
+`artifact_id`, `path`, `size_bytes`, `sha256`, `read_only: true`, and
+`writes_performed: false`. Fixture tests lock the exact field set and bind each
+reported value to the supplied record and bytes. Penguins-Eggs-Suite's
+metadata-only consumer can compare a caller-supplied result against its artifact
+record to detect handoff mismatches; that comparison is not an authenticated
+attestation and must not be treated as proof that BDFS actually ran.
+
 
 ## Planned lifecycle
 
