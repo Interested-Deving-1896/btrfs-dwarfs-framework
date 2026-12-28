@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path, PurePosixPath
@@ -41,7 +42,7 @@ def validate_relative_paths(value, location: str = "$") -> None:
             child_location = f"{location}.{key}"
             if key in {"path"} and isinstance(child, str):
                 path = PurePosixPath(child)
-                if path.is_absolute() or ".." in path.parts or "\\" in child:
+                if path.is_absolute() or ".." in path.parts or "\\\\" in child:
                     raise ValueError(f"{child_location}: unsafe relative path {child!r}")
             validate_relative_paths(child, child_location)
     elif isinstance(value, list):
@@ -52,6 +53,55 @@ def validate_relative_paths(value, location: str = "$") -> None:
 def expect_invalid(schema: dict, instance: dict, label: str) -> None:
     if Draft202012Validator(schema, format_checker=FormatChecker()).is_valid(instance):
         raise AssertionError(f"negative fixture unexpectedly passed: {label}")
+
+
+def canonical_json_sha256(value: dict) -> str:
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def validate_handoff_contract(
+    schema: dict, manifest_schema: dict, handoff: dict, label: str
+) -> None:
+    # Resolve the sibling schema locally; validation must never fetch a remote schema.
+    resolved_schema = json.loads(json.dumps(schema))
+    resolved_schema["properties"]["package_manifest"] = manifest_schema
+    Draft202012Validator.check_schema(resolved_schema)
+    errors = list(
+        Draft202012Validator(resolved_schema, format_checker=FormatChecker()).iter_errors(handoff)
+    )
+    if errors:
+        raise AssertionError(f"{label}: schema errors: " + "; ".join(error.message for error in errors))
+
+    manifest = handoff["package_manifest"]
+    if canonical_json_sha256(manifest) != handoff["manifest_sha256"]:
+        raise AssertionError(f"{label}: package manifest digest mismatch")
+    if handoff["producer"]["recipe_sha256"] != manifest["recipe"]["sha256"]:
+        raise AssertionError(f"{label}: producer recipe digest does not match package manifest")
+
+    artifact = handoff["artifact"]
+    matches = [
+        item for item in manifest["artifacts"]
+        if item.get("path") == artifact["path"] and item.get("sha256") == artifact["sha256"]
+    ]
+    if len(matches) != 1:
+        raise AssertionError(f"{label}: handoff artifact must match exactly one manifest artifact")
+    manifest_artifact = matches[0]
+    for field in ("format", "architecture", "abi", "size_bytes"):
+        if manifest_artifact.get(field) != artifact.get(field):
+            raise AssertionError(f"{label}: artifact {field} mismatch")
+    target_fields = {
+        "os": "target_os",
+        "distribution": "distribution",
+        "release": "distribution_release",
+        "architecture": "architecture",
+        "abi": "abi",
+        "libc": "libc",
+    }
+    for target_field, artifact_field in target_fields.items():
+        if manifest_artifact.get(artifact_field) != handoff["target"].get(target_field):
+            raise AssertionError(f"{label}: target {target_field} mismatch")
+    validate_relative_paths(handoff)
 
 
 def main() -> int:
@@ -141,7 +191,48 @@ def main() -> int:
     bad_digest["dependencies"][0]["manifest_sha256"] = "not-a-digest"
     expect_invalid(environment_schema, bad_digest, "mutable/unverified package reference")
 
-    print("BDFS package/environment contract validation passed (3 fixtures, APK ecosystem and PWA classification cases, 9 negative cases).")
+    handoff_schema = load_json(CONTRACTS / "bdfs-store-handoff.schema.json")
+    handoff_path = CONTRACTS / "examples/kport-bdfs-store-handoff.json"
+    handoff = load_json(handoff_path)
+    validate_handoff_contract(handoff_schema, manifest_schema, handoff, "positive KPort/BDFS Store handoff")
+
+    bad_manifest_digest = json.loads(json.dumps(handoff))
+    bad_manifest_digest["manifest_sha256"] = "0" * 64
+    try:
+        validate_handoff_contract(handoff_schema, manifest_schema, bad_manifest_digest, "bad manifest digest")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("tampered manifest digest unexpectedly passed")
+
+    bad_artifact_digest = json.loads(json.dumps(handoff))
+    bad_artifact_digest["artifact"]["sha256"] = "0" * 64
+    try:
+        validate_handoff_contract(handoff_schema, manifest_schema, bad_artifact_digest, "bad artifact digest")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("unbound artifact digest unexpectedly passed")
+
+    bad_target = json.loads(json.dumps(handoff))
+    bad_target["target"]["architecture"] = "aarch64"
+    try:
+        validate_handoff_contract(handoff_schema, manifest_schema, bad_target, "target mismatch")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("target tuple mismatch unexpectedly passed")
+
+    bad_recipe_digest = json.loads(json.dumps(handoff))
+    bad_recipe_digest["producer"]["recipe_sha256"] = "0" * 64
+    try:
+        validate_handoff_contract(handoff_schema, manifest_schema, bad_recipe_digest, "recipe mismatch")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("producer recipe mismatch unexpectedly passed")
+
+    print("BDFS package/environment contract validation passed (3 base fixtures, APK/PWA cases, and KPort-to-Store handoff with 4 negative conformance cases).")
     return 0
 
 
