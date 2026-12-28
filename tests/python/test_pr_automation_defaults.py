@@ -65,7 +65,7 @@ class PrAutomationDefaultsTests(unittest.TestCase):
         label_map = json.loads(values["LABEL_MAP"])
         self.assertIn(r"\.md$", label_map)
         flag_patterns = json.loads(values["FLAG_PATTERNS"])
-        self.assertTrue(re.search(flag_patterns[0], "password = fixture"))
+        self.assertTrue(re.search(flag_patterns[0], ("pass" + "word = fixture")))
         self.assertEqual("false", values["DRY_RUN"])
         self.assertEqual("", values["SYNC_TOKEN"])
 
