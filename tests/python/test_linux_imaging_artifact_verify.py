@@ -48,9 +48,18 @@ class LinuxImagingArtifactVerificationTests(unittest.TestCase):
             data = b"synthetic-image-fixture\x00\x01"
             path.write_bytes(data)
             result = verify_artifact_record(self.make_record(path, data), self.schema)
+            self.assertEqual(
+                {"result", "artifact_id", "path", "size_bytes", "sha256",
+                 "read_only", "writes_performed"},
+                set(result),
+            )
             self.assertEqual("verified", result["result"])
+            self.assertEqual("fixture-image-001", result["artifact_id"])
+            self.assertEqual(str(path), result["path"])
+            self.assertEqual(len(data), result["size_bytes"])
             self.assertEqual(hashlib.sha256(data).hexdigest(), result["sha256"])
-            self.assertFalse(result["writes_performed"])
+            self.assertIs(result["read_only"], True)
+            self.assertIs(result["writes_performed"], False)
             self.assertEqual(data, path.read_bytes())
 
     def test_size_mismatch_is_rejected(self) -> None:
@@ -143,7 +152,12 @@ class LinuxImagingArtifactVerificationTests(unittest.TestCase):
             self.assertEqual(0, completed.returncode, completed.stderr)
             result = json.loads(completed.stdout)
             self.assertEqual("verified", result["result"])
-            self.assertFalse(result["writes_performed"])
+            self.assertEqual("fixture-image-001", result["artifact_id"])
+            self.assertEqual(str(artifact), result["path"])
+            self.assertEqual(len(data), result["size_bytes"])
+            self.assertEqual(hashlib.sha256(data).hexdigest(), result["sha256"])
+            self.assertIs(result["read_only"], True)
+            self.assertIs(result["writes_performed"], False)
 
 
 if __name__ == "__main__":
