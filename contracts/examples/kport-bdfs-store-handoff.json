@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "producer": {
+    "system": "KPort",
+    "recipe_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "build_id": "synthetic-kport-build-001"
+  },
+  "consumer": {
+    "system": "BDFS-Store",
+    "ingestion_mode": "immutable-content-addressed"
+  },
+  "target": {
+    "os": "linux",
+    "distribution": "debian",
+    "release": "13",
+    "architecture": "x86_64",
+    "abi": "gnu",
+    "libc": "glibc"
+  },
+  "package_manifest": {
+    "schema_version": "1.0.0",
+    "package": {
+      "name": "example-tool",
+      "version": "1.0.0",
+      "ecosystem": "debian",
+      "license_spdx": "MIT"
+    },
+    "source": {
+      "url": "https://github.com/example/example-tool",
+      "ref": "v1.0.0",
+      "commit": "0123456789abcdef0123456789abcdef01234567"
+    },
+    "recipe": {
+      "path": "recipes/example-tool.json",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "schema_version": "1.0.0"
+    },
+    "build": {
+      "builder": "synthetic-kport-builder",
+      "toolchain": { "dpkg-deb": "1.21.22", "gcc": "13.2.0" },
+      "started_at": "2026-12-27T00:00:00Z",
+      "completed_at": "2026-12-27T00:01:00Z",
+      "build_input_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "artifacts": [{
+      "path": "packages/debian/x86_64/example-tool/1.0.0/example-tool.deb",
+      "format": "deb",
+      "architecture": "x86_64",
+      "abi": "gnu",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size_bytes": 1024,
+      "media_type": "application/vnd.debian.binary-package",
+      "artifact_kind": "native-package",
+      "package_format": "deb",
+      "target_os": "linux",
+      "distribution": "debian",
+      "distribution_release": "13",
+      "libc": "glibc",
+      "package_backend": "dpkg"
+    }],
+    "evidence": {
+      "build": { "status": "passed", "report": "reports/build.json" },
+      "install": { "status": "not_run" },
+      "runtime": { "status": "not_run" },
+      "hardware": { "status": "not_run" }
+    },
+    "provenance": {
+      "workflow_url": "https://github.com/example/example-tool/actions/runs/1",
+      "workflow_run_id": "1",
+      "license_notices": "LICENSE"
+    },
+    "distribution_profile": "artifact-only",
+    "feature_set": [],
+    "omitted_features": ["host-install", "runtime-activation"]
+  },
+  "manifest_sha256": "bb036ec9adb30903dda1e54918dba92c3123022aa355514af14c1533821cffe4",
+  "artifact": {
+    "path": "packages/debian/x86_64/example-tool/1.0.0/example-tool.deb",
+    "format": "deb",
+    "architecture": "x86_64",
+    "abi": "gnu",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "size_bytes": 1024
+  },
+  "verification": {
+    "status": "not-yet-verified",
+    "required_checks": ["manifest-digest", "artifact-digest", "artifact-size", "target-tuple"]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "package": {
+    "name": "example-tool",
+    "version": "1.0.0",
+    "ecosystem": "debian",
+    "license_spdx": "MIT"
+  },
+  "source": {
+    "url": "https://github.com/example/example-tool",
+    "ref": "v1.0.0",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "recipe": {
+    "path": "contracts/examples/hello-world.recipe.json",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "schema_version": "1.0.0"
+  },
+  "build": {
+    "builder": "bdfs-contract-fixture",
+    "toolchain": {"cmake": "3.28.3", "gcc": "13.2.0"},
+    "started_at": "2026-11-27T00:00:00Z",
+    "completed_at": "2026-11-27T00:01:00Z",
+    "build_input_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "artifacts": [
+    {
+      "path": "packages/debian/x86_64/example-tool/1.0.0/example-tool.deb",
+      "format": "deb",
+      "architecture": "x86_64",
+      "abi": "gnu",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size_bytes": 1024,
+      "media_type": "application/vnd.debian.binary-package",
+      "sbom": "sbom.spdx.json"
+    }
+  ],
+  "evidence": {
+    "build": {"status": "passed", "report": "reports/build.json"},
+    "install": {"status": "not_run"},
+    "runtime": {"status": "not_run"},
+    "hardware": {"status": "not_run"}
+  },
+  "provenance": {
+    "workflow_url": "https://github.com/example/example-tool/actions/runs/1",
+    "workflow_run_id": "1",
+    "license_notices": "LICENSE"
+  }
+}

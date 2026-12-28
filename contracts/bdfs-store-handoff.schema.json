@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/contracts/bdfs-store-handoff.schema.json",
+  "title": "BDFS Store Package Handoff",
+  "description": "A declarative, untrusted handoff envelope binding a producer package manifest to an immutable BDFS Store ingestion request. It does not attest that bytes have been received or verified.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "producer", "consumer", "target", "package_manifest", "manifest_sha256", "artifact", "verification"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "producer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["system", "recipe_sha256", "build_id"],
+      "properties": {
+        "system": { "const": "KPort" },
+        "recipe_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "build_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "consumer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["system", "ingestion_mode"],
+      "properties": {
+        "system": { "const": "BDFS-Store" },
+        "ingestion_mode": { "const": "immutable-content-addressed" }
+      }
+    },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["os", "distribution", "release", "architecture", "abi", "libc"],
+      "properties": {
+        "os": { "type": "string", "minLength": 1 },
+        "distribution": { "type": "string", "minLength": 1 },
+        "release": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "minLength": 1 },
+        "abi": { "type": "string", "minLength": 1 },
+        "libc": { "type": "string", "minLength": 1 }
+      }
+    },
+    "package_manifest": { "$ref": "package-manifest.schema.json" },
+    "manifest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "format", "architecture", "sha256", "size_bytes"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "format": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "minLength": 1 },
+        "abi": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "verification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "required_checks"],
+      "properties": {
+        "status": { "const": "not-yet-verified" },
+        "required_checks": {
+          "type": "array", "minItems": 4, "uniqueItems": true,
+          "items": { "type": "string", "enum": ["manifest-digest", "artifact-digest", "artifact-size", "target-tuple"] }
+        }
+      }
+    }
+  }
+}
