@@ -120,3 +120,25 @@ Ownership remains:
 - FSA: orchestration, workflow evidence and policy-gated promotion.
 
 This is contract-level conformance only. It does not prove that a KPort package was actually built, that the referenced artifact bytes exist, that the Store accepted the artifact, or that the package can be installed or run on the target.
+
+
+## Read-only BDFS Store ingestion planner
+
+`scripts/plan-bdfs-store-ingestion.py` consumes a handoff JSON document and a caller-supplied artifact root. It validates the handoff and embedded manifest schemas, recomputes the canonical manifest digest, checks the producer/manifest recipe binding, requires exactly one matching manifest artifact, compares the complete target tuple, and hashes the actual artifact bytes while checking their size.
+
+The planner rejects absolute/traversal paths, Windows separators, symlinked path components and paths resolving outside the supplied root. It reads the artifact only; it does not create or modify Store state. A successful report is labelled `verified-for-planning` and explicitly records that no Store write, installation, activation, signature or attestation occurred. It does not change the producer envelope's `not-yet-verified` status and does not establish Store receipt or package/runtime qualification.
+
+Run the synthetic regression suite with:
+
+```sh
+python3 -m pip install "jsonschema==4.23.0"
+python3 scripts/plan-bdfs-store-ingestion.py --self-test
+```
+
+The tests use a temporary directory and synthetic bytes, covering a positive read-only plan, missing artifact, incorrect byte digest, incorrect byte size, manifest digest tampering, target mismatch, path traversal and symlink rejection. A real handoff can be evaluated without writing state by running:
+
+```sh
+python3 scripts/plan-bdfs-store-ingestion.py --handoff path/to/handoff.json --artifact-root /trusted/received-artifacts
+```
+
+The artifact root must be selected by the caller and should contain only the received handoff payloads. The CLI emits a JSON plan to stdout; it has no Store credentials or write interface. Actual immutable ingestion remains a separate, explicitly authorized and independently reviewed operation.
