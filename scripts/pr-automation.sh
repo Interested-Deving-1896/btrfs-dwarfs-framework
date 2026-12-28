@@ -33,14 +33,9 @@ set -uo pipefail
 : "${REPO:?REPO is required (owner/repo)}"
 : "${PR_NUMBER:?PR_NUMBER is required}"
 
-SYNC_TOKEN="${SYNC_TOKEN:-}"
-REVIEWERS_MAP="${REVIEWERS_MAP:-{}}"
-TEAM_REVIEWERS="${TEAM_REVIEWERS:-{}}"
-AUTO_MERGE_PATTERNS="${AUTO_MERGE_PATTERNS:-[\"^docs/\",\"^README\",\"^CHANGELOG\",\"\\\\.md$\",\"^scripts/update-\",\"^\\.github/workflows/update-\",\"^\\.github/workflows/rotate-\"]}"
-LABEL_MAP="${LABEL_MAP:-{\".github/workflows/\":\"ci\",\"scripts/\":\"scripts\",\"docs/\":\"documentation\",\"README\":\"documentation\",\"\\.md$\":\"documentation\",\"registered-imports\":\"imports\"}}"
-FLAG_PATTERNS="${FLAG_PATTERNS:-[\"password\\\\s*=\",\"secret\\\\s*=\",\"private_key\",\"BEGIN RSA PRIVATE\",\"BEGIN EC PRIVATE\",\"ghp_[a-zA-Z0-9]{36}\",\"glpat-[a-zA-Z0-9_-]{20}\"]}"
-SIZE_THRESHOLDS="${SIZE_THRESHOLDS:-{\"xs\":10,\"s\":50,\"m\":200,\"l\":500}}"
-DRY_RUN="${DRY_RUN:-false}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/pr-automation-defaults.sh
+source "${SCRIPT_DIR}/pr-automation-defaults.sh"
 
 API="https://api.github.com"
 AUTH=(-H "Authorization: token ${GH_TOKEN}" -H "Accept: application/vnd.github+json")
