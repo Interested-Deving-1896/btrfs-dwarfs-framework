@@ -6,6 +6,7 @@ on:
     paths:
       - "contracts/**"
       - "scripts/validate-package-contract.py"
+      - "scripts/plan-bdfs-store-ingestion.py"
       - "doc/package-environment-contract.md"
       - ".github/workflows/validate-package-contract.yml"
   pull_request:
@@ -33,3 +34,4 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/bdfs-contract-venv"
           "$RUNNER_TEMP/bdfs-contract-venv/bin/python" -m pip install --disable-pip-version-check "jsonschema==4.23.0"
           "$RUNNER_TEMP/bdfs-contract-venv/bin/python" scripts/validate-package-contract.py
+          "$RUNNER_TEMP/bdfs-contract-venv/bin/python" scripts/plan-bdfs-store-ingestion.py --self-test
