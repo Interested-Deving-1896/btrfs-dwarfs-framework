@@ -25,6 +25,7 @@ NAMES = (
 
 class PrAutomationDefaultsTests(unittest.TestCase):
     def load_defaults(self, overrides: dict[str, str] | None = None) -> dict[str, str]:
+        self.assertTrue(HELPER.is_file(), f"missing defaults helper: {HELPER}")
         env = os.environ.copy()
         for name in NAMES:
             env.pop(name, None)
