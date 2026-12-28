@@ -8,7 +8,7 @@ set_default() {
     local name="$1"
     local fallback="$2"
     if [[ -z "\${!name:-}" ]]; then
-        declare -g "$name=$fallback"
+        export "$name=$fallback"
     fi
 }
 
