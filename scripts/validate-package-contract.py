@@ -42,7 +42,7 @@ def validate_relative_paths(value, location: str = "$") -> None:
             child_location = f"{location}.{key}"
             if key in {"path"} and isinstance(child, str):
                 path = PurePosixPath(child)
-                if path.is_absolute() or ".." in path.parts or "\\\\" in child:
+                if path.is_absolute() or ".." in path.parts or "\\" in child:
                     raise ValueError(f"{child_location}: unsafe relative path {child!r}")
             validate_relative_paths(child, child_location)
     elif isinstance(value, list):
