@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -20,6 +21,17 @@ ROOT_KINDS = {
     "package-staging", "target-rootfs", "btrfs-metadata",
 }
 SHA256 = re.compile(r"^[a-f0-9]{64}$")
+
+
+def _validate_symlink_target(link_path: str, target: str) -> None:
+    """Reject symlink targets that are absolute or lexically escape the manifest root."""
+    if (not target or target.startswith("/") or "\\" in target or "\x00" in target
+            or re.match(r"^[A-Za-z]:", target)):
+        raise ValueError(f"unsafe symlink target {target!r} for {link_path!r}")
+    parent = link_path.rpartition("/")[0] or "."
+    resolved = posixpath.normpath(posixpath.join(parent, target))
+    if resolved == ".." or resolved.startswith("../") or resolved.startswith("/"):
+        raise ValueError(f"symlink target {target!r} escapes manifest root at {link_path!r}")
 
 
 def load_manifest(path: Path) -> dict[str, Any]:
@@ -61,8 +73,11 @@ def load_manifest(path: Path) -> dict[str, Any]:
                 raise ValueError(f"{path}: invalid file size for {rel!r}")
             if not isinstance(entry.get("sha256"), str) or not SHA256.fullmatch(entry["sha256"]):
                 raise ValueError(f"{path}: invalid SHA-256 for {rel!r}")
-        if entry["type"] == "symlink" and not isinstance(entry.get("symlink_target"), str):
-            raise ValueError(f"{path}: missing symlink target for {rel!r}")
+        if entry["type"] == "symlink":
+            target = entry.get("symlink_target")
+            if not isinstance(target, str):
+                raise ValueError(f"{path}: missing symlink target for {rel!r}")
+            _validate_symlink_target(rel, target)
         indexed[rel] = entry
     for rel, entry in indexed.items():
         parent = rel.rpartition("/")[0]
@@ -85,6 +100,14 @@ def compare(expected: dict[str, Any], actual: dict[str, Any], plan_id: str | Non
     observed = actual.get("_entries_by_path") or {
         entry["path"]: entry for entry in actual.get("entries", [])
     }
+    # compare() is also a public in-memory API; validate here as well as during
+    # file loading so callers cannot bypass symlink containment checks.
+    for rel, entry in list(wanted.items()) + list(observed.items()):
+        if entry.get("type") == "symlink":
+            target = entry.get("symlink_target")
+            if not isinstance(target, str):
+                raise ValueError(f"missing symlink target for {rel!r}")
+            _validate_symlink_target(rel, target)
     operations: list[dict[str, Any]] = []
 
     def add(action: str, path: str, *, before: Any = None, after: Any = None,
