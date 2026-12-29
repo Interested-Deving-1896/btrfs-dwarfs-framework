@@ -10,7 +10,7 @@ LACT is an optional Linux GPU information, monitoring and configuration applicat
 - License: MIT (retain upstream attribution and license notices).
 - Upstream API contract: [docs/API.md](https://github.com/ilya-zlobintsev/LACT/blob/master/docs/API.md)
 
-The pin is a reproducibility reference, not a claim that the fork has no divergence. Re-audit fork/upstream commits and package provenance before updating the pin or shipping it.
+The pin is the current downstream fork `master` head, not a claim that the fork is fully current. A live compare on 2026-12-29 found upstream `master` one commit ahead (`3d608cbe70aa615bb5bf01610cee757ae90896c9`, `fix: instruction cache labeled as data (#1314)`); the downstream fork still points at the pinned commit. Keep the pin explicit and do not claim fork/upstream parity. Re-audit and deliberately synchronize the fork before adopting the upstream-only change or shipping a package.
 
 ## API safety boundary
 
