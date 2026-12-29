@@ -81,5 +81,60 @@ class TreeDiffPlanTests(unittest.TestCase):
             MODULE.compare(base, manifest("two", [], profile_id="other"))
 
 
+    def test_rejects_absolute_empty_and_drive_qualified_symlink_targets(self):
+        targets = ("/etc/passwd", "", "C:/Windows", "C:relative", "\\\\server\\share")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad-symlink.json"
+            for target in targets:
+                document = manifest("bad-symlink", [
+                    {"path": "etc/link", "type": "symlink", "mode": "0777",
+                     "symlink_target": target},
+                ])
+                path.write_text(json.dumps(document))
+                with self.subTest(target=target), self.assertRaises(ValueError):
+                    MODULE.load_manifest(path)
+
+    def test_rejects_symlink_targets_that_escape_manifest_root(self):
+        cases = (
+            ("link", "../escape"),
+            ("a/link", "../../escape"),
+            ("a/b/link", "../../../escape"),
+            ("a/b/link", "../../../../escape"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "escaping-symlink.json"
+            for link_path, target in cases:
+                document = manifest("escaping-link", [
+                    {"path": link_path, "type": "symlink", "mode": "0777",
+                     "symlink_target": target},
+                ])
+                path.write_text(json.dumps(document))
+                with self.subTest(link_path=link_path, target=target), self.assertRaises(ValueError):
+                    MODULE.load_manifest(path)
+
+    def test_accepts_safe_in_root_relative_symlink_targets(self):
+        cases = (("var/link", "../new"), ("a/b/link", "../../safe"),
+                 ("a/b/link", "../sibling"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "safe-symlink.json"
+            for link_path, target in cases:
+                document = manifest("safe-link", [
+                    {"path": link_path, "type": "symlink", "mode": "0777",
+                     "symlink_target": target},
+                ])
+                path.write_text(json.dumps(document))
+                with self.subTest(link_path=link_path, target=target):
+                    loaded = MODULE.load_manifest(path)
+                    self.assertEqual(loaded["_entries_by_path"][link_path]["symlink_target"], target)
+
+    def test_compare_revalidates_symlinks_in_expected_and_actual_manifests(self):
+        unsafe = {"path": "etc/link", "type": "symlink", "mode": "0777",
+                  "symlink_target": "/outside"}
+        with self.subTest(manifest="expected"), self.assertRaises(ValueError):
+            MODULE.compare(manifest("expected", [unsafe]), manifest("actual", []))
+        with self.subTest(manifest="actual"), self.assertRaises(ValueError):
+            MODULE.compare(manifest("expected", []), manifest("actual", [unsafe]))
+
+
 if __name__ == "__main__":
     unittest.main()
