@@ -1,0 +1,35 @@
+name: Validate BDFS Integration Registry
+
+on:
+  pull_request:
+    paths:
+      - "integrations/registry/**"
+      - "scripts/bdfs-validate-integration-registry.py"
+      - "tests/python/test_bdfs_integration_registry.py"
+      - ".github/workflows/integration-registry.yml"
+  push:
+    branches: [main]
+    paths:
+      - "integrations/registry/**"
+      - "scripts/bdfs-validate-integration-registry.py"
+      - "tests/python/test_bdfs_integration_registry.py"
+      - ".github/workflows/integration-registry.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate registry and pinned gitlinks (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install schema and test dependencies
+        run: python3 -m pip install --disable-pip-version-check jsonschema
+      - name: Validate registry against checked-out Git tree
+        run: python3 scripts/bdfs-validate-integration-registry.py --verify-gitlinks
+      - name: Run offline registry tests
+        run: python3 -m unittest discover -s tests/python -p 'test_bdfs_integration_registry.py' -v
