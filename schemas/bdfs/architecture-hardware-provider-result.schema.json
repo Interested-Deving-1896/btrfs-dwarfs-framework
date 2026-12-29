@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/schemas/bdfs/architecture-hardware-provider-result.schema.json",
+  "title": "BDFS AAHE provider result envelope",
+  "description": "A bounded, read-only observation envelope emitted by an admitted AAHE provider. Provider results cannot assert qualification states.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "provider_id",
+    "domain",
+    "interface",
+    "interface_version",
+    "access",
+    "status",
+    "collected_at",
+    "observations"
+  ],
+  "properties": {
+    "contract_version": { "const": "1.0.0" },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+    },
+    "domain": {
+      "enum": [
+        "cpu", "gpu", "npu", "tpu", "os-userspace", "kernel",
+        "firmware-boot", "driver", "runtime", "rootfs-image", "system"
+      ]
+    },
+    "interface": { "type": "string", "minLength": 1 },
+    "interface_version": { "type": "string", "minLength": 1 },
+    "access": { "const": "read-only" },
+    "status": {
+      "enum": ["success", "partial", "unavailable", "unsupported", "error"]
+    },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "source_revision": { "type": "string", "minLength": 1 },
+    "observations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/observation" }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation_id", "subject", "state"],
+      "properties": {
+        "observation_id": { "type": "string", "minLength": 1 },
+        "subject": { "type": "string", "minLength": 1 },
+        "state": { "enum": ["observed", "detected", "unknown"] },
+        "value": {},
+        "unit": { "type": "string" },
+        "scope": { "type": "string", "minLength": 1 },
+        "evidence_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
