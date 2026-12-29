@@ -95,3 +95,19 @@ view without modifying the immutable base.
 For persistent changes, use `bdfs dev commit` to save the workspace state,
 then rebuild the IncusOS image via the upstream
 [mkosi](https://github.com/systemd/mkosi)-based build system.
+
+
+## Incus Engine Subsystem (IES) relationship
+
+The IncusOS adapter is also an IES consumer. IES is the shared cross-platform Incus architecture and contract-coordination layer; it does not replace the Incus daemon, the IncusOS update mechanism, or BDFS workspace/archive functions.
+
+**Current integration state: registered / contract-only.** The IES repository currently publishes a component registry and architecture documentation, not a stable runtime API or executable service interface. Therefore this adapter does not call an assumed IES endpoint and does not claim that IES currently performs its Incus operations.
+
+The boundaries are:
+
+- BDFS continues to own workspaces, snapshots, DwarFS export/import and BDFS-specific state.
+- IncusOS continues to own its immutable-root and update lifecycle.
+- IES owns cross-platform component relationships and the future shared Incus contracts.
+- The local Incus CLI remains the operational path until a versioned IES API/SDK and conformance suite exist.
+
+A future IES adapter must negotiate the provider version and individual capabilities, reject unknown or stale contract evidence, and keep BDFS-only operations usable when IES is absent. See [the BDFS IES integration contract](../incus-engine-subsystem/README.md).

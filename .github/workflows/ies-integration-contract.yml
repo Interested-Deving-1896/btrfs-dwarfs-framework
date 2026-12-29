@@ -1,0 +1,35 @@
+name: IES Integration Contract
+
+on:
+  pull_request:
+    paths:
+      - "integrations/incus-engine-subsystem/**"
+      - "integrations/incus-os/README.md"
+      - "scripts/validate-ies-integration.py"
+      - "tests/python/test_ies_integration_contract.py"
+      - ".github/workflows/ies-integration-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "integrations/incus-engine-subsystem/**"
+      - "integrations/incus-os/README.md"
+      - "scripts/validate-ies-integration.py"
+      - "tests/python/test_ies_integration_contract.py"
+      - ".github/workflows/ies-integration-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Python
+        run: |
+          python3 -m pip install --disable-pip-version-check PyYAML
+      - name: Validate IES registration
+        run: python3 scripts/validate-ies-integration.py
+      - name: Run positive and negative contract tests
+        run: python3 -m unittest tests/python/test_ies_integration_contract.py -v

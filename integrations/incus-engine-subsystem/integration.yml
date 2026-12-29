@@ -1,0 +1,34 @@
+schema_version: 1
+integration:
+  id: incus-engine-subsystem
+  name: Incus Engine Subsystem
+  provider:
+    repository: Interested-Deving-1896/Incus-Engine-Subsystem
+    default_branch: main
+    role: cross-platform-incus-contract-and-architecture-provider
+  consumer:
+    repository: Interested-Deving-1896/btrfs-dwarfs-framework
+    integration_directory: integrations/incus-engine-subsystem
+    related_integrations:
+      - integrations/incus-os
+  relationship:
+    mode: optional
+    status: contract-only
+    runtime_api: not-published
+    source_vendoring: false
+    bdfs_independent_operations: true
+  ownership:
+    bdfs:
+      - btrfs-and-dwarfs-workspaces
+      - snapshots-and-archives
+      - incusos-workspace-export-import
+    ies:
+      - cross-platform-component-registry
+      - shared-incus-integration-contracts
+      - cross-repository-compatibility-coordination
+  safety:
+    delegate_operations: false
+    require_versioned_contract: true
+    require_capability_negotiation: true
+    fail_closed_on_unknown_contract: true
+    preserve_local_incus_fallback: true
