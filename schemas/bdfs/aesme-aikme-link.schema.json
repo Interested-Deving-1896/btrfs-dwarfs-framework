@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/aesme-aikme-link.schema.json",
+  "title": "BDFS AESME-AIKME Opaque Profile Governance Link",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "profile_ref",
+    "governance_record_ref",
+    "profile_provider_id",
+    "governance_provider_id",
+    "relationship_state",
+    "authorization",
+    "data_boundary",
+    "provenance"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "profile_ref": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 256,
+      "description": "Opaque AESME profile reference; never a subscriber identifier or profile credential."
+    },
+    "governance_record_ref": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 256,
+      "description": "Opaque AIKME governance-record reference; never key material."
+    },
+    "profile_provider_id": {
+      "type": "string",
+      "pattern": "^bdfs\\.aesme\\.[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "governance_provider_id": {
+      "type": "string",
+      "pattern": "^bdfs\\.aikme\\.[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "relationship_state": {
+      "enum": ["pending", "associated", "retired", "revoked", "unknown"]
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["purpose", "approval_ref", "expires_at"],
+      "properties": {
+        "purpose": {"type": "string", "minLength": 1, "maxLength": 256},
+        "approval_ref": {"type": "string", "minLength": 1, "maxLength": 256},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "data_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subscriber_identifier_present", "credential_material_present"],
+      "properties": {
+        "subscriber_identifier_present": {"const": false},
+        "credential_material_present": {"const": false}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_revision", "observed_at"],
+      "properties": {
+        "source_revision": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "evidence_ref": {"type": "string", "maxLength": 256}
+      }
+    }
+  },
+  "propertyNames": {
+    "not": {
+      "pattern": "^(?:[iI][mM][sS][iI]|[kK][iI]|[oO][pP][cC]|[eE][kK][iI]|[iI][cC][cC][iI][dD]|[eE][iI][dD]|[pP][iI][nN]|[pP][uU][kK]|[sS][eE][cC][rR][eE][t]|[aA][uU][tT][hH][eE][nN][tT][iI][cC][aA][tT][iI][oO][nN][_ -]?[kK][eE][yY]|[rR][aA][wW][_ -]?[iI][dD][eE][nN][tT][iI][fF][iI][eE][rR])$"
+    }
+  }
+}
