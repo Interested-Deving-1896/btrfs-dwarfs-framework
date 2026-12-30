@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework/blob/main/schemas/penguins-eggs-integrations-catalogue-snapshot.schema.json",
+  "title": "BDFS Penguins-eggs integrations catalogue snapshot",
+  "description": "Caller-supplied, metadata-only snapshot for offline compatibility assessment. It is not an executable plugin manifest or permission grant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalogue", "host", "entries", "assessment"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "catalogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "revision"],
+      "properties": {
+        "repository": { "const": "Interested-Deving-1896/penguins-eggs-integrations" },
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bdfs_version", "os", "architecture"],
+      "properties": {
+        "bdfs_version": { "type": "string", "minLength": 1 },
+        "os": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "execution_policy", "limitations"],
+      "properties": {
+        "state": { "const": "unverified" },
+        "execution_policy": { "const": "metadata-only" },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "category", "path", "declared_capabilities", "requested_permissions", "compatibility"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$" },
+        "category": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)[A-Za-z0-9._/-]+$" },
+        "version": { "type": "string" },
+        "declared_capabilities": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "requested_permissions": {
+          "type": "array",
+          "items": {
+            "enum": ["read-filesystem", "write-filesystem", "mount", "privileged", "network", "package-management", "execute"]
+          },
+          "uniqueItems": true
+        },
+        "compatibility": { "enum": ["compatible", "incompatible", "unknown"] },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}
