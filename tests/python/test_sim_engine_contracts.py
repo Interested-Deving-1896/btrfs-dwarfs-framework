@@ -25,7 +25,7 @@ class SimEngineContractTests(unittest.TestCase):
     def test_provider_operations_are_allowlisted(self):
         operations = PROVIDER["properties"]["operations"]["items"]["enum"]
         self.assertIn("read-inventory", operations)
-        self.assertIn("operator-authorized-transfer", ["operator-authorized-transfer"] if "operator-authorized-transfer" in operations else [])
+        self.assertIn("transfer-profile", operations)
         self.assertNotIn("clone-credentials", operations)
 
     def test_profile_records_separate_mirror_from_transfer(self):
@@ -37,7 +37,7 @@ class SimEngineContractTests(unittest.TestCase):
         self.assertEqual(replication["credential_material_present"], {"const": False})
         self.assertIn("propertyNames", PROFILE)
         pattern = PROFILE["propertyNames"]["not"]["pattern"]
-        for term in ("imsi", "iccid", "eid", "ki", "puk", "pin", "activation", "private"):
+        for term in ("[iI][mM][sS][iI]", "[iI][cC][cC][iI][dD]", "[eE][iI][dD]", "[kK][iI]", "[pP][uU][kK]", "[pP][iI][nN]", "[aA][cC][tT][iI][vV][aA][tT][iI][oO][nN]", "[pP][rR][iI][vV][aA][tT][eE]"):
             self.assertIn(term, pattern)
 
     def test_profile_state_does_not_claim_live_connectivity(self):
