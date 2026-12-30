@@ -4,7 +4,8 @@ BDFS may provide content-addressed storage and isolated snapshot facilities for 
 
 ## Pinned source
 - Commit/tree: a9d52cd52f439085d5bcb306a8c318cd258878e9
-- 54,740 entries (50,550 blobs; 4,190 trees); 535,256,474 aggregate blob bytes.
+- The earlier recursive inventory recorded 54,740 entries (50,550 blobs; 4,190 trees) and 535,256,474 aggregate blob bytes.
+- The pinned `notes/` tree (`4ecb18cf25e7c2165de5a44781afb575aa3b4a35`) contains **223 numbered topic directories**. The earlier description of this as “one substantive note” was inaccurate and is withdrawn. Detailed static soundness/generated-vector review has so far focused on `000001-threshold-ml-dsa`; the other topics remain subject to their own inventory and review.
 - No source code or scripts were executed or imported.
 
 ## Storage and integrity
