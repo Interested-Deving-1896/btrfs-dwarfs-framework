@@ -101,7 +101,7 @@ Run the new tests with:
 
 ```bash
 python3 -m pip install jsonschema
-python3 -m unittest tests/python/test_networking_schemas.py -v
+python3 -m unittest discover -s tests/python -p 'test_networking_schemas.py' -v
 ```
 
 The fixtures are synthetic and prove only contract validation. They do not prove network connectivity, driver support, radio operation, hardware compatibility, security, or runtime qualification.
