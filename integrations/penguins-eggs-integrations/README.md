@@ -2,7 +2,7 @@
 
 ## Status
 
-Architecture registration only. This directory does not yet contain an executable adapter. The initial implementation must begin with read-only discovery and contract validation.
+Architecture registration plus an initial offline contract fixture. This directory does not contain an executable adapter. The catalogue snapshot schema defines a caller-supplied metadata envelope; it is not a claim that the upstream catalogue currently publishes this schema or machine-readable manifests.
 
 ## Upstream integration contract
 
@@ -10,6 +10,18 @@ Architecture registration only. This directory does not yet contain an executabl
 - First-party consumers/generations: https://github.com/Interested-Deving-1896/penguins-eggs and https://github.com/Interested-Deving-1896/oa-tools
 - BDFS host: https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework
 - GME coordination: https://github.com/Interested-Deving-1896/penguins-eggs/issues/27
+
+## Initial metadata-only contract
+
+The proposed BDFS-side snapshot contract is defined in [the JSON Schema](../../schemas/penguins-eggs-integrations-catalogue-snapshot.schema.json), with synthetic regression fixtures in [test_penguins_eggs_catalogue_snapshot.py](../../tests/python/test_penguins_eggs_catalogue_snapshot.py).
+
+- Bind every snapshot to the canonical catalogue repository and a full immutable 40-character commit SHA.
+- Describe entries using stable IDs, category, relative source path, declared capabilities, requested permission labels, and an explicit compatibility result.
+- Reject absolute/traversing/backslash paths, unknown fields, unknown permission labels, mutable catalogue refs, and any assessment state other than `unverified`.
+- Require `execution_policy: metadata-only`; descriptor contents are data, never commands or import targets.
+- Keep unsupported or unverified compatibility distinct from a positive capability qualification.
+
+The tests use synthetic data only. They do not fetch the catalogue, inspect upstream plugin source, execute plugins, establish compatibility, or authenticate provenance. The schema is a BDFS proposal and must not be represented as an upstream-published manifest contract.
 
 ## Intended responsibilities
 
@@ -30,10 +42,10 @@ Architecture registration only. This directory does not yet contain an executabl
 
 ## Implementation sequence
 
-- [ ] Define BDFS adapter manifest and host capability contract.
-- [ ] Add schema validation and fixture tests for valid, invalid, unsupported, and malicious descriptors.
+- [x] Define an initial BDFS-owned metadata-only catalogue snapshot schema and synthetic negative/positive fixtures.
+- [ ] Confirm a stable upstream manifest contract with the catalogue maintainers; do not infer one from source-directory layout.
 - [ ] Implement read-only discovery and compatibility reporting.
-- [ ] Add dry-run planning and provenance records.
+- [ ] Add deterministic dry-run planning and authenticated provenance records.
 - [ ] Pilot a non-destructive export/import workflow against disposable test workspaces.
 - [ ] Add Btrfs snapshot and DwarFS workflows only after isolated tests and explicit operation authorization.
 - [ ] Document supported core generations, adapter versions, distributions, architectures, and limitations.
