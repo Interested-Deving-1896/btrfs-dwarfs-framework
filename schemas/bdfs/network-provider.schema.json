@@ -5,50 +5,196 @@
   "description": "Provider-neutral declaration of a network provider. A manifest is descriptive; it does not authorize or execute operations.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "provider_id", "name", "domain", "provider_version", "source", "capabilities", "operation_classes", "safety"],
+  "required": [
+    "schema_version",
+    "provider_id",
+    "name",
+    "domain",
+    "provider_version",
+    "source",
+    "capabilities",
+    "operation_classes",
+    "safety"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
-    "provider_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 128 },
-    "domain": {
-      "enum": ["inventory", "diagnostics", "wifi-client", "access-point", "network-services", "provisioning", "transport", "radio-hardware", "wireless-sensing", "edge-integration"]
+    "schema_version": {
+      "const": "1.0.0"
     },
-    "provider_version": { "type": "string", "minLength": 1 },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "domain": {
+      "enum": [
+        "inventory",
+        "diagnostics",
+        "wifi-client",
+        "access-point",
+        "network-services",
+        "provisioning",
+        "transport",
+        "radio-hardware",
+        "wireless-sensing",
+        "edge-integration"
+      ]
+    },
+    "provider_version": {
+      "type": "string",
+      "minLength": 1
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["repository", "revision"],
+      "required": [
+        "repository",
+        "revision"
+      ],
       "properties": {
-        "repository": { "type": "string", "format": "uri" },
-        "revision": { "type": "string", "minLength": 7 },
-        "license_expression": { "type": "string" },
-        "license_review": { "enum": ["not-reviewed", "review-required", "approved", "restricted", "unknown"] }
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 7
+        },
+        "license_expression": {
+          "type": "string"
+        },
+        "license_review": {
+          "enum": [
+            "not-reviewed",
+            "review-required",
+            "approved",
+            "restricted",
+            "unknown"
+          ]
+        }
       }
     },
     "capabilities": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-z][a-z0-9._-]{1,95}$" }
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9._-]{1,95}$"
+      }
     },
     "operation_classes": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["observe", "diagnose", "plan", "mutate", "flash-firmware", "collect-sensing-data"] }
+      "items": {
+        "enum": [
+          "observe",
+          "diagnose",
+          "plan",
+          "mutate",
+          "flash-firmware",
+          "collect-sensing-data"
+        ]
+      }
     },
     "safety": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["enabled_by_default", "requires_explicit_enablement", "requires_operator_approval", "network_listener"],
+      "required": [
+        "enabled_by_default",
+        "requires_explicit_enablement",
+        "requires_operator_approval",
+        "network_listener"
+      ],
       "properties": {
-        "enabled_by_default": { "const": false },
-        "requires_explicit_enablement": { "const": true },
-        "requires_operator_approval": { "type": "boolean" },
-        "network_listener": { "enum": ["none", "loopback-only", "explicitly-configured"] },
-        "secrets_mode": { "enum": ["none", "secret-reference-only"] },
-        "sensing_consent_required": { "type": "boolean" },
-        "notes": { "type": "string", "maxLength": 2000 }
+        "enabled_by_default": {
+          "const": false
+        },
+        "requires_explicit_enablement": {
+          "const": true
+        },
+        "requires_operator_approval": {
+          "type": "boolean"
+        },
+        "network_listener": {
+          "enum": [
+            "none",
+            "loopback-only",
+            "explicitly-configured"
+          ]
+        },
+        "secrets_mode": {
+          "enum": [
+            "none",
+            "secret-reference-only"
+          ]
+        },
+        "sensing_consent_required": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation_classes": {
+            "contains": {
+              "enum": [
+                "mutate",
+                "flash-firmware"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operation_classes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "safety": {
+            "properties": {
+              "requires_operator_approval": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation_classes": {
+            "contains": {
+              "const": "collect-sensing-data"
+            }
+          }
+        },
+        "required": [
+          "operation_classes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "safety": {
+            "properties": {
+              "sensing_consent_required": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
