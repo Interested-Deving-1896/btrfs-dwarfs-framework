@@ -1,6 +1,7 @@
 import copy
 import json
 import pathlib
+import re
 import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -84,13 +85,20 @@ class AikmeGovernanceContractTests(unittest.TestCase):
         self.assertNotIn("key-generated", states)
         self.assertNotIn("key-recovered", states)
 
-    def test_schema_rejects_sensitive_field_names(self):
+    def test_schema_rejects_sensitive_field_names_without_false_substring_matches(self):
         record = synthetic_record()
         record["imsi"] = "synthetic-placeholder"
         self.assertFalse(self.validator.is_valid(record))
         record = synthetic_record()
         record["Ki"] = "synthetic-placeholder"
         self.assertFalse(self.validator.is_valid(record))
+
+        # The denylist matches complete property names, not harmless substrings.
+        pattern = SCHEMA["propertyNames"]["not"]["pattern"]
+        self.assertIsNotNone(re.search(pattern, "imsi"))
+        self.assertIsNotNone(re.search(pattern, "Ki"))
+        self.assertIsNone(re.search(pattern, "tracking_id"))
+        self.assertIsNone(re.search(pattern, "key_ref"))
 
     def test_every_record_requires_policy_and_authorization_evidence(self):
         self.assertIn("policy_ref", SCHEMA["required"])
