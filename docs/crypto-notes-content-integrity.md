@@ -28,6 +28,12 @@ The note's own soundness account says its proof coverage varies by design: many 
 
 The research also identifies nonce reuse, cloned processes, restored disks, rollback, stale counters, missing erasure and committee/key misbinding as security hazards. Any future isolated workspace must therefore be treated as a research sandbox only: no production keys, no signing service, no persistent secret state, no network, no shared runner credentials, and no automatic promotion. A content digest or immutable snapshot protects byte identity; it does not enforce protocol duties or protect runtime secrets.
 
+
+
+## Verified input provenance
+
+The canonical Framework audit records independent byte-level verification of all 19 SHA-256 input digests in the pinned threshold ML-DSA `cases.txt` header against exact upstream refs. This is static provenance correlation for the current small input set only; it does not establish legal rights, output correctness, cryptographic security, or authorization to execute. See [the Framework generated-vector provenance audit](https://github.com/Interested-Deving-1896/Agnostic-Unified-AI-Agent-Framework/blob/main/docs/crypto-notes/generated-vector-provenance-audit.md).
+
 ## Shared provenance manifest
 
 BDFS manifests should serialize the canonical Framework provenance schema v1.0.0: [`crypto-research-artifact.schema.json`](https://github.com/Interested-Deving-1896/Agnostic-Unified-AI-Agent-Framework/blob/main/schemas/crypto-research-artifact.schema.json). Preserve Git tree/blob identity separately from optional SHA-256 content digests. Schema validation confirms record shape only; it does not authenticate the source, clear licensing, or prove cryptographic correctness. Immutable storage must preserve unknown and unreviewed states without upgrading them.
