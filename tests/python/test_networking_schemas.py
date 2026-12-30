@@ -81,6 +81,19 @@ class NetworkContractSchemaTests(unittest.TestCase):
         provider["safety"]["requires_explicit_enablement"] = False
         self.assertTrue(list(self.provider_validator.iter_errors(provider)))
 
+    def test_mutating_provider_requires_operator_approval(self) -> None:
+        provider = valid_provider()
+        provider["operation_classes"].append("mutate")
+        provider["safety"]["requires_operator_approval"] = False
+        self.assertTrue(list(self.provider_validator.iter_errors(provider)))
+
+    def test_sensing_provider_requires_consent(self) -> None:
+        provider = valid_provider()
+        provider["domain"] = "wireless-sensing"
+        provider["operation_classes"].append("collect-sensing-data")
+        provider["safety"]["sensing_consent_required"] = False
+        self.assertTrue(list(self.provider_validator.iter_errors(provider)))
+
     def test_unknown_operation_class_is_rejected(self) -> None:
         provider = valid_provider()
         provider["operation_classes"].append("execute-arbitrary-command")
@@ -97,6 +110,11 @@ class NetworkContractSchemaTests(unittest.TestCase):
     def test_credentials_are_not_allowed_as_top_level_fields(self) -> None:
         observation = valid_observation()
         observation["password"] = "must-not-be-recorded"
+        self.assertTrue(list(self.observation_validator.iter_errors(observation)))
+
+    def test_secret_like_data_keys_are_rejected(self) -> None:
+        observation = valid_observation()
+        observation["data"]["wifi_password"] = "must-not-be-recorded"
         self.assertTrue(list(self.observation_validator.iter_errors(observation)))
 
     def test_detected_does_not_claim_connected(self) -> None:
