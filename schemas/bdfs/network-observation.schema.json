@@ -82,7 +82,7 @@
       },
       "propertyNames": {
         "not": {
-          "pattern": "(?i)(password|passwd|secret|token|private.?key|credential|psk)"
+          "pattern": "([Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Pp][Aa][Ss][Ss][Ww][Dd]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Tt][Oo][Kk][Ee][Nn]|[Pp][Rr][Ii][Vv][Aa][Tt][Ee].?[Kk][Ee][Yy]|[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll]|[Pp][Ss][Kk])"
         }
       }
     },
