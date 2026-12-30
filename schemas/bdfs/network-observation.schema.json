@@ -5,34 +5,117 @@
   "description": "Timestamped, source-attributed network inventory or diagnostic evidence. It must not contain credentials, keys, packet payloads, or personal sensing data.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "observation_id", "observed_at", "provider_id", "kind", "state", "confidence", "data", "provenance"],
+  "required": [
+    "schema_version",
+    "observation_id",
+    "observed_at",
+    "provider_id",
+    "kind",
+    "state",
+    "confidence",
+    "data",
+    "provenance"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
-    "observation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-    "observed_at": { "type": "string", "format": "date-time" },
-    "provider_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
-    "kind": {
-      "enum": ["interface", "link", "address", "route", "dns-config", "wifi-capability", "access-point", "network-service", "transport", "diagnostic", "sensing-capability"]
+    "schema_version": {
+      "const": "1.0.0"
     },
-    "state": { "enum": ["detected", "available", "connected", "degraded", "unavailable", "unknown", "not-tested"] },
-    "confidence": { "enum": ["low", "medium", "high"] },
+    "observation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "kind": {
+      "enum": [
+        "interface",
+        "link",
+        "address",
+        "route",
+        "dns-config",
+        "wifi-capability",
+        "access-point",
+        "network-service",
+        "transport",
+        "diagnostic",
+        "sensing-capability"
+      ]
+    },
+    "state": {
+      "enum": [
+        "detected",
+        "available",
+        "connected",
+        "degraded",
+        "unavailable",
+        "unknown",
+        "not-tested"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
     "data": {
       "type": "object",
       "description": "Provider-normalized, non-secret fields for the observation.",
       "additionalProperties": {
-        "type": ["string", "number", "integer", "boolean", "null", "array", "object"]
+        "type": [
+          "string",
+          "number",
+          "integer",
+          "boolean",
+          "null",
+          "array",
+          "object"
+        ]
+      },
+      "propertyNames": {
+        "not": {
+          "pattern": "(?i)(password|passwd|secret|token|private.?key|credential|psk)"
+        }
       }
     },
     "provenance": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["provider_version", "source_revision", "method"],
+      "required": [
+        "provider_version",
+        "source_revision",
+        "method"
+      ],
       "properties": {
-        "provider_version": { "type": "string", "minLength": 1 },
-        "source_revision": { "type": "string", "minLength": 7 },
-        "method": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "evidence_uri": { "type": "string", "format": "uri" },
-        "notes": { "type": "string", "maxLength": 2000 }
+        "provider_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 7
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "evidence_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        }
       }
     }
   }
