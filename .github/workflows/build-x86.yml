@@ -10,12 +10,14 @@ on:
   pull_request:
     branches: [main]
     paths:
+      # Only run for files that belong to the XanMod kernel build pipeline.
+      # Avoid broad scripts/** and workflow-file matches: they caused unrelated
+      # BDFS changes to create skipped XanMod build checks in this repository.
       - 'build.sh'
-      - 'kernel/**'
+      - 'kernel/fetch.sh'
       - 'patches/**'
       - 'configs/**'
-      - 'scripts/**'
-      - '.github/workflows/build-x86.yml'
+      - 'scripts/apply-patches.sh'
   workflow_dispatch:
     inputs:
       branch:
