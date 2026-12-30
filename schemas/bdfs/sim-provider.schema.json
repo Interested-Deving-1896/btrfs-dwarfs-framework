@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/sim-provider.schema.json",
+  "title": "BDFS SIM/eSIM Provider Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provider_id", "name", "provider_type", "version", "source", "capabilities", "operations", "enabled", "safety"],
+  "properties": {
+    "provider_id": {"type": "string", "pattern": "^bdfs\\.aesme\\.[a-z0-9][a-z0-9._-]{1,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 128},
+    "provider_type": {"enum": ["physical-uicc", "embedded-euicc", "removable-euicc", "software-sim", "android-lpa", "operator-rsp", "inventory-api", "security-test"]},
+    "version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["repository", "revision"],
+      "properties": {
+        "repository": {"type": "string", "format": "uri"},
+        "revision": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"},
+        "license": {"type": "string", "maxLength": 128}
+      }
+    },
+    "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["inventory", "profile-metadata", "profile-download", "profile-enable-disable", "profile-delete", "authorized-transfer", "metadata-mirror", "software-simulation", "pcsc", "security-assessment", "usage-monitoring", "sms-management"]}},
+    "operations": {"type": "array", "uniqueItems": true, "items": {"enum": ["read-inventory", "read-profile-metadata", "download-profile", "enable-profile", "disable-profile", "delete-profile", "transfer-profile", "mirror-metadata", "program-test-card", "security-test", "read-usage", "send-sms"]}},
+    "enabled": {"const": false},
+    "safety": {
+      "type": "object", "additionalProperties": false,
+      "required": ["default_mode", "operator_authorization_required", "user_consent_required", "credential_export_supported", "credential_cloning_supported", "lab_only"],
+      "properties": {
+        "default_mode": {"const": "disabled"},
+        "operator_authorization_required": {"const": true},
+        "user_consent_required": {"const": true},
+        "credential_export_supported": {"const": false},
+        "credential_cloning_supported": {"const": false},
+        "lab_only": {"type": "boolean"}
+      }
+    }
+  }
+}
