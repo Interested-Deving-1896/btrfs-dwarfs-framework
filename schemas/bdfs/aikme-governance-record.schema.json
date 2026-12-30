@@ -49,7 +49,7 @@
   },
   "propertyNames": {
     "not": {
-      "pattern": "([iI][mM][sS][iI]|[kK][iI]|[oO][pP][cC]|[eE][kK][iI]|[iI][cC][cC][iI][dD]|[eE][iI][dD]|[pP][iI][nN]|[pP][uU][kK]|[aA][pP][dD][uU]|[pP][rR][iI][vV][aA][tT][eE].?[kK][eE][yY]|[sS][eE][cC][rR][eE][t])"
+      "pattern": "^(?:[iI][mM][sS][iI]|[kK][iI]|[oO][pP][cC]|[eE][kK][iI]|[iI][cC][cC][iI][dD]|[eE][iI][dD]|[pP][iI][nN]|[pP][uU][kK]|[aA][pP][dD][uU]|[pP][rR][iI][vV][aA][tT][eE].?[kK][eE][yY]|[sS][eE][cC][rR][eE][t])$"
     }
   }
 }
