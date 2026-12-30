@@ -34,5 +34,5 @@
       }
     }
   },
-  "propertyNames": {"not": {"pattern": "(?i)(imsi|iccid|eid|ki|puk|pin|adm|activation.?code|matching.?id|confirmation.?code|profile.?package|private.?key|apdu.?secret)"}}
+  "propertyNames": {"not": {"pattern": "([iI][mM][sS][iI]|[iI][cC][cC][iI][dD]|[eE][iI][dD]|[kK][iI]|[pP][uU][kK]|[pP][iI][nN]|[aA][dD][mM]|[aA][cC][tT][iI][vV][aA][tT][iI][oO][nN].?[cC][oO][dD][eE]|[mM][aA][tT][cC][hH][iI][nN][gG].?[iI][dD]|[cC][oO][nN][fF][iI][rR][mM][aA][tT][iI][oO][nN].?[cC][oO][dD][eE]|[pP][rR][oO][fF][iI][lL][eE].?[pP][aA][cC][kK][aA][gG][eE]|[pP][rR][iI][vV][aA][tT][eE].?[kK][eE][yY]|[aA][pP][dD][uU].?[sS][eE][cC][rR][eE][tT])"}}
 }
