@@ -82,7 +82,7 @@ class ArpeInspectTests(unittest.TestCase):
             root.mkdir()
             self.make_project(root)
             outside = Path(tmp) / "outside-Cargo.toml"
-            outside.write_text('[package]\\nname = "outside"\\n', encoding="utf-8")
+            outside.write_text('[package]\nname = "outside"\n', encoding="utf-8")
             manifest = root / "Cargo.toml"
             manifest.unlink()
             manifest.symlink_to(outside)
@@ -95,7 +95,7 @@ class ArpeInspectTests(unittest.TestCase):
             root.mkdir()
             self.make_project(root)
             outside = Path(tmp) / "outside-Cargo.toml"
-            outside.write_text('[package]\\nname = "outside"\\n', encoding="utf-8")
+            outside.write_text('[package]\nname = "outside"\n', encoding="utf-8")
             manifest = root / "crates" / "sample" / "Cargo.toml"
             manifest.unlink()
             manifest.symlink_to(outside)
@@ -110,8 +110,8 @@ class ArpeInspectTests(unittest.TestCase):
                 self.make_project(root)
                 outside = Path(tmp) / f"outside-{filename}"
                 outside.write_text(
-                    'version = 3\\n' if filename == "Cargo.lock"
-                    else '[toolchain]\\nchannel = "1.84.1"\\n',
+                    'version = 3\n' if filename == "Cargo.lock"
+                    else '[toolchain]\nchannel = "1.84.1"\n',
                     encoding="utf-8",
                 )
                 target = root / filename
@@ -130,7 +130,7 @@ class ArpeInspectTests(unittest.TestCase):
             outside = Path(tmp) / "outside-crate"
             outside.mkdir()
             (outside / "Cargo.toml").write_text(
-                '[package]\\nname = "outside"\\n', encoding="utf-8"
+                '[package]\nname = "outside"\n', encoding="utf-8"
             )
             (root / "crates" / "sample").symlink_to(outside, target_is_directory=True)
             with self.assertRaisesRegex(ValueError, "symlink"):
