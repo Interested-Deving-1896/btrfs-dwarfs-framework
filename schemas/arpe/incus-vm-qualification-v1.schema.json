@@ -1,1 +1,72 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"BDFS ARPE Incus VM Qualification Contract v1","type":"object","additionalProperties":false,"required":["schema_version","executor","execution_authorized","image","helper","guest","isolation","mounts","resource_limits","lifecycle","job_binding"],"properties":{"schema_version":{"const":1},"executor":{"const":"incus-vm"},"execution_authorized":{"const":false},"image":{"type":"object","additionalProperties":false,"required":["fingerprint"],"properties":{"fingerprint":{"type":"string","pattern":"^[0-9a-f]{64}$"}}},"helper":{"type":"object","additionalProperties":false,"required":["sha256"],"properties":{"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}},"guest":{"type":"object","additionalProperties":false,"required":["uid","gid"],"properties":{"uid":{"type":"integer","minimum":1},"gid":{"type":"integer","minimum":1}}},"isolation":{"type":"object","additionalProperties":false,"required":["network","secrets","privileged","nesting","unconfined","host_devices"],"properties":{"network":{"const":"none"},"secrets":{"const":"none"},"privileged":{"const":false},"nesting":{"const":false},"unconfined":{"const":false},"host_devices":{"const":[]}}},"mounts":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"object","additionalProperties":false,"required":["purpose","guest_path","read_only"],"properties":{"purpose":{"enum":["source","output"]},"guest_path":{"type":"string","pattern":"^/workspace/(source|output)$"},"read_only":{"type":"boolean"}}}},"resource_limits":{"type":"object","additionalProperties":false,"required":["timeout_seconds","memory_mb","disk_mb","cpu_count"],"properties":{"timeout_seconds":{"type":"integer","minimum":1,"maximum":86400},"memory_mb":{"type":"integer","minimum":256,"maximum":1048576},"disk_mb":{"type":"integer","minimum":1024,"maximum":1048576},"cpu_count":{"type":"integer","minimum":1,"maximum":256}}},"lifecycle":{"type":"object","additionalProperties":false,"required":["ephemeral","cancel_on_timeout","delete_on_exit","cleanup_attestation"],"properties":{"ephemeral":{"const":true},"cancel_on_timeout":{"const":true},"delete_on_exit":{"const":true},"cleanup_attestation":{"const":true}}},"job_binding":{"type":"object","additionalProperties":false,"required":["job_contract_sha256","source_manifest_sha256","recipe_sha256","toolchain_sha256","target_triple"],"properties":{"job_contract_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"source_manifest_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"recipe_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"toolchain_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"target_triple":{"type":"string","minLength":1}}}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BDFS ARPE Incus VM Qualification Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "executor", "execution_authorized", "image", "helper", "guest", "isolation", "mounts", "resource_limits", "lifecycle", "job_binding"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "executor": { "const": "incus-vm" },
+    "execution_authorized": { "const": false },
+    "image": {
+      "type": "object", "additionalProperties": false, "required": ["fingerprint"],
+      "properties": { "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+    },
+    "helper": {
+      "type": "object", "additionalProperties": false, "required": ["sha256"],
+      "properties": { "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+    },
+    "guest": {
+      "type": "object", "additionalProperties": false, "required": ["uid", "gid"],
+      "properties": { "uid": { "type": "integer", "minimum": 1 }, "gid": { "type": "integer", "minimum": 1 } }
+    },
+    "isolation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["network", "secrets", "privileged", "nesting", "unconfined", "host_devices"],
+      "properties": {
+        "network": { "const": "none" }, "secrets": { "const": "none" },
+        "privileged": { "const": false }, "nesting": { "const": false },
+        "unconfined": { "const": false }, "host_devices": { "const": [] }
+      }
+    },
+    "mounts": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": { "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["purpose", "guest_path", "read_only"],
+          "properties": { "purpose": { "const": "source" }, "guest_path": { "const": "/workspace/source" }, "read_only": { "const": true } } },
+        { "type": "object", "additionalProperties": false, "required": ["purpose", "guest_path", "read_only"],
+          "properties": { "purpose": { "const": "output" }, "guest_path": { "const": "/workspace/output" }, "read_only": { "const": false } } }
+      ] },
+      "allOf": [
+        { "contains": { "properties": { "purpose": { "const": "source" } }, "required": ["purpose"] }, "minContains": 1, "maxContains": 1 },
+        { "contains": { "properties": { "purpose": { "const": "output" } }, "required": ["purpose"] }, "minContains": 1, "maxContains": 1 }
+      ]
+    },
+    "resource_limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["timeout_seconds", "memory_mb", "disk_mb", "cpu_count"],
+      "properties": {
+        "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+        "memory_mb": { "type": "integer", "minimum": 256, "maximum": 1048576 },
+        "disk_mb": { "type": "integer", "minimum": 1024, "maximum": 1048576 },
+        "cpu_count": { "type": "integer", "minimum": 1, "maximum": 256 }
+      }
+    },
+    "lifecycle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ephemeral", "cancel_on_timeout", "delete_on_exit", "cleanup_attestation"],
+      "properties": { "ephemeral": { "const": true }, "cancel_on_timeout": { "const": true }, "delete_on_exit": { "const": true }, "cleanup_attestation": { "const": true } }
+    },
+    "job_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["job_contract_sha256", "source_manifest_sha256", "recipe_sha256", "toolchain_sha256", "target_triple"],
+      "properties": {
+        "job_contract_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "source_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "recipe_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "toolchain_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "target_triple": { "type": "string", "pattern": ".*\\S.*" }
+      }
+    }
+  }
+}
