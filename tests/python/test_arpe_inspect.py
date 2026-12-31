@@ -76,6 +76,66 @@ class ArpeInspectTests(unittest.TestCase):
             self.assertEqual(plan["status"], "blocked")
             self.assertTrue(any("not commit-pinned" in item for item in plan["blockers"]))
 
+    def test_root_cargo_manifest_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            root.mkdir()
+            self.make_project(root)
+            outside = Path(tmp) / "outside-Cargo.toml"
+            outside.write_text('[package]\\nname = "outside"\\n', encoding="utf-8")
+            manifest = root / "Cargo.toml"
+            manifest.unlink()
+            manifest.symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "symlink"):
+                MODULE.inspect_project(root, "x86_64-unknown-linux-gnu")
+
+    def test_workspace_member_manifest_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            root.mkdir()
+            self.make_project(root)
+            outside = Path(tmp) / "outside-Cargo.toml"
+            outside.write_text('[package]\\nname = "outside"\\n', encoding="utf-8")
+            manifest = root / "crates" / "sample" / "Cargo.toml"
+            manifest.unlink()
+            manifest.symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "symlink"):
+                MODULE.inspect_project(root, "x86_64-unknown-linux-gnu")
+
+    def test_lockfile_and_toolchain_symlinks_are_rejected(self):
+        for filename in ("Cargo.lock", "rust-toolchain.toml"):
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / "source"
+                root.mkdir()
+                self.make_project(root)
+                outside = Path(tmp) / f"outside-{filename}"
+                outside.write_text(
+                    'version = 3\\n' if filename == "Cargo.lock"
+                    else '[toolchain]\\nchannel = "1.84.1"\\n',
+                    encoding="utf-8",
+                )
+                target = root / filename
+                target.unlink()
+                target.symlink_to(outside)
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    MODULE.inspect_project(root, "x86_64-unknown-linux-gnu")
+
+    def test_workspace_member_directory_symlink_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            root.mkdir()
+            self.make_project(root)
+            crate = root / "crates" / "sample"
+            crate.rename(root / "crates" / "sample-original")
+            outside = Path(tmp) / "outside-crate"
+            outside.mkdir()
+            (outside / "Cargo.toml").write_text(
+                '[package]\\nname = "outside"\\n', encoding="utf-8"
+            )
+            (root / "crates" / "sample").symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "symlink"):
+                MODULE.inspect_project(root, "x86_64-unknown-linux-gnu")
+
     def test_target_is_required(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
