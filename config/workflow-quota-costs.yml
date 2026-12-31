@@ -937,3 +937,12 @@ workflows:
   basis: code-audit
   notes: "Health check = 1 REST call to Sync-in API (no GitHub quota). Register = 1 GraphQL call for repo list + 1 REST call per workspace. Sync = 1 REST call per workspace. High end assumes 50 workspaces with register + sync."
   synopsis: "Manages Sync-in server/client lifecycle. Server role: health-check, deploy, token rotation. Client role: register OSP-bound repos as workspaces, trigger syncs. Scheduled health every 6h, workspace sync daily."
+
+- name: ARPE Cargo Planner CI
+  min_quota: 1
+  cost_low: 0
+  cost_mid: 0
+  cost_high: 0
+  basis: code-audit
+  notes: Offline Python standard-library unit tests only; no provider API calls, network access, or executor allocation.
+  synopsis: Runs deterministic read-only Cargo planner tests, including symlink-boundary rejection for manifests, lockfiles, toolchain files and workspace members.
