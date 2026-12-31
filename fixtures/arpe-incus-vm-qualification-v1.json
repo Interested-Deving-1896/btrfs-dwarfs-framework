@@ -1,0 +1,11 @@
+{
+  "schema_version":1,"executor":"incus-vm","execution_authorized":false,
+  "image":{"fingerprint":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "helper":{"sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+  "guest":{"uid":1000,"gid":1000},
+  "isolation":{"network":"none","secrets":"none","privileged":false,"nesting":false,"unconfined":false,"host_devices":[]},
+  "mounts":[{"purpose":"source","guest_path":"/workspace/source","read_only":true},{"purpose":"output","guest_path":"/workspace/output","read_only":false}],
+  "resource_limits":{"timeout_seconds":3600,"memory_mb":4096,"disk_mb":20480,"cpu_count":4},
+  "lifecycle":{"ephemeral":true,"cancel_on_timeout":true,"delete_on_exit":true,"cleanup_attestation":true},
+  "job_binding":{"job_contract_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","source_manifest_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","recipe_sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","toolchain_sha256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","target_triple":"x86_64-unknown-linux-gnu"}
+}
