@@ -28,7 +28,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Validate offline qualification contract
+      - name: Validate schema syntax and offline qualification contract
         run: |
+          python3 -m json.tool schemas/arpe/incus-vm-qualification-v1.schema.json > /dev/null
           python3 -m unittest discover -s tests -p 'test_arpe_incus_vm_qualification.py' -v
           python3 scripts/arpe_incus_vm_qualification.py fixtures/arpe-incus-vm-qualification-v1.json
