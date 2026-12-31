@@ -115,3 +115,37 @@ This is a bounded metadata/tree/manifest review of the 12 source references abov
 5. Keep providers disabled by default. Only synthetic fixtures and offline contracts are in scope until independent review and provider-specific authorization.
 
 The current AESME implementation remains a metadata/schema foundation. This audit does not authorize profile download, activation, switching, deletion, transfer, SIM programming, APDU access, modem commands, carrier API mutation, or secret handling.
+
+
+## Parent-commit and nested-source verification (2026-12-31)
+
+A second read-only pass compared four high-risk/representative fork tips against the default-branch tip of each declared upstream parent. The parent and fork refs resolved to the same commit SHA in each case; the compare result was therefore **identical / 0 ahead / 0 behind / 0 differing commits**. This establishes that these four fork snapshots were synchronized with their parent tips at the inspected moment; it does not establish source safety, signed release provenance, or license compatibility.
+
+| Fork snapshot | Declared parent | Shared default-branch commit | Compare result |
+|---|---|---|---|
+| `Interested-Deving-1896/swsim` | `tomasz-lisowski/swsim` | `b9b86a1bb8c34eec91d2bf133f1494ea7a60ed2b` | Identical; 0 ahead / 0 behind |
+| `Interested-Deving-1896/SIMTester` | `srlabs/SIMTester` | `d197fefd0b05693147145f21b5390e8360a01b1a` | Identical; 0 ahead / 0 behind |
+| `Interested-Deving-1896/SimZonns` | `seanpm2001/SimZonns` | `d369b7675c3371013e6aaed7ac7b010d27487285` | Identical; 0 ahead / 0 behind |
+| `Interested-Deving-1896/eSIM-Wallet` | `Blockchain-Powered-eSIM/eSIM-Wallet` | `06599b383b66b271e62e77e50a5c67740db21548` | Identical; 0 ahead / 0 behind |
+
+### swsim submodule pins
+
+The `swsim` tree has 58 entries and three gitlink submodules. The inspected `.gitmodules` URLs and pinned commits are:
+
+| Path | Declared repository | Pinned commit | Commit signature status | Repository license metadata |
+|---|---|---|---|---|
+| `lib/make-pal` | `tomasz-lisowski/make-pal` | `ddfd124643d39b3399f09e9441a3028f3f3cc175` | Verified / valid | MIT |
+| `lib/swicc` | `tomasz-lisowski/swicc` | `2fd3f0eb237339ff9e3056b22048d08626f0c2ca` | Verified / valid | BSD-3-Clause |
+| `lib/tau` | `jasmcaus/tau` | `95448f36bbba808ce58bbed8d81f4644f0371647` | Verified / valid | MIT |
+
+Each submodule pin resolves to a commit object and its GitHub commit-verification response reports a valid signature. This is useful provenance evidence, not a complete code or dependency audit. The submodule licenses are distinct from the parent swsim BSD-3-Clause license; preserve each submodule's license and notices if any source is ever redistributed. No submodule was cloned, built, or executed.
+
+### SIMTester and SimZonns content evidence
+
+- The inspected SIMTester recursive tree contains 133 entries and multiple checked-in JAR artifacts, including versioned `SIMTester.jar`, `SIMLibrary.jar`, and bundled third-party libraries. Binary hashes and names are visible in Git tree metadata, but this pass did not decompile, execute, or independently verify those artifacts against a reproducible source build. SIMTester remains quarantined pending artifact provenance, nested license reconciliation, and independent security review.
+- The inspected SimZonns recursive tree contains 639 entries. License/notice paths include `LICENSE.txt`, `OldVersions/COPYING`, `OldVersions/LICENSE`, and nested GSM 03.48 clone `NOTICE.md` and `license.txt`. This confirms that a single repository-level GPL-3.0 metadata label is insufficient to characterize every historical or nested component. SimZonns remains historical/reference-only pending component-by-component origin and license mapping.
+- The swsim top-level tree contains 58 entries, including `Makefile`, `dockerfile`, `.gitmodules`, and the three gitlinks. No Docker image was built and no submodule code was run.
+
+### Revised source admission result
+
+The four parent comparisons remove fork divergence as an immediate concern for these snapshots, but do not change their admission status. swsim remains a synthetic-only candidate; SIMTester remains quarantined; SimZonns remains historical/reference-only; eSIM-Wallet remains UI/reference-only. All live SIM/eSIM, modem, subscriber, credential, card-programming and carrier operations remain out of scope. A full SBOM, recursive third-party license review, reproducible artifact verification and independent security/legal review are still required before any source can be admitted as a runtime dependency.
