@@ -28,3 +28,29 @@ This pass inspected README files for all four repositories; selected implementat
 ## Result
 
 The current AIKME boundary is retained: governance-only schemas and synthetic tests may proceed; these four upstream projects remain quarantined or excluded. No subscriber capture, tracking, extraction, key generation/recovery, credential cloning, modem operation, or signalling activity is an AIKME capability.
+
+
+## Additional repository metadata and build-provenance triage (2026-12-30)
+
+This follow-up remains read-only. Repositories were inspected at the following current branch tips; these are observations of the fork snapshots, not proof that they match their upstream parent tips.
+
+| Repository | Fork revision | Declared repository license | Additional evidence | Disposition |
+|---|---|---|---|---|
+| [IMSIsting](https://github.com/Interested-Deving-1896/IMSIsting) | `a850e065a7540f54d88eb64910ac3662acef4853` | GPL-3.0; root `LICENSE` blob `f288702d2fa16d3cdf0035b15a9fcbc552cd88e7` | Recursive tree contains no conventional root dependency manifest or `.github/workflows`; it does contain a package-build helper. | Quarantined; GPLv3 obligations and complete source/dependency inventory require legal and engineering review before any reuse. |
+| [IMSI-catcher](https://github.com/Interested-Deving-1896/IMSI-catcher) | `63182cd95301c0a4e387083144affb4faa64c982` | CC0-1.0; root `LICENSE` blob `2c4afabdb632b5d68e60c9fe9fe0b0819676a729` | Root `Dockerfile` blob `523e6c474491cb7ad71685dd23d86f4864beedd9` installs radio-analysis packages and clones an unpinned external repository during image build. No lockfile or CI workflow was found in the recursive tree. | Excluded. Do not build the container or resolve/run its build-time clone; CC0 metadata does not imply operational safety or third-party rights clearance. |
+
+The current fork metadata identifies IMSIsting's parent as `yslxotwod/IMSIsting` and IMSI-catcher's parent as `Oros42/IMSI-catcher`. The fork branch tips above are pinned for this assessment. The repository API reports the listed SPDX identifiers; this is metadata observation, not a legal opinion or a complete audit of embedded assets, contributors, patents, trademarks, or third-party code.
+
+### AIKME source-admission decision
+
+No AIKME runtime source admission is approved. Neither repository is a dependency, submodule, build input, workflow action, test executable, or provider. The only permitted reuse is non-operational defensive threat-model context after review. Build and runtime inspection remain intentionally out of scope; no commands, scripts, radio components, Docker image, or external clone were executed.
+
+### Remaining evidence gaps
+
+- Full file-by-file source and embedded asset/license inventory for both repositories.
+- Complete transitive dependency and version/provenance inventory (the IMSI-catcher Docker build has an unpinned external clone).
+- Parent/upstream commit comparison, signed release/tag verification, contributor and commit-history review.
+- Binary/artifact and CI provenance, where present.
+- Independent security and legal review.
+
+These gaps do not block the governance-only AIKME foundation, but they do block any future integration or redistribution decision.
