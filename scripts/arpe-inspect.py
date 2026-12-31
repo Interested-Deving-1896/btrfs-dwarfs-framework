@@ -72,7 +72,7 @@ def workspace_manifests(root: Path, manifest: dict[str, Any]) -> list[Path]:
             raise ValueError(f"unsafe workspace member pattern: {pattern!r}")
         for match in root.glob(pattern):
             resolved = assert_source_path(root, match, f"workspace member {pattern!r}")
-            cargo_toml = match / "Cargo.toml"
+            cargo_toml = resolved / "Cargo.toml"
             if cargo_toml.exists() or cargo_toml.is_symlink():
                 cargo_toml = assert_source_path(root, cargo_toml, f"workspace manifest {cargo_toml}")
                 if cargo_toml.is_file():
