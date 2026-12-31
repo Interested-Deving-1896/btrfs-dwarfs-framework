@@ -8,7 +8,7 @@
     "source_path": "fixtures/public-rtr-reference.car"
   },
   "root": {
-    "cid": "bafybeigdyrzt5sfp7udm7hu76uh3b6v4x5k5p4p3f2x7q2m4n6v5c3d2e1",
+    "cid": "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "codec": "dag-pb",
     "multihash": "sha2-256"
   },
