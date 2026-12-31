@@ -2,7 +2,7 @@ import copy, json, unittest
 from pathlib import Path
 from scripts.arpe_incus_vm_qualification import validate_contract
 
-FIXTURE=Path(__file__).parent/"fixtures"/"arpe-incus-vm-qualification-v1.json"
+FIXTURE=Path(__file__).resolve().parents[1]/"fixtures"/"arpe-incus-vm-qualification-v1.json"
 
 class IncusVmQualificationTests(unittest.TestCase):
     def setUp(self): self.contract=json.loads(FIXTURE.read_text(encoding="utf-8"))
