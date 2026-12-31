@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "fixture.car.integrity.v1",
+  "artifact": {
+    "format": "car-v1",
+    "size_bytes": 4096,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_path": "fixtures/public-rtr-reference.car"
+  },
+  "root": {
+    "cid": "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "codec": "dag-pb",
+    "multihash": "sha2-256"
+  },
+  "verification": {
+    "state": "metadata_checked",
+    "verifier": "bdfs-offline-fixture-validator",
+    "verified_at": null,
+    "verified_block_count": null
+  },
+  "provenance": {
+    "source_kind": "public_documentation",
+    "source_revision": null,
+    "captured_at": "2026-12-30T00:00:00Z",
+    "source_uri": "https://www.payments.ca/systems-services/payment-systems/real-time-rail-payment-system"
+  },
+  "publication_policy": {
+    "ipfs_network_access": false,
+    "pinning": false,
+    "filecoin_deal_creation": false,
+    "deletion": false,
+    "provider_credentials": false
+  }
+}

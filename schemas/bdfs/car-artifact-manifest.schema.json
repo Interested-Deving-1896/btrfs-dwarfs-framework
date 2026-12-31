@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/car-artifact-manifest.schema.json",
+  "title": "BDFS content-addressed CAR artifact manifest",
+  "description": "Offline provenance and integrity envelope for a CAR artifact; does not perform network retrieval, pinning, publication, or Filecoin deals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "artifact",
+    "root",
+    "verification",
+    "provenance",
+    "publication_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "manifest_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "format": {
+          "const": "car-v1"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(?:/|$)).+"
+        }
+      }
+    },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cid",
+        "codec",
+        "multihash"
+      ],
+      "properties": {
+        "cid": {
+          "type": "string",
+          "pattern": "^b[a-z2-7]{20,}$"
+        },
+        "codec": {
+          "enum": [
+            "dag-pb",
+            "raw",
+            "dag-cbor",
+            "other",
+            "unknown"
+          ]
+        },
+        "multihash": {
+          "enum": [
+            "sha2-256",
+            "sha2-512",
+            "blake2b-256",
+            "other",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "verifier",
+        "verified_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_checked",
+            "metadata_checked",
+            "blocks_verified",
+            "root_verified",
+            "failed",
+            "unknown"
+          ]
+        },
+        "verifier": {
+          "type": "string"
+        },
+        "verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "verified_block_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "failure_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "source_revision",
+        "captured_at"
+      ],
+      "properties": {
+        "source_kind": {
+          "enum": [
+            "repository_tree",
+            "build_output",
+            "public_documentation",
+            "other"
+          ]
+        },
+        "source_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        }
+      }
+    },
+    "publication_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ipfs_network_access",
+        "pinning",
+        "filecoin_deal_creation",
+        "deletion",
+        "provider_credentials"
+      ],
+      "properties": {
+        "ipfs_network_access": {
+          "const": false
+        },
+        "pinning": {
+          "const": false
+        },
+        "filecoin_deal_creation": {
+          "const": false
+        },
+        "deletion": {
+          "const": false
+        },
+        "provider_credentials": {
+          "const": false
+        }
+      }
+    }
+  }
+}
