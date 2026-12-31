@@ -24,11 +24,11 @@ jobs:
   qualification-contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.12"
       - name: Validate offline qualification contract
         run: |
-          python3 -m unittest tests.test_arpe_incus_vm_qualification -v
+          python3 -m unittest discover -s tests -p 'test_arpe_incus_vm_qualification.py' -v
           python3 scripts/arpe_incus_vm_qualification.py fixtures/arpe-incus-vm-qualification-v1.json
