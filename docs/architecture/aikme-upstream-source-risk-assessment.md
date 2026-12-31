@@ -54,3 +54,27 @@ No AIKME runtime source admission is approved. Neither repository is a dependenc
 - Independent security and legal review.
 
 These gaps do not block the governance-only AIKME foundation, but they do block any future integration or redistribution decision.
+
+
+## Parent-tip comparison and license discrepancy follow-up (2026-12-31)
+
+The four fork branches were compared with the default-branch tips of their declared parent repositories. Each pair resolved to the same commit SHA and the GitHub compare result was **identical / 0 ahead / 0 behind / 0 differing commits** at inspection time:
+
+| Fork | Declared parent | Shared branch tip | Compare result |
+|---|---|---|---|
+| `Interested-Deving-1896/kiopcgenerator` | `iotconnectivity/kiopcgenerator` | `d720a915c57b05078fe12e84f1a551a71dedc701` | Identical |
+| `Interested-Deving-1896/IRMISMI` | `TX-One/IRMISMI` | `d27b912362271e8f32af976f125814d5057be639` | Identical |
+| `Interested-Deving-1896/IMSIsting` | `yslxotwod/IMSIsting` | `a850e065a7540f54d88eb64910ac3662acef4853` | Identical |
+| `Interested-Deving-1896/IMSI-catcher` | `Oros42/IMSI-catcher` | `63182cd95301c0a4e387083144affb4faa64c982` | Identical |
+
+This closes the narrow question of fork divergence for the inspected default branches. It does not establish signed release provenance, full history integrity, safety, or third-party rights.
+
+### License metadata discrepancy: kiopcgenerator
+
+GitHub repository metadata reports **LGPL-3.0**, while the inspected `setup.py` explicitly declares `license="GPLv3"` and a GPL classifier. This is a material metadata/package declaration discrepancy. Do not select either license as authoritative without checking the complete root license text, file headers, commit history and upstream maintainer clarification. The project remains quarantined; no code or packaging was executed.
+
+### Scope confirmation
+
+The IMSI-catcher Dockerfile was retrieved as text only. It installs radio-analysis packages and clones the external `bkerler/gr-gsm` repository without a commit pin during image build. No container build, package installation, clone, script execution, radio operation or network interaction was performed. This remains a supply-chain and reproducibility blocker in addition to the operational safety exclusion.
+
+The four parent comparisons do not change the AIKME admission decision: all four sources remain excluded from runtime, provider, submodule, build, workflow and test-executable integration. Governance-only opaque-reference schemas and synthetic tests remain the only approved AIKME implementation scope.
