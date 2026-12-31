@@ -39,6 +39,25 @@ def read_toml(path: Path) -> dict[str, Any]:
     return value
 
 
+def assert_source_path(root: Path, path: Path, description: str) -> Path:
+    """Resolve an inspected path while rejecting symlinks and root escapes."""
+    try:
+        relative = path.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"{description} is outside the source root") from exc
+    current = root
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"{description} must not contain symlinks")
+    try:
+        resolved = path.resolve(strict=True)
+        resolved.relative_to(root)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{description} is missing or escapes the source root") from exc
+    return resolved
+
+
 def workspace_manifests(root: Path, manifest: dict[str, Any]) -> list[Path]:
     workspace = manifest.get("workspace", {})
     members = workspace.get("members", []) if isinstance(workspace, dict) else []
@@ -52,12 +71,12 @@ def workspace_manifests(root: Path, manifest: dict[str, Any]) -> list[Path]:
         if rel.is_absolute() or ".." in rel.parts:
             raise ValueError(f"unsafe workspace member pattern: {pattern!r}")
         for match in root.glob(pattern):
-            resolved = match.resolve()
-            if root not in resolved.parents and resolved != root:
-                raise ValueError(f"workspace member escapes source root: {pattern!r}")
-            cargo_toml = resolved / "Cargo.toml"
-            if cargo_toml.is_file():
-                candidates.add(cargo_toml)
+            resolved = assert_source_path(root, match, f"workspace member {pattern!r}")
+            cargo_toml = match / "Cargo.toml"
+            if cargo_toml.exists() or cargo_toml.is_symlink():
+                cargo_toml = assert_source_path(root, cargo_toml, f"workspace manifest {cargo_toml}")
+                if cargo_toml.is_file():
+                    candidates.add(cargo_toml)
     if not candidates:
         raise ValueError("no Cargo package/workspace members found")
     return sorted(candidates, key=lambda p: p.relative_to(root).as_posix())
@@ -89,13 +108,23 @@ def inspect_project(source: Path, target: str) -> dict[str, Any]:
     if not root.is_dir():
         raise ValueError("source must be a directory")
     root_manifest_path = root / "Cargo.toml"
-    if not root_manifest_path.is_file():
+    if not root_manifest_path.exists() and not root_manifest_path.is_symlink():
         raise ValueError("source root has no Cargo.toml")
+    root_manifest_path = assert_source_path(root, root_manifest_path, "root Cargo.toml")
+    if not root_manifest_path.is_file():
+        raise ValueError("source root Cargo.toml is not a regular file")
     root_manifest = read_toml(root_manifest_path)
     packages = workspace_manifests(root, root_manifest)
     lock_path = root / "Cargo.lock"
-    toolchain_path = next((p for p in (root / "rust-toolchain.toml", root / "rust-toolchain")
-                           if p.is_file()), None)
+    if lock_path.exists() or lock_path.is_symlink():
+        lock_path = assert_source_path(root, lock_path, "Cargo.lock")
+    toolchain_path = None
+    for candidate in (root / "rust-toolchain.toml", root / "rust-toolchain"):
+        if candidate.exists() or candidate.is_symlink():
+            candidate = assert_source_path(root, candidate, candidate.name)
+            if candidate.is_file():
+                toolchain_path = candidate
+                break
 
     blockers: list[str] = []
     warnings: list[str] = []
