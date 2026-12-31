@@ -1,0 +1,35 @@
+name: ARPE Incus VM Qualification CI
+
+on:
+  pull_request:
+    paths:
+      - "schemas/arpe/incus-vm-qualification-v1.schema.json"
+      - "scripts/arpe_incus_vm_qualification.py"
+      - "fixtures/arpe-incus-vm-qualification-v1.json"
+      - "tests/test_arpe_incus_vm_qualification.py"
+      - "docs/arpe-incus-vm-qualification.md"
+      - ".github/workflows/arpe-incus-vm-qualification-ci.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "schemas/arpe/incus-vm-qualification-v1.schema.json"
+      - "scripts/arpe_incus_vm_qualification.py"
+      - "fixtures/arpe-incus-vm-qualification-v1.json"
+      - "tests/test_arpe_incus_vm_qualification.py"
+      - "docs/arpe-incus-vm-qualification.md"
+      - ".github/workflows/arpe-incus-vm-qualification-ci.yml"
+permissions:
+  contents: read
+jobs:
+  qualification-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate schema syntax and offline qualification contract
+        run: |
+          python3 -m json.tool schemas/arpe/incus-vm-qualification-v1.schema.json > /dev/null
+          python3 -m unittest discover -s tests -p 'test_arpe_incus_vm_qualification.py' -v
+          python3 scripts/arpe_incus_vm_qualification.py fixtures/arpe-incus-vm-qualification-v1.json
