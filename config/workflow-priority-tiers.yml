@@ -242,5 +242,8 @@ tiers:
   - name: "Refresh NotebookLM Auth"
     tier: 4
 
+  - name: "ARPE Cargo Planner CI"
+    tier: 3
+
 # Default tier for workflows not listed above.
 default_tier: 3
