@@ -1,0 +1,34 @@
+name: ARPE Incus VM Qualification CI
+
+on:
+  pull_request:
+    paths:
+      - "schemas/arpe/incus-vm-qualification-v1.schema.json"
+      - "scripts/arpe_incus_vm_qualification.py"
+      - "fixtures/arpe-incus-vm-qualification-v1.json"
+      - "tests/test_arpe_incus_vm_qualification.py"
+      - "docs/arpe-incus-vm-qualification.md"
+      - ".github/workflows/arpe-incus-vm-qualification-ci.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "schemas/arpe/incus-vm-qualification-v1.schema.json"
+      - "scripts/arpe_incus_vm_qualification.py"
+      - "fixtures/arpe-incus-vm-qualification-v1.json"
+      - "tests/test_arpe_incus_vm_qualification.py"
+      - "docs/arpe-incus-vm-qualification.md"
+      - ".github/workflows/arpe-incus-vm-qualification-ci.yml"
+permissions:
+  contents: read
+jobs:
+  qualification-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate offline qualification contract
+        run: |
+          python3 -m unittest tests.test_arpe_incus_vm_qualification -v
+          python3 scripts/arpe_incus_vm_qualification.py fixtures/arpe-incus-vm-qualification-v1.json
