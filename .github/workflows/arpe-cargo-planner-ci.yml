@@ -1,0 +1,31 @@
+name: ARPE Cargo Planner CI
+
+on:
+  pull_request:
+    paths:
+      - "scripts/arpe-inspect.py"
+      - "tests/python/test_arpe_inspect.py"
+      - ".github/workflows/arpe-cargo-planner-ci.yml"
+  push:
+    branches:
+      - "feat/arpe-cargo-readonly-planner"
+    paths:
+      - "scripts/arpe-inspect.py"
+      - "tests/python/test_arpe_inspect.py"
+      - ".github/workflows/arpe-cargo-planner-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  planner:
+    name: Offline Cargo planner and symlink-boundary tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Require Python 3.11+
+        run: python3 -c "import sys; assert sys.version_info >= (3, 11), sys.version"
+      - name: Run focused ARPE planner tests
+        run: python3 -m unittest discover -s tests/python -p 'test_arpe_inspect.py' -v
