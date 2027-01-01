@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bdfs.dev/schemas/sim-profile-record.schema.json",
+  "title": "BDFS SIM/eSIM Non-secret Profile Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "device_ref", "profile_ref", "profile_kind", "state", "provider_id", "provenance", "replication"],
+  "properties": {
+    "record_id": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"},
+    "device_ref": {"type": "string", "minLength": 1, "maxLength": 256},
+    "profile_ref": {"type": "string", "minLength": 1, "maxLength": 256},
+    "profile_kind": {"enum": ["physical-sim", "euicc-profile", "software-sim-test-profile"]},
+    "label": {"type": "string", "maxLength": 128},
+    "provider_id": {"type": "string", "pattern": "^bdfs\\.aesme\\.[a-z0-9][a-z0-9._-]{1,63}$"},
+    "state": {"enum": ["unknown", "available", "downloaded", "enabled", "disabled", "pending", "error", "deleted", "not-tested"]},
+    "operator_label": {"type": "string", "maxLength": 128},
+    "technology": {"type": "array", "uniqueItems": true, "items": {"enum": ["2g", "3g", "4g", "5g", "nb-iot", "lte-m", "private-lte", "private-5g", "unknown"]}},
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["source_revision", "observed_at"],
+      "properties": {
+        "source_revision": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "evidence_ref": {"type": "string", "maxLength": 256}
+      }
+    },
+    "replication": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "credential_material_present", "operator_authorized"],
+      "properties": {
+        "mode": {"enum": ["none", "metadata-mirror", "opaque-backup-reference", "operator-authorized-transfer"]},
+        "credential_material_present": {"const": false},
+        "operator_authorized": {"type": "boolean"},
+        "destination_ref": {"type": "string", "maxLength": 256}
+      },
+      "if": {
+        "properties": {"mode": {"const": "operator-authorized-transfer"}},
+        "required": ["mode"]
+      },
+      "then": {
+        "properties": {"operator_authorized": {"const": true}}
+      }
+    }
+  },
+  "propertyNames": {
+    "not": {
+      "pattern": "^(?:[iI][mM][sS][iI]|[iI][cC][cC][iI][dD]|[eE][iI][dD]|[kK][iI]|[oO][pP][cC]|[eE][kK][iI]|[pP][uU][kK]|[pP][iI][nN]|[aA][dD][mM]|[aA][cC][tT][iI][vV][aA][tT][iI][oO][nN][_-]?[cC][oO][dD][eE]|[mM][aA][tT][cC][hH][iI][nN][gG][_-]?[iI][dD]|[cC][oO][nN][fF][iI][rR][mM][aA][tT][iI][oO][nN][_-]?[cC][oO][dD][eE]|[pP][rR][oO][fF][iI][lL][eE][_-]?[pP][aA][cC][kK][aA][gG][eE]|[pP][rR][iI][vV][aA][tT][eE][_-]?[kK][eE][yY]|[aA][pP][dD][uU][_-]?[sS][eE][cC][rR][eE][tT]|[aA][uU][tT][hH][eE][nN][tT][iI][cC][aA][tT][iI][oO][nN][_-]?[vV][eE][cC][tT][oO][rR]|[sS][uU][bB][sS][cC][rR][iI][bB][eE][rR][_-]?(?:[iI][dD]|[iI][dD][eE][nN][tT][iI][fF][iI][eE][rR]))$"
+    }
+  }
+}
