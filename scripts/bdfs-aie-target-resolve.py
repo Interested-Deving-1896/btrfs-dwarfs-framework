@@ -66,7 +66,8 @@ def validate_request(request: Any) -> dict:
         _string(userspace[key], f"target.userspace.{key}", 128)
     if "revision" in userspace:
         _string(userspace["revision"], "target.userspace.revision", 128)
-    if target["execution_mode"] not in {"native", "cross_compiled", "emulated", "virtual_machine"}:
+    if (not isinstance(target["execution_mode"], str) or
+            target["execution_mode"] not in {"native", "cross_compiled", "emulated", "virtual_machine"}):
         raise ResolutionError("target.execution_mode is unsupported")
     capabilities = target["required_capabilities"]
     if not isinstance(capabilities, list) or any(not isinstance(x, str) or not x for x in capabilities):
