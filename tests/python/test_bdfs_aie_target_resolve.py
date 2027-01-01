@@ -89,6 +89,12 @@ class BDFSAIETargetResolutionTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.ResolutionError, "duplicate"):
             MODULE.resolve_target(target(), catalog(environment(), environment()))
 
+    def test_non_string_execution_mode_is_rejected(self):
+        request = target()
+        request["execution_mode"] = ["virtual_machine"]
+        with self.assertRaisesRegex(MODULE.ResolutionError, "execution_mode"):
+            MODULE.resolve_target(request, catalog(environment()))
+
     def test_boolean_schema_version_is_rejected(self):
         request = target()
         request["schema_version"] = True
