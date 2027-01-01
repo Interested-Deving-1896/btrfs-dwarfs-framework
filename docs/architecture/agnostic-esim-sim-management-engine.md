@@ -149,3 +149,20 @@ Each submodule pin resolves to a commit object and its GitHub commit-verificatio
 ### Revised source admission result
 
 The four parent comparisons remove fork divergence as an immediate concern for these snapshots, but do not change their admission status. swsim remains a synthetic-only candidate; SIMTester remains quarantined; SimZonns remains historical/reference-only; eSIM-Wallet remains UI/reference-only. All live SIM/eSIM, modem, subscriber, credential, card-programming and carrier operations remain out of scope. A full SBOM, recursive third-party license review, reproducible artifact verification and independent security/legal review are still required before any source can be admitted as a runtime dependency.
+
+
+## Additional upstream-parent default-branch comparisons (2027-01-01)
+
+A further read-only provenance pass resolved the default-branch refs in both each fork and its declared upstream parent. For all seven remaining AESME source forks, the resolved fork and parent branch refs returned the same commit SHA. Each pair is therefore identical at the inspected default-branch tips (0 ahead / 0 behind / 0 differing commits). This closes the previously outstanding parent-tip comparison set for the eleven forked source repositories listed in this audit. It does not establish signed provenance, code safety, license compatibility, or completeness of the recursive dependency audit.
+
+| Fork snapshot | Fork default branch | Declared parent default branch | Shared commit |
+|---|---|---|---|
+| `Interested-Deving-1896/optiga-connect-iot` | `master` | `Infineon/optiga-connect-iot:master` | `586c0f8f2a617d79a5514610a32f4f0ff9afaf96` |
+| `Interested-Deving-1896/esim-guide` | `main` | `voidmobcom/esim-guide:main` | `f29c83b29bf1a854f40aaa42bbcdc4e9955909f2` |
+| `Interested-Deving-1896/esim-management-system` | `main` | `Kyle-Simo/esim-management-system:main` | `8ebb4abce9be99c98d4f73a815ed09f8fcbcd2dd` |
+| `Interested-Deving-1896/OpenRSP` | `main` | `Blockchain-Powered-eSIM/OpenRSP:main` | `d7ec21292343b87e69a44abef1621f1258d4cb63` |
+| `Interested-Deving-1896/esim-on-sim` | `main` | `Vinciepincie/esim-on-sim:main` | `9eef1821ee27b2e637c5113f2b61e10ee25479cb` |
+| `Interested-Deving-1896/ha-simbase` | `main` | `manjotsc/ha-simbase:main` | `0aae4602409ac8897b42c667172c8a5a1be8521e` |
+| `Interested-Deving-1896/pysim` | `master` | `simula/pysim:master` | `174fd32f17b7147724933cc3d8e33ebbb9541831` |
+
+The comparison used the actual default-branch names returned by repository metadata and resolved each branch ref in its own repository before comparing the resulting commit identifiers. No source content was executed or copied. Combined with the four comparisons recorded above, all eleven fork-parent pairs in the AESME source inventory have matching inspected default-branch tips. The separate Blockchain-Powered-eSIM organization source was not counted as an additional source repository; it is represented through the eSIM-Wallet and OpenRSP parent relationships already recorded.
