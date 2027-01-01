@@ -102,19 +102,31 @@ def _environment_matches(target: dict, environment: dict) -> tuple[bool, str | N
     for key in ("os", "architecture", "abi", "libc", "userspace"):
         if environment.get(key) != target.get(key):
             return False, f"environment_{key}_mismatch"
-    if target["execution_mode"] not in environment.get("execution_modes", []):
+    modes = environment.get("execution_modes")
+    if not isinstance(modes, list) or any(not isinstance(x, str) for x in modes):
+        return False, "execution_modes_invalid"
+    if len(modes) != len(set(modes)):
+        return False, "execution_modes_invalid"
+    if target["execution_mode"] not in modes:
         return False, "execution_mode_unavailable"
     supported = environment.get("capabilities")
-    if not isinstance(supported, list) or not set(target["required_capabilities"]).issubset(supported):
+    if (not isinstance(supported, list) or
+            any(not isinstance(x, str) or not x for x in supported) or
+            len(supported) != len(set(supported))):
+        return False, "capabilities_invalid"
+    if not set(target["required_capabilities"]).issubset(supported):
         return False, "required_capability_unavailable"
     image = environment.get("image")
-    if not isinstance(image, dict):
+    if not isinstance(image, dict) or set(image) != {"fingerprint", "format"}:
         return False, "verified_image_missing"
     fingerprint = image.get("fingerprint")
     if not isinstance(fingerprint, str) or not _SHA256.fullmatch(fingerprint):
         return False, "image_fingerprint_invalid"
+    image_format = image.get("format")
+    if not isinstance(image_format, str) or not image_format:
+        return False, "image_format_invalid"
     preferences = target.get("image_format_preferences", [])
-    if preferences and image.get("format") not in preferences:
+    if preferences and image_format not in preferences:
         return False, "image_format_unavailable"
     return True, None
 
