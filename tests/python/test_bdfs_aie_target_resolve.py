@@ -67,6 +67,12 @@ class BDFSAIETargetResolutionTests(unittest.TestCase):
         result = MODULE.resolve_target(target(), catalog(environment(capabilities=[])))
         self.assertEqual(result["decision"], "unavailable")
 
+    def test_string_capability_and_execution_mode_fields_are_not_treated_as_lists(self):
+        for field, value in (("capabilities", "btrfs.snapshot"),
+                             ("execution_modes", "virtual_machine")):
+            result = MODULE.resolve_target(target(), catalog(environment(**{field: value})))
+            self.assertEqual(result["decision"], "unavailable")
+
     def test_missing_or_mutable_image_identity_is_unavailable(self):
         result = MODULE.resolve_target(target(), catalog(environment(image={"fingerprint": "latest"})))
         self.assertEqual(result["decision"], "unavailable")
