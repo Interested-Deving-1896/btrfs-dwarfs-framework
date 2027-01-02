@@ -78,3 +78,16 @@ GitHub repository metadata reports **LGPL-3.0**, while the inspected `setup.py` 
 The IMSI-catcher Dockerfile was retrieved as text only. It installs radio-analysis packages and clones the external `bkerler/gr-gsm` repository without a commit pin during image build. No container build, package installation, clone, script execution, radio operation or network interaction was performed. This remains a supply-chain and reproducibility blocker in addition to the operational safety exclusion.
 
 The four parent comparisons do not change the AIKME admission decision: all four sources remain excluded from runtime, provider, submodule, build, workflow and test-executable integration. Governance-only opaque-reference schemas and synthetic tests remain the only approved AIKME implementation scope.
+
+
+## Root license-text verification follow-up (2027-01-01)
+
+A subsequent read-only retrieval of the complete root `LICENSE` file and `setup.py` from both the fork and declared parent (`iotconnectivity/kiopcgenerator`) confirms the discrepancy is not limited to GitHub's SPDX metadata:
+
+- The root `LICENSE` file is the **GNU Lesser General Public License, version 3 (LGPL-3.0)**; its inspected blob SHA is `65c5ca88a67c30becee01c5a8816d964b03862f9` in both fork and parent.
+- `setup.py` is identical in fork and parent (blob SHA `9be4b43342b9e9d9a0f4823a24c70efea2cfbab3`) and declares `license="GPLv3"` plus a GPL classifier.
+- GitHub repository metadata also reports LGPL-3.0.
+
+This provides stronger evidence of an internal declaration conflict: the checked-in license text and repository metadata say LGPL-3.0, while package metadata says GPLv3. It still does not authorize an independent legal conclusion about the license governing every file or release. The package remains quarantined; no code, tests, package installation, or credential functionality was executed. Resolve with upstream maintainer clarification and a file/header/history review before any reuse or redistribution.
+
+The fork and parent returned identical contents and blob SHAs for the inspected `LICENSE` and `setup.py`; this is corroborating snapshot evidence only, not a complete source or release audit.
